@@ -151,6 +151,84 @@ app_license = "mit"
 # 	],
 # }
 
+fixtures = [
+	{
+		"dt": "Custom Field", "filters": [
+			[
+				"name", "in", [
+					'Item-custom_specification',
+					'Item-custom_storage_location',
+					'Item-custom_shelf_life_in_months',
+					'Item-custom_min_wo_qty',
+					'Supplier-custom_notesremarks',
+					'Supplier-custom_section_break_kudla',
+					'Supplier-custom_internal_article_number',
+					'Supplier-custom_blocking_reason',
+					'Supplier-custom_valid_to',
+					'Supplier-custom_valid_from',
+					'Supplier-custom_certification_type',
+					'Supplier-custom_valid_to_date_of_written_confirmation',
+					'Supplier-custom_batch_counter',
+					'Supplier-custom_expiry_date_of_technical_agreement',
+					'Supplier-custom_start_date_of_technical_agreement',
+					'Supplier-custom_next_audit_date',
+					'Supplier-custom_column_break_tirep',
+					'Supplier-custom_reduced_testing_evaluation_date',
+					'Supplier-custom_reduced_testing_applied',
+					'Supplier-custom_next_approval_date',
+					'Supplier-custom_manufacturer_approval_date',
+					'Supplier-custom_manufacturer_detail',
+					'Supplier-custom_manuf_last_audit_date',
+					'Supplier-custom_manufacturer_quality_status',
+					'Supplier-custom_supplier_status',
+					'Supplier-custom_supplier_score',
+					'Supplier-custom_supplier_article_name',
+					'Supplier-supplier_name_in_arabic'
+				]
+			]
+		],
+	},
+	{
+		"dt": "Property Setter", "filters": [
+			[
+				"name", "in", [
+					'Item-main-field_order',
+					'Item-warranty_period-hidden',
+					'Item-valuation_method-hidden',
+					'Item-end_of_life-default',
+					'Item-shelf_life_in_days-hidden',
+					'Item-over_billing_allowance-hidden',
+					'Item-over_delivery_receipt_allowance-hidden',
+					'Item-is_fixed_asset-hidden',
+					'Item-valuation_rate-hidden',
+					'Item-allow_alternative_item-hidden',
+					'Supplier-main-field_order',
+					'Supplier-naming_series-hidden',
+					'Supplier-naming_series-reqd'
+				]
+			]
+		],
+	},
+	{
+		"dt": "Role", "filters": [
+			[
+				"name", "in", [
+					'Manufacturer',
+				]
+			]
+		],
+	},
+	{
+		"dt": "Supplier Group", "filters": [
+			[
+				"name", "in", [
+					'API',
+				]
+			]
+		],
+	},
+]
+
 # Testing
 # -------
 
