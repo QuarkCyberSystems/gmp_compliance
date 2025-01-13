@@ -183,7 +183,15 @@ fixtures = [
 					'Supplier-custom_supplier_status',
 					'Supplier-custom_supplier_score',
 					'Supplier-custom_supplier_article_name',
-					'Supplier-supplier_name_in_arabic'
+					'Supplier-supplier_name_in_arabic',
+					'BOM-custom_remarks',
+					'BOM-custom_section_break_rfeiq',
+					'BOM-custom_change_number',
+					'BOM Item-custom_sequence_no',
+					'BOM Item-custom_factorizing',
+					'BOM Item-custom_volume_to_mass',
+	 				'BOM Item-custom_dispensing_toleranc',
+					'BOM Item-custom_remarks'
 				]
 			]
 		],
@@ -204,7 +212,11 @@ fixtures = [
 					'Item-allow_alternative_item-hidden',
 					'Supplier-main-field_order',
 					'Supplier-naming_series-hidden',
-					'Supplier-naming_series-reqd'
+					'Supplier-naming_series-reqd',
+					'BOM-main-field_order',
+					'BOM-project-hidden',
+					'BOM-set_rate_of_sub_assembly_item_based_on_bom-hidden',
+					'BOM-allow_alternative_item-hidden'
 				]
 			]
 		],
