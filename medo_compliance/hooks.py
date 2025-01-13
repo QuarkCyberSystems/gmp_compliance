@@ -191,7 +191,8 @@ fixtures = [
 					'BOM Item-custom_factorizing',
 					'BOM Item-custom_volume_to_mass',
 	 				'BOM Item-custom_dispensing_toleranc',
-					'BOM Item-custom_remarks'
+					'BOM Item-custom_remarks',
+					'Work Order-custom_vendorcustomer_lot_number',
 				]
 			]
 		],
@@ -216,7 +217,26 @@ fixtures = [
 					'BOM-main-field_order',
 					'BOM-project-hidden',
 					'BOM-set_rate_of_sub_assembly_item_based_on_bom-hidden',
-					'BOM-allow_alternative_item-hidden'
+					'BOM-allow_alternative_item-hidden',
+					'Work Order-main-field_order',
+					'Work Order-project-hidden',
+					'Work Order-allow_alternative_item-hidden',
+					'Work Order Item-amount-hidden',
+					'Work Order Item-rate-hidden',
+					'Work Order Item-include_item_in_manufacturing-hidden',
+					'Work Order Item-allow_alternative_item-hidden',
+					'Work Order Item-main-field_order',
+					'Work Order Item-description-hidden',
+					'Work Order Operation-time_in_mins-label',
+					'Batch-custom_retesting_date',
+					'Batch-custom_manuf_date',
+					'Batch-custom_status',
+					'Batch-custom_qc_samples_qty',
+					'Batch-custom_producedreceived_qty',
+					'Batch-custom_customer_name',
+					'Batch-custom_actual_qty',
+					'Batch-custom_customer_country',
+					'Batch-custom_customer_number'
 				]
 			]
 		],
