@@ -193,6 +193,15 @@ fixtures = [
 	 				'BOM Item-custom_dispensing_toleranc',
 					'BOM Item-custom_remarks',
 					'Work Order-custom_vendorcustomer_lot_number',
+					'Batch-custom_retesting_date',
+					'Batch-custom_manuf_date',
+					'Batch-custom_status',
+					'Batch-custom_qc_samples_qty',
+					'Batch-custom_producedreceived_qty',
+					'Batch-custom_customer_name',
+					'Batch-custom_actual_qty',
+					'Batch-custom_customer_country',
+					'Batch-custom_customer_number',
 				]
 			]
 		],
@@ -228,15 +237,8 @@ fixtures = [
 					'Work Order Item-main-field_order',
 					'Work Order Item-description-hidden',
 					'Work Order Operation-time_in_mins-label',
-					'Batch-custom_retesting_date',
-					'Batch-custom_manuf_date',
-					'Batch-custom_status',
-					'Batch-custom_qc_samples_qty',
-					'Batch-custom_producedreceived_qty',
-					'Batch-custom_customer_name',
-					'Batch-custom_actual_qty',
-					'Batch-custom_customer_country',
-					'Batch-custom_customer_number'
+					'Batch-main-field_order',
+					'Batch-main-quick_entry'
 				]
 			]
 		],
