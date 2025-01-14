@@ -241,24 +241,24 @@ fixtures = [
 			]
 		],
 	},
-	{
-		"dt": "Role", "filters": [
-			[
-				"name", "in", [
-					'Manufacturer',
-				]
-			]
-		],
-	},
-	{
-		"dt": "Supplier Group", "filters": [
-			[
-				"name", "in", [
-					'API',
-				]
-			]
-		],
-	},
+	# {
+	# 	"dt": "Role", "filters": [
+	# 		[
+	# 			"name", "in", [
+	# 				'Manufacturer',
+	# 			]
+	# 		]
+	# 	],
+	# },
+	# {
+	# 	"dt": "Supplier Group", "filters": [
+	# 		[
+	# 			"name", "in", [
+	# 				'API',
+	# 			]
+	# 		]
+	# 	],
+	# },
 ]
 
 # Testing
