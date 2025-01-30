@@ -1,0 +1,30 @@
+import frappe
+
+def deactivte_bom():
+    doc = frappe.get_all("BOM", filters={"is_active": 1, "workflow_state": "Open"}, fields=["name"])
+    if doc:
+        for i in doc:
+            bom = frappe.get_doc("BOM", i.name)
+            item = frappe.get_doc("Item", bom.item)
+            if item.custom_category == "R&D":
+                bom.is_active = 0
+                bom.save()
+                frappe.db.commit()
+                
+
+@frappe.whitelist()
+def update_bom_workflow_state(item, category):
+    bom = frappe.get_all("BOM", filters={"item": item}, fields=["name"])
+    if bom:
+        for i in bom:
+            bom = frappe.get_doc("BOM", i.name)
+            if category == "R&D":
+                bom.is_active = 0
+                bom.save()
+                frappe.db.commit()
+                frappe.msgprint("BOM is deactivated")
+            if category == "Commercial":
+                bom.is_active = 1
+                bom.save()
+                frappe.db.commit()
+                frappe.msgprint("BOM is activated")

@@ -28,7 +28,7 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"Item": "public/item.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -133,23 +133,23 @@ app_license = "mit"
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
+scheduler_events = {
 # 	"all": [
 # 		"medo_compliance.tasks.all"
 # 	],
 # 	"daily": [
 # 		"medo_compliance.tasks.daily"
 # 	],
-# 	"hourly": [
-# 		"medo_compliance.tasks.hourly"
-# 	],
+	"hourly": [
+		"medo_compliance.controller.bom.deactivte_bom"
+	],
 # 	"weekly": [
 # 		"medo_compliance.tasks.weekly"
 # 	],
 # 	"monthly": [
 # 		"medo_compliance.tasks.monthly"
 # 	],
-# }
+}
 
 fixtures = [
 	{
