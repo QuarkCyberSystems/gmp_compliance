@@ -28,7 +28,8 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-doctype_js = {"Item": "public/item.js"}
+doctype_js = {"Item": "public/item.js",
+              "BOM": "public/bom.js",}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -192,6 +193,7 @@ fixtures = [
 					'BOM Item-custom_volume_to_mass',
 	 				'BOM Item-custom_dispensing_toleranc',
 					'BOM Item-custom_remarks',
+					'BOM-custom_category',
 					'Work Order-custom_vendorcustomer_lot_number',
 					'Batch-custom_retesting_date',
 					'Batch-custom_manuf_date',
