@@ -205,7 +205,8 @@ fixtures = [
 					'Batch-custom_actual_qty',
 					'Batch-custom_customer_country',
 					'Batch-custom_customer_number',
-					'Work Order-custom_uom'
+					'Work Order-custom_uom',
+					'Supplier-custom_next_reduced_testing_evaluation_date'
 				]
 			]
 		],

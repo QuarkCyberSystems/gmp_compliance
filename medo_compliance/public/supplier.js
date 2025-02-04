@@ -16,5 +16,11 @@ frappe.ui.form.on("Supplier", {
             let next_approval_date = moment(frm.doc.custom_manufacturer_approval_date).add(3, 'years').format("YYYY-MM-DD");
             frm.set_value("custom_next_approval_date", next_approval_date);
         }
+    },
+    custom_reduced_testing_evaluation_date(frm) {
+        if (cur_frm.doc.custom_reduced_testing_evaluation_date){
+            let next_reduced_date = moment(frm.doc.custom_reduced_testing_evaluation_date).add(3, 'years').format("YYYY-MM-DD");
+            frm.set_value("custom_next_reduced_testing_evaluation_date", next_reduced_date);
+        }
     }
 });
