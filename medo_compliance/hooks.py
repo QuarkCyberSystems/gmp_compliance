@@ -29,7 +29,8 @@ app_license = "mit"
 
 # include js in doctype views
 doctype_js = {"Item": "public/item.js",
-              "BOM": "public/bom.js",}
+              "BOM": "public/bom.js",
+              "Supplier": "public/supplier.js",}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -204,6 +205,7 @@ fixtures = [
 					'Batch-custom_actual_qty',
 					'Batch-custom_customer_country',
 					'Batch-custom_customer_number',
+					'Work Order-custom_uom'
 				]
 			]
 		],
