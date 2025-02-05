@@ -139,9 +139,9 @@ scheduler_events = {
 # 	"all": [
 # 		"medo_compliance.tasks.all"
 # 	],
-# 	"daily": [
-# 		"medo_compliance.tasks.daily"
-# 	],
+	"daily": [
+		"medo_compliance.controller.supplier.send_supplier_document_notifications"
+	],
 	"hourly": [
 		"medo_compliance.controller.bom.deactivte_bom"
 	],
@@ -186,6 +186,8 @@ fixtures = [
 					'Supplier-custom_supplier_score',
 					'Supplier-custom_supplier_article_name',
 					'Supplier-supplier_name_in_arabic',
+					'Supplier-custom_document',
+					'Supplier-custom_attach_document'
 					'BOM-custom_remarks',
 					'BOM-custom_section_break_rfeiq',
 					'BOM-custom_change_number',
