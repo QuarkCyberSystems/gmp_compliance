@@ -186,8 +186,6 @@ fixtures = [
 					'Supplier-custom_supplier_score',
 					'Supplier-custom_supplier_article_name',
 					'Supplier-supplier_name_in_arabic',
-					'Supplier-custom_document',
-					'Supplier-custom_attach_document'
 					'BOM-custom_remarks',
 					'BOM-custom_section_break_rfeiq',
 					'BOM-custom_change_number',
@@ -209,6 +207,9 @@ fixtures = [
 					'Batch-custom_customer_number',
 					'Work Order-custom_uom',
 					'Supplier-custom_next_reduced_testing_evaluation_date'
+					'Supplier-custom_cepdmf'
+					'Supplier-custom_document',
+					'Supplier-custom_attach_document'
 				]
 			]
 		],
