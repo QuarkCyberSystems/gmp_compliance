@@ -9,7 +9,8 @@ frappe.ui.form.on('BOM', {
                         frm.set_query("item_code", "items", function(){
                             return {
                                 filters: {
-                                    "item_group": ['in', ['Raw Material', 'Semi Finished']]
+                                    "item_group": ['in', ['Raw Material', 'Semi Finished']],
+                                    "custom_category": ["!=", "R&D"]
                                 }
                             }
                         });
@@ -37,7 +38,8 @@ frappe.ui.form.on('BOM', {
                         frm.set_query("item_code", "items", function(){
                             return {
                                 filters: {
-                                    "item_group": ['in', ['Raw Material', 'Semi Finished']]
+                                    "item_group": ['in', ['Raw Material', 'Semi Finished']],
+                                    "custom_category": ["!=", "R&D"]
                                 }
                             }
                         });
