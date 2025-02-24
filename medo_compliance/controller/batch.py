@@ -1,4 +1,5 @@
 import frappe
+from frappe.utils import today, getdate
 
 
 @frappe.whitelist()
@@ -12,3 +13,20 @@ def update_batch_workflow_state(item, category):
                 batch_doc.save()
                 frappe.db.commit()
         frappe.msgprint("All the Existing Stock Quarantined")
+        
+        
+def batch_status_change():
+    doc = frappe.get_all("Batch", filters={"disabled": 0, "custom_status": ["!=", "Released"]}, fields=["name", "custom_retesting_date", "expiry_date"])
+    for i in doc:
+        batch_doc = frappe.get_doc("Batch", i.name)
+        if batch_doc.custom_retesting_date:
+            if getdate(batch_doc.custom_retesting_date) > getdate(today()):
+                batch_doc.custom_status = "Quarantine"
+                batch_doc.save(ignore_permissions=True)
+                frappe.db.commit()
+        
+        if batch_doc.expiry_date:
+            if getdate(batch_doc.expiry_date) > getdate(today()):
+                batch_doc.custom_status = "Blocked"
+                batch_doc.save(ignore_permissions=True)
+                frappe.db.commit()

@@ -140,7 +140,8 @@ scheduler_events = {
 # 		"medo_compliance.tasks.all"
 # 	],
 	"daily": [
-		"medo_compliance.controller.supplier.send_supplier_document_notifications"
+		"medo_compliance.controller.supplier.send_supplier_document_notifications",
+		"medo_compliance.controller.batch.batch_status_change"
 	],
 	"hourly": [
 		"medo_compliance.controller.bom.deactivte_bom"
