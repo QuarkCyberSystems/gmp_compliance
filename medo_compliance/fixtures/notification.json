@@ -1,0 +1,43 @@
+[
+ {
+  "attach_print": 0,
+  "channel": "Email",
+  "condition": null,
+  "date_changed": "custom_reduced_testing_evaluation_date",
+  "days_in_advance": 60,
+  "docstatus": 0,
+  "doctype": "Notification",
+  "document_type": "Supplier",
+  "enabled": 1,
+  "event": "Days Before",
+  "is_standard": 0,
+  "message": "<p>Reminder: Reduced Testing Evaluation Date Alert for <b>{{doc.supplier_name}} - {{doc.custom_reduced_testing_evaluation_date}}</b> Please take necessary action</p>",
+  "message_type": "Markdown",
+  "method": null,
+  "modified": "2025-02-25 07:26:29.373915",
+  "module": null,
+  "name": "Reduced Testing Evaluation Date Alert - {{doc.supplier_name}}",
+  "print_format": null,
+  "property_value": null,
+  "recipients": [
+   {
+    "bcc": null,
+    "cc": null,
+    "condition": null,
+    "parent": "Reduced Testing Evaluation Date Alert - {{doc.supplier_name}}",
+    "parentfield": "recipients",
+    "parenttype": "Notification",
+    "receiver_by_document_field": "owner",
+    "receiver_by_role": "QC"
+   }
+  ],
+  "send_system_notification": 0,
+  "send_to_all_assignees": 0,
+  "sender": null,
+  "sender_email": null,
+  "set_property_after_alert": null,
+  "slack_webhook_url": null,
+  "subject": "Reduced Testing Evaluation Date Alert - {{doc.supplier_name}}",
+  "value_changed": null
+ }
+]

@@ -141,6 +141,7 @@ scheduler_events = {
 # 	],
 	"daily": [
 		"medo_compliance.controller.supplier.send_supplier_document_notifications",
+		"medo_compliance.controller.supplier.send_supplier_reduced_testing_evaluation_date_notifications",
 		"medo_compliance.controller.batch.batch_status_change"
 	],
 	"hourly": [
@@ -252,15 +253,15 @@ fixtures = [
 			]
 		],
 	},
-	# {
-	# 	"dt": "Role", "filters": [
-	# 		[
-	# 			"name", "in", [
-	# 				'Manufacturer',
-	# 			]
-	# 		]
-	# 	],
-	# },
+	{
+		"dt": "Notification", "filters": [
+			[
+				"name", "in", [
+					'Reduced Testing Evaluation Date Alert - {{doc.supplier_name}}',
+				]
+			]
+		],
+	},
 	# {
 	# 	"dt": "Supplier Group", "filters": [
 	# 		[
