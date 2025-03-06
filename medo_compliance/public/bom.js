@@ -19,7 +19,8 @@ frappe.ui.form.on('BOM', {
                         frm.set_query("item_code", "items", function(){
                             return {
                                 filters: {
-                                    "item_group": ['in', ['Semi Finished']]
+                                    "item_group": ['in', ['Semi Finished']],
+                                    "custom_category": ["in", ["R&D", "Commercial"]]
                                 }
                             }
                         });
@@ -48,7 +49,8 @@ frappe.ui.form.on('BOM', {
                         frm.set_query("item_code", "items", function(){
                             return {
                                 filters: {
-                                    "item_group": ['in', ['Semi Finished']]
+                                    "item_group": ['in', ['Semi Finished']],
+                                    "custom_category": ["in", ["R&D", "Commercial"]]
                                 }
                             }
                         });

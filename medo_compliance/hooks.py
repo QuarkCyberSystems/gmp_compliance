@@ -30,7 +30,9 @@ app_license = "mit"
 # include js in doctype views
 doctype_js = {"Item": "public/item.js",
               "BOM": "public/bom.js",
-              "Supplier": "public/supplier.js",}
+              "Supplier": "public/supplier.js",
+              "Batch": "public/batch.js",
+              "Purchase Order": "public/purchase_order.js",}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -116,21 +118,19 @@ doctype_js = {"Item": "public/item.js",
 # ---------------
 # Override standard doctype classes
 
-override_doctype_class = {
-	"Item": "medo_compliance.override_files.item.CustomItem"
-}
+# override_doctype_class = {
+# 	"Item": "medo_compliance.override_files.item.CustomItem"
+# }
 
 # Document Events
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Purchase Order": {
+		"validate": "medo_compliance.controller.purchase_order.check_psi",
+	}
+}
 
 # Scheduled Tasks
 # ---------------
@@ -142,7 +142,8 @@ scheduler_events = {
 	"daily": [
 		"medo_compliance.controller.supplier.send_supplier_document_notifications",
 		"medo_compliance.controller.supplier.send_supplier_reduced_testing_evaluation_date_notifications",
-		"medo_compliance.controller.batch.batch_status_change"
+		"medo_compliance.controller.batch.batch_status_change",
+		"medo_compliance.controller.batch.doc_active_and_deactive"
 	],
 	"hourly": [
 		"medo_compliance.controller.bom.deactivte_bom"
@@ -211,7 +212,10 @@ fixtures = [
 					'Supplier-custom_next_reduced_testing_evaluation_date'
 					'Supplier-custom_cepdmf'
 					'Supplier-custom_document',
-					'Supplier-custom_attach_document'
+					'Supplier-custom_attach_document',
+					'Batch-custom_section_break_evgxd',
+					'Batch-custom_remark',
+					'Item Group-custom__numbering_prefix',
 				]
 			]
 		],
@@ -248,7 +252,7 @@ fixtures = [
 					'Work Order Item-description-hidden',
 					'Work Order Operation-time_in_mins-label',
 					'Batch-main-field_order',
-					'Batch-main-quick_entry'
+					'Batch-main-quick_entry',
 				]
 			]
 		],
@@ -258,6 +262,23 @@ fixtures = [
 			[
 				"name", "in", [
 					'Reduced Testing Evaluation Date Alert - {{doc.supplier_name}}',
+					'Retesting Date Expires Alert',
+					'Expiry Date Expires Alert',
+					'BOM Creation Alert - {{doc.name}}',
+					'Pending QP Review - {{doc.name}}',
+					'Bom Released- {{doc.name}}',
+					'Bom Rejected- {{doc.name}}',
+					'Bom Inactive- {{doc.name}}'
+				]
+			]
+		],
+	},
+ 	{
+		"dt": "Workflow", "filters": [
+			[
+				"name", "in", [
+					'BOM',
+					'WORK ORDER'
 				]
 			]
 		],
