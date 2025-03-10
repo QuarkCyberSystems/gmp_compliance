@@ -1,7 +1,7 @@
-frappe.ui.form.on("Supplier", {
-	custom_manuf_last_audit_date(frm) {
-        if (cur_frm.doc.custom_manuf_last_audit_date){
-            let next_audit_date = moment(frm.doc.custom_manuf_last_audit_date).add(3, 'years').format("YYYY-MM-DD");
+frappe.ui.form.on("Manufacturer", {
+	custom_last_audit_date(frm) {
+        if (cur_frm.doc.custom_last_audit_date){
+            let next_audit_date = moment(frm.doc.custom_last_audit_date).add(3, 'years').format("YYYY-MM-DD");
             frm.set_value("custom_next_audit_date", next_audit_date);
         }
     },

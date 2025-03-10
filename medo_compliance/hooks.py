@@ -30,9 +30,11 @@ app_license = "mit"
 # include js in doctype views
 doctype_js = {"Item": "public/item.js",
               "BOM": "public/bom.js",
-              "Supplier": "public/supplier.js",
+              "Manufacturer": "public/manufacturer.js",
               "Batch": "public/batch.js",
-              "Purchase Order": "public/purchase_order.js",}
+              "Purchase Order": "public/purchase_order.js",
+              "Manufacturer Chain": "public/manufacturer_chain.js",
+              "Party Specific Item": "public/supplier_specific_item.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -129,6 +131,9 @@ doctype_js = {"Item": "public/item.js",
 doc_events = {
 	"Purchase Order": {
 		"validate": "medo_compliance.controller.purchase_order.check_psi",
+	},
+	"Party Specific Item": {
+		"validate": "medo_compliance.controller.supplier_specific_item.man_fields_alert",
 	}
 }
 
@@ -140,10 +145,11 @@ scheduler_events = {
 # 		"medo_compliance.tasks.all"
 # 	],
 	"daily": [
-		"medo_compliance.controller.supplier.send_supplier_document_notifications",
-		"medo_compliance.controller.supplier.send_supplier_reduced_testing_evaluation_date_notifications",
+		"medo_compliance.controller.manufacturer.send_manufacturer_document_notifications",
+		"medo_compliance.controller.manufacturer.send_manufacturer_reduced_testing_evaluation_date_notifications",
 		"medo_compliance.controller.batch.batch_status_change",
-		"medo_compliance.controller.batch.doc_active_and_deactive"
+		"medo_compliance.controller.batch.doc_active_and_deactive",
+		"medo_compliance.controller.supplier_specific_item.status_expired"
 	],
 	"hourly": [
 		"medo_compliance.controller.bom.deactivte_bom"
@@ -169,25 +175,10 @@ fixtures = [
 					'Supplier-custom_section_break_kudla',
 					'Supplier-custom_internal_article_number',
 					'Supplier-custom_blocking_reason',
-					'Supplier-custom_valid_to',
-					'Supplier-custom_valid_from',
-					'Supplier-custom_certification_type',
-					'Supplier-custom_valid_to_date_of_written_confirmation',
-					'Supplier-custom_batch_counter',
-					'Supplier-custom_expiry_date_of_technical_agreement',
-					'Supplier-custom_start_date_of_technical_agreement',
-					'Supplier-custom_next_audit_date',
 					'Supplier-custom_column_break_tirep',
-					'Supplier-custom_reduced_testing_evaluation_date',
-					'Supplier-custom_reduced_testing_applied',
-					'Supplier-custom_next_approval_date',
-					'Supplier-custom_manufacturer_approval_date',
 					'Supplier-custom_manufacturer_detail',
-					'Supplier-custom_manuf_last_audit_date',
 					'Supplier-custom_manufacturer_quality_status',
 					'Supplier-custom_supplier_status',
-					'Supplier-custom_supplier_score',
-					'Supplier-custom_supplier_article_name',
 					'Supplier-supplier_name_in_arabic',
 					'BOM-custom_remarks',
 					'BOM-custom_section_break_rfeiq',
@@ -209,13 +200,31 @@ fixtures = [
 					'Batch-custom_customer_country',
 					'Batch-custom_customer_number',
 					'Work Order-custom_uom',
-					'Supplier-custom_next_reduced_testing_evaluation_date'
-					'Supplier-custom_cepdmf'
-					'Supplier-custom_document',
-					'Supplier-custom_attach_document',
 					'Batch-custom_section_break_evgxd',
 					'Batch-custom_remark',
 					'Item Group-custom__numbering_prefix',
+					'Manufacturer-custom_batch_counter',
+					'Manufacturer-custom_attach_document',
+					'Manufacturer-custom_document',
+					'Manufacturer-custom_current_cepdmf',
+					'Manufacturer-custom_next_reduced_testing_evaluation_date',
+					'Manufacturer-custom_valid_to_date_of_certification',
+					'Manufacturer-custom_next_approval_date',
+					'Manufacturer-custom_manufacturer_approval_date',
+					'Manufacturer-custom_expiry_date_of_technical_agreement',
+					'Manufacturer-custom_start_date_of_technical_agreement',
+					'Manufacturer-custom_reduced_testing_evaluation_date',
+					'Manufacturer-custom_reduced_testing_applied',
+					'Manufacturer-custom_next_audit_date',
+					'Manufacturer-custom_quality_status',
+					'Manufacturer-custom_supporting_files',
+					'Manufacturer-custom_last_audit_date',
+					'Manufacturer-custom_column_break_2prnq',
+					'Manufacturer-custom_dquality_status_',
+					'Manufacturer Chain-custom_activity',
+					'Manufacturer Chain-custom_material_name',
+					'Manufacturer Chain-custom_country',
+					'Manufacturer Chain-custom_order'
 				]
 			]
 		],
@@ -268,7 +277,10 @@ fixtures = [
 					'Pending QP Review - {{doc.name}}',
 					'Bom Released- {{doc.name}}',
 					'Bom Rejected- {{doc.name}}',
-					'Bom Inactive- {{doc.name}}'
+					'Bom Inactive- {{doc.name}}',
+					'Party Specific Item Alert- {{doc.name}}',
+					'Party Specific Item - Written Confirmation Alert- {{doc.name}}',
+					'Party Specific Item - Valid to Date of Certification Alert- {{doc.name}}'
 				]
 			]
 		],

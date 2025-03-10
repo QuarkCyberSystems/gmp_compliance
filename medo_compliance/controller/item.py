@@ -20,6 +20,17 @@ def duplicate_item(item):
 			frappe.throw(
 				_("The following Work Orders are linked to this item. Please cancel or close them before renaming:<br>{0}").format(wo_links)
 			)
+   
+		# Deactivate Active BOMs
+  
+		doc = frappe.get_all("BOM", filters={"item": original_doc.name, "is_active": 1, "workflow_state": "Open"}, fields=["name"])
+		if doc:
+			for i in doc:
+				bom = frappe.get_doc("BOM", i.name)
+				bom.is_active = 0
+				bom.save()
+				frappe.db.commit()
+			frappe.msgprint("Active BOMs Deactivated")
 		  
 		#  Quarantine all Existing Stock - it means block the stock
 		

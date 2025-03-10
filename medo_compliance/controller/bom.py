@@ -28,3 +28,4 @@ def update_bom_workflow_state(item, category):
                 bom.save()
                 frappe.db.commit()
                 frappe.msgprint("BOM is activated")
+                
