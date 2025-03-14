@@ -12,7 +12,6 @@ frappe.ui.form.on('Manufacturer Chain', {
     }, 
     custom_manufacturer(frm) {
         if(frm.doc.quality_status){
-            console.log("kkkkkkkkkkkkk")
             frm.set_query("manufacturer_number", function () {
                 return {
                     filters: {

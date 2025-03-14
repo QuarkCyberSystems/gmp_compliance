@@ -4,7 +4,6 @@ from frappe.utils import today, getdate
 
 def status_expired():
     doc = frappe.get_all("Party Specific Item", filters={"custom_estatus_": ["!=", "Expired"]}, fields=["name", "custom_valid_to"])
-    frappe.errprint(doc)
     for i in doc:
         spi_doc = frappe.get_doc("Party Specific Item", i.name)
         if spi_doc.custom_valid_to:

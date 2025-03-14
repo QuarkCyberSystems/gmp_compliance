@@ -120,9 +120,9 @@ doctype_js = {"Item": "public/item.js",
 # ---------------
 # Override standard doctype classes
 
-# override_doctype_class = {
-# 	"Item": "medo_compliance.override_files.item.CustomItem"
-# }
+override_doctype_class = {
+	"Item": "medo_compliance.override_files.item.CustomItem"
+}
 
 # Document Events
 # ---------------
@@ -134,7 +134,11 @@ doc_events = {
 	},
 	"Party Specific Item": {
 		"validate": "medo_compliance.controller.supplier_specific_item.man_fields_alert",
-	}
+	},
+	"Item": {
+		"validate": "medo_compliance.controller.item.bacth_series",
+	},
+       
 }
 
 # Scheduled Tasks
@@ -224,7 +228,11 @@ fixtures = [
 					'Manufacturer Chain-custom_activity',
 					'Manufacturer Chain-custom_material_name',
 					'Manufacturer Chain-custom_country',
-					'Manufacturer Chain-custom_order'
+					'Manufacturer Chain-custom_order',
+					'Item Group-custom_batch_numbering_series',
+					'Item Group-custom__numbering_prefix',
+					'Batch-custom_item_group',
+					'Batch-custom_uom'
 				]
 			]
 		],

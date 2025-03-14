@@ -5,36 +5,44 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import get_link_to_form
 
 
-
 @frappe.whitelist()
 def duplicate_item(item):
+
 	original_doc = frappe.get_doc("Item", item)
 	previous_category = frappe.db.get_value("Item", original_doc.name, "custom_category")
 	if previous_category == "R&D":
 
+		frappe.msgprint(
+			msg=_("Please wait, the process is running. It may take 1-2 minutes."),
+			indicator="blue",
+			alert=True
+		)
+
 		# Check if there are any Work Orders linked to this item
-		
-		wo_list = frappe.get_all("Work Order", filters={"production_item": original_doc.name, "status": ["in", ["Draft", "Not Started"]]}, pluck="name")		
+
+		wo_list = frappe.get_all("Work Order", filters={"production_item": original_doc.name, "status": ["in", ["Draft", "Not Started"]]}, pluck="name")
 		if wo_list:
 			wo_links = ", ".join([get_link_to_form("Work Order", wo) for wo in wo_list])
 			frappe.throw(
 				_("The following Work Orders are linked to this item. Please cancel or close them before renaming:<br>{0}").format(wo_links)
 			)
-   
+
 		# Deactivate Active BOMs
-  
-		doc = frappe.get_all("BOM", filters={"item": original_doc.name, "is_active": 1, "workflow_state": "Open"}, fields=["name"])
+
+		doc = frappe.get_all("BOM", filters={"item": original_doc.name, "is_active": 1}, fields=["name"])
 		if doc:
 			for i in doc:
 				bom = frappe.get_doc("BOM", i.name)
+				bom.is_default = 0
 				bom.is_active = 0
 				bom.save()
 				frappe.db.commit()
 			frappe.msgprint("Active BOMs Deactivated")
-		  
+
+
 		#  Quarantine all Existing Stock - it means block the stock
-		
-		batch = frappe.get_all("Batch", filters={"item": original_doc.name}, fields=["name"])
+
+		batch = frappe.get_all("Batch", filters={"item": original_doc.name, "custom_status": ["!=", "Quarantine"]}, fields=["name"])
 		if batch:
 			for i in batch:
 				batch_doc = frappe.get_doc("Batch", i.name)
@@ -42,15 +50,15 @@ def duplicate_item(item):
 				batch_doc.save()
 				frappe.db.commit()
 			frappe.msgprint("All the Existing Stock Quarantined")
-			
+
 		# Move existing stock to R&D Warehouse
-		
+
 		r_and_d_warehouse = frappe.get_all("Warehouse", filters={"name": "R&D - M"}, fields=["name"])
 		if not r_and_d_warehouse:
 			frappe.throw(_("Please create a warehouse named 'R&D - M' before R&D Stock Transfer"))
 		r_and_d_warehouse_name = r_and_d_warehouse[0]["name"]
 
-		bins = frappe.get_all("Bin", filters={"item_code": original_doc.name}, fields=["warehouse", "actual_qty"])
+		bins = frappe.get_all("Bin", filters={"item_code": original_doc.name, "warehouse":["!=", r_and_d_warehouse_name], "actual_qty": (">", 0)}, fields=["warehouse", "actual_qty"])
 
 		if bins:
 			stock_entry = frappe.new_doc("Stock Entry")
@@ -59,7 +67,6 @@ def duplicate_item(item):
 
 			for entry in bins:
 				if entry["actual_qty"] > 0:
-					stock_entry.from_warehouse = entry["warehouse"]
 					stock_entry.append("items", {
 						"item_code": original_doc.item_code,
 						"s_warehouse": entry["warehouse"],
@@ -67,16 +74,19 @@ def duplicate_item(item):
 						"qty": entry["actual_qty"],
 					})
 
-			stock_entry.insert()
+			stock_entry.insert(ignore_permissions=True)
 			stock_entry.submit()
 			frappe.msgprint(f"Stock for {original_doc.item_name} has been moved to {r_and_d_warehouse_name} Warehouse")
 
-			
+
 		# Create a new item with the same details as the original item
-		
+
 		new_item = frappe.get_doc(original_doc.as_dict())
 		item_group = frappe.get_doc("Item Group", original_doc.item_group)
 		prefix = item_group.custom__numbering_prefix
+
+		if not prefix:
+			frappe.throw(_("No custom numbering prefix found in Item Group {0}.").format(item_group.name))
 
 		new_item.item_code = f"{prefix}-{original_doc.item_code}"
 		new_item.item_name = f"{prefix}-{original_doc.item_name}"
@@ -89,12 +99,12 @@ def duplicate_item(item):
 		new_item.insert()
 		original_doc.disabled = 1
 		original_doc.save()
-		
+
 		frappe.msgprint(f"Item {new_item.item_name} has been created with code {new_item.item_code}")
-		
+
 		return new_item.name
-		
-  
+
+
 @frappe.whitelist()
 def create_supplier_specific_item(source_name, target_doc=None):
 	doclist = get_mapped_doc(
@@ -111,3 +121,13 @@ def create_supplier_specific_item(source_name, target_doc=None):
 		target_doc,
 	)
 	return doclist
+
+
+def bacth_series(self, event):
+	if self.item_group:
+		item_group = frappe.get_doc("Item Group", self.item_group)
+		if item_group.custom_batch_numbering_series:
+			self.has_batch_no = 1
+			self.create_new_batch = 1
+			self.batch_number_series = item_group.custom_batch_numbering_series
+

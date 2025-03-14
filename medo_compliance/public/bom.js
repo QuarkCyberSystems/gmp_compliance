@@ -4,7 +4,6 @@ frappe.ui.form.on('BOM', {
             frappe.db.get_value("Item", frm.doc.item, "custom_category")
             .then(r => {
                 if (r && r.message.custom_category) {
-                    console.log(r.message.custom_category)
                     if(r.message.custom_category == "Commercial"){
                         frm.set_query("item_code", "items", function(){
                             return {
@@ -34,7 +33,6 @@ frappe.ui.form.on('BOM', {
             frappe.db.get_value("Item", frm.doc.item, "custom_category")
             .then(r => {
                 if (r && r.message.custom_category) {
-                    console.log(r.message.custom_category)
                     if(r.message.custom_category == "Commercial"){
                         frm.set_query("item_code", "items", function(){
                             return {

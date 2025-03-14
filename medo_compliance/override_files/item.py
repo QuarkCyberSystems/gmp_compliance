@@ -409,12 +409,13 @@ class CustomItem(Document):
 				)
 
 	def check_for_active_boms(self):
-		if self.default_bom:
-			bom_item = frappe.db.get_value("BOM", self.default_bom, "item")
-			if bom_item not in (self.name, self.variant_of):
-				frappe.throw(
-					_("Default BOM ({0}) must be active for this item or its template").format(bom_item)
-				)
+		pass
+	# 	if self.default_bom:
+	# 		bom_item = frappe.db.get_value("BOM", self.default_bom, "item")
+	# 		if bom_item not in (self.name, self.variant_of):
+	# 			frappe.throw(
+	# 				_("Default BOM ({0}) must be active for this item or its template").format(bom_item)
+	# 			)
 
 	def fill_customer_code(self):
 		"""
@@ -548,12 +549,6 @@ class CustomItem(Document):
 			frappe.delete_doc("Item", variant_of.name)
 
 	def before_rename(self, old_name, new_name, merge=False):
-		wo_list = frappe.get_all("Work Order", filters={"production_item": old_name, "status": ["in", ["Draft", "Not Started"]]}, pluck="name")		
-		if wo_list:
-			wo_links = ", ".join([get_link_to_form("Work Order", wo) for wo in wo_list])
-			frappe.throw(
-				_("The following Work Orders are linked to this item. Please cancel or close them before renaming:<br>{0}").format(wo_links)
-			)
 		if self.item_name == old_name:
 			frappe.db.set_value("Item", old_name, "item_name", new_name)
 
