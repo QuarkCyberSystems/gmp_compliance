@@ -138,6 +138,9 @@ doc_events = {
 	"Item": {
 		"validate": "medo_compliance.controller.item.bacth_series",
 	},
+	"Batch": {
+		"validate": "medo_compliance.controller.batch.set_lot_number",
+	}
        
 }
 
@@ -232,7 +235,7 @@ fixtures = [
 					'Item Group-custom_batch_numbering_series',
 					'Item Group-custom__numbering_prefix',
 					'Batch-custom_item_group',
-					'Batch-custom_uom'
+					'Batch-custom_uom',
 				]
 			]
 		],

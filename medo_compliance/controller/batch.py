@@ -48,3 +48,14 @@ def doc_active_and_deactive():
                 frappe.db.commit()
                 
                 
+def set_lot_number(self, event):
+    if self.reference_doctype == "Purchase Receipt":
+        if self.reference_name:
+            pr = frappe.get_doc("Purchase Receipt", self.reference_name)
+            tab = pr.items
+            for i in range(0, len(tab)):
+                if self.item == tab[i].get("item_code"):
+                    self.custom_vendor_lot_no = tab[i].get("custom_vendor_lot_no")
+
+                
+                
