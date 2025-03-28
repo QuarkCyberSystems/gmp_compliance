@@ -1,5 +1,7 @@
 import frappe
 from frappe.utils import today, getdate
+from frappe.utils.password import check_password
+from frappe.exceptions import AuthenticationError
 
 
 # @frappe.whitelist()
@@ -82,6 +84,18 @@ def set_customer_name(self, event):
                 else:
                     self.custom_customer_country = "N/A"
             
+            
+@frappe.whitelist()
+def validate_password(passcode):
+    user = frappe.session.user
+    try:
+        check_password(user, passcode)
+    except AuthenticationError:
+        frappe.throw("Incorrect password. Please try again.", AuthenticationError)
+
+    frappe.msgprint("Password verified.")
+    return "Success"
+    
             
                 
                 
