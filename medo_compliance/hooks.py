@@ -139,7 +139,7 @@ doc_events = {
 		"validate": "medo_compliance.controller.item.bacth_series",
 	},
 	"Batch": {
-		"validate": "medo_compliance.controller.batch.set_lot_number",
+		"validate": ["medo_compliance.controller.batch.set_lot_number", "medo_compliance.controller.batch.set_customer_name"]
 	}
        
 }

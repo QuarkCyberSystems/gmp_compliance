@@ -57,5 +57,31 @@ def set_lot_number(self, event):
                 if self.item == tab[i].get("item_code"):
                     self.custom_vendor_lot_no = tab[i].get("custom_vendor_lot_no")
 
+
+def set_customer_name(self, event):
+    if self.reference_doctype == "Work Order":
+        if self.reference_name:
+            wo = frappe.get_doc("Work Order", self.reference_name)
+            if wo.sales_order:
+                so = frappe.get_doc("Sales Order", wo.sales_order)
+                self.custom_customer_name = so.customer
+                
+                address = frappe.db.get_value(
+                    "Dynamic Link",
+                    {
+                        "link_doctype": "Customer",
+                        "link_name": so.customer,
+                        "parenttype": "Address"
+                    },
+                    "parent"
+                )
+                
+                if address:
+                    country = frappe.db.get_value("Address", address, "country")
+                    self.custom_customer_country = country if country else "N/A"
+                else:
+                    self.custom_customer_country = "N/A"
+            
+            
                 
                 
