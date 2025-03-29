@@ -121,7 +121,8 @@ doctype_js = {"Item": "public/item.js",
 # Override standard doctype classes
 
 override_doctype_class = {
-	"Item": "medo_compliance.override_files.item.CustomItem"
+	"Item": "medo_compliance.override_files.item.CustomItem",
+	"Work Order": "medo_compliance.override_files.work_order.CustomWorkOrder"
 }
 
 # Document Events
