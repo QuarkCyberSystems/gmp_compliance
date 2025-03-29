@@ -83,6 +83,15 @@ def set_customer_name(self, event):
                     self.custom_customer_country = country if country else "N/A"
                 else:
                     self.custom_customer_country = "N/A"
+                    
+         # set manuf date
+            se = frappe.get_all("Stock Entry", filters={"stock_entry_type": "Material Transfer for Manufacture", "work_order": self.reference_name, "docstatus": 1}, fields=["name", "posting_date"])
+            if se:
+                date = []
+                for i in se:
+                    date.append(i.get("posting_date"))
+                self.manufacturing_date = min(date)
+                
             
             
 @frappe.whitelist()
