@@ -176,6 +176,7 @@ fixtures = [
 			[
 				"name", "in", [
 					'Item-custom_specification',
+					'Item-custom_max_wo_qty',
 					'Item-custom_storage_location',
 					'Item-custom_shelf_life_in_months',
 					'Item-custom_min_wo_qty',
