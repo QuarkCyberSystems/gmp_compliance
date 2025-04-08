@@ -4,18 +4,18 @@ frappe.ui.form.on('Manufacturer Chain', {
             frm.set_query("manufacturer_number", function () {
                 return {
                     filters: {
-                        quality_status: frm.doc.quality_status,
+                        custom_quality_status: frm.doc.quality_status,
                     },
                 };
             });
         }
     }, 
-    custom_manufacturer(frm) {
+    quality_status(frm) {
         if(frm.doc.quality_status){
             frm.set_query("manufacturer_number", function () {
                 return {
                     filters: {
-                        quality_status: frm.doc.quality_status,
+                        custom_quality_status: frm.doc.quality_status,
                     },
                 };
             });

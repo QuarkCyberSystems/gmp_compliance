@@ -1,0 +1,69 @@
+{
+ "actions": [],
+ "autoname": "format:MC{#####}",
+ "creation": "2024-09-09 09:14:01.091019",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "quality_status",
+  "manufacturer_number",
+  "manufacturer_name",
+  "last_audit_date",
+  "column_break_dpca"
+ ],
+ "fields": [
+  {
+   "fieldname": "quality_status",
+   "fieldtype": "Select",
+   "label": "Quality Status",
+   "options": "Conditional Approved\nApproved\nBlocked\nInactive"
+  },
+  {
+   "fieldname": "manufacturer_number",
+   "fieldtype": "Link",
+   "label": "Manufacturer Number",
+   "options": "Manufacturer"
+  },
+  {
+   "fetch_from": "manufacturer_number.full_name",
+   "fieldname": "manufacturer_name",
+   "fieldtype": "Data",
+   "label": "Manufacturer Name"
+  },
+  {
+   "fetch_from": "manufacturer_number.custom_last_audit_date",
+   "fieldname": "last_audit_date",
+   "fieldtype": "Data",
+   "label": "Last Audit Date"
+  },
+  {
+   "fieldname": "column_break_dpca",
+   "fieldtype": "Column Break"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-04-07 10:26:26.357312",
+ "modified_by": "Administrator",
+ "module": "Medo Compliance",
+ "name": "Manufacturer Chain",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
