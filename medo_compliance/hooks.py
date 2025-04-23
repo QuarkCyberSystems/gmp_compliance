@@ -34,7 +34,8 @@ doctype_js = {"Item": "public/item.js",
               "Batch": "public/batch.js",
               "Purchase Order": "public/purchase_order.js",
               "Manufacturer Chain": "public/manufacturer_chain.js",
-              "Party Specific Item": "public/supplier_specific_item.js"}
+              "Party Specific Item": "public/supplier_specific_item.js",
+              "Stock Entry": "public/stock_entry.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -141,6 +142,12 @@ doc_events = {
 	},
 	"Batch": {
 		"validate": ["medo_compliance.controller.batch.set_lot_number", "medo_compliance.controller.batch.set_customer_name"]
+	},
+	"Pick List": {
+		"validate": "medo_compliance.controller.pick_list.fetch_batch_fefo"
+	},
+	"Purchase Receipt": {
+		"before_submit": "medo_compliance.controller.purchase_receipt.update_psi_bath_count"
 	}
        
 }
@@ -157,7 +164,8 @@ scheduler_events = {
 		"medo_compliance.controller.manufacturer.send_manufacturer_reduced_testing_evaluation_date_notifications",
 		"medo_compliance.controller.batch.batch_status_change",
 		"medo_compliance.controller.batch.doc_active_and_deactive",
-		"medo_compliance.controller.supplier_specific_item.status_expired"
+		"medo_compliance.controller.supplier_specific_item.status_expired",
+		"medo_compliance.controller.item.min_qty_notofication"
 	],
 	"hourly": [
 		"medo_compliance.controller.bom.deactivte_bom"
@@ -239,6 +247,7 @@ fixtures = [
 					'Item Group-custom__numbering_prefix',
 					'Batch-custom_item_group',
 					'Batch-custom_uom',
+					'Batch-custom_self_life',
 				]
 			]
 		],

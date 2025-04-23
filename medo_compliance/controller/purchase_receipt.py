@@ -1,0 +1,38 @@
+import frappe
+from frappe import _
+from frappe.utils import get_link_to_form
+
+
+def update_psi_bath_count(self, event):
+	tab = self.items
+	for i in range(0, len(tab)):
+		item = frappe.get_doc("Item", tab[i].item_code)
+		if item.has_batch_no == 1:
+			psi = frappe.get_all("Party Specific Item", filters={"based_on_value": tab[i].item_code, "party": self.supplier_name}, fields=["name"])
+			if psi:
+				psi_doc = frappe.get_doc("Party Specific Item", psi[0]["name"])
+				if psi_doc.custom_estatus_ == "Approved":
+					new_count = psi_doc.custom_batch_counter +1
+					frappe.db.set_value("Party Specific Item", psi_doc.name, "custom_batch_counter", new_count)
+					if new_count % 10 == 0:
+						send_batch_count_notification(psi_doc, new_count)
+				else:
+					frappe.throw(f"{tab[i].item_code} is not approved for this supplier. Please check the {get_link_to_form('Party Specific Item', psi_doc.name)}")
+			else:
+				frappe.throw(_("Please create a Party Specific Item for this '{0}' item.").format(tab[i].item_code))
+	
+ 
+	
+def send_batch_count_notification(psi_doc, new_count):
+	notification_message = f"""
+				<p>The batch count for item <b>{psi_doc.based_on_value}</b> has reached <b>{new_count}</b>.</p>
+				<p>Reference PSI: {psi_doc.name}</p>
+			"""
+
+	frappe.get_doc({
+		"doctype": "Notification Log",
+		"subject": f"Batch Threshold Reached for Item: {psi_doc.based_on_value}",
+		"email_content": notification_message,
+		"for_user": "Administrator",  # Change this to the appropriate role/user
+		"type": "Alert"
+	}).insert(ignore_permissions=True)

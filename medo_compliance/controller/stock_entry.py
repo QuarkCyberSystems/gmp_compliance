@@ -1,0 +1,45 @@
+import frappe
+
+
+@frappe.whitelist()
+def create_repack_container(name):
+	frappe.errprint("hhhhh")
+	stock_entry = frappe.get_doc("Stock Entry", name)
+	frappe.errprint(stock_entry)
+	tab = stock_entry.items
+	item = []
+	for i in range(0, len(tab)):
+		if (tab[i].get("t_warehouse") and tab[i].get("batch_no")):
+			item.append({
+				"item_code": tab[i].get("item_code"),
+				"qty": tab[i].get("qty"),
+				"s_warehouse": tab[i].get("t_warehouse"),
+				"uom": tab[i].get("uom"),
+				"amount": tab[i].get("amount"),
+				"use_serial_batch_fields": 1,
+				"batch_no": tab[i].get("batch_no") or "",
+				# "serial_and_batch_bundle": tab[i].get("serial_and_batch_bundle") or "",
+			})
+			item.append({
+				"item_code": tab[i].get("item_code"),
+				"qty": tab[i].get("qty"),
+				"t_warehouse": tab[i].get("t_warehouse"),
+				"uom": "Container 25 KG",
+				"amount": tab[i].get("amount"),
+				"use_serial_batch_fields": 1,
+				"batch_no": tab[i].get("batch_no") or "",
+				# "serial_and_batch_bundle": tab[i].get("serial_and_batch_bundle") or "",
+				"is_finished_item": 1
+			})
+		
+	frappe.errprint(item)
+	se_doc = frappe.new_doc("Stock Entry")
+	se_doc.update({
+		"stock_entry_type": "Repack",
+		"work_order": stock_entry.work_order or "",
+		"pick_list": stock_entry.pick_list or "",
+		"items": item,
+	})
+	se_doc.save(ignore_permissions=True)
+	return se_doc.name
+			

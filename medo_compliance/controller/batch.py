@@ -2,6 +2,7 @@ import frappe
 from frappe.utils import today, getdate
 from frappe.utils.password import check_password
 from frappe.exceptions import AuthenticationError
+from datetime import timedelta
 
 
 # @frappe.whitelist()
@@ -84,6 +85,9 @@ def set_customer_name(self, event):
                 else:
                     self.custom_customer_country = "N/A"
                     
+            item = frappe.get_doc("Item", self.item)
+            self.custom_self_life = item.shelf_life_in_days
+                    
          # set manuf date
             se = frappe.get_all("Stock Entry", filters={"stock_entry_type": "Material Transfer for Manufacture", "work_order": self.reference_name, "docstatus": 1}, fields=["name", "posting_date"])
             if se:
@@ -91,6 +95,10 @@ def set_customer_name(self, event):
                 for i in se:
                     date.append(i.get("posting_date"))
                 self.manufacturing_date = min(date)
+            # set expire date
+                if (self.manufacturing_date):
+                    self.expiry_date = self.manufacturing_date + timedelta(days=self.custom_self_life)
+
                 
             
             

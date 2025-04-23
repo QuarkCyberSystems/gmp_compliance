@@ -131,3 +131,33 @@ def bacth_series(self, event):
 			self.create_new_batch = 1
 			self.batch_number_series = item_group.custom_batch_numbering_series
 
+
+def min_qty_notofication():
+	item_list = frappe.get_all("Item", filters={"disabled": ["!=", 1], "is_stock_item":["!=", 0]}, fields=["name", "custom_min_wo_qty"])
+	for i in item_list:
+		bin_list = frappe.get_all("Bin", filters={"item_code": i.get("name")}, fields=["name", "actual_qty", "reserved_qty_for_production"])
+		if bin_list:
+			actual_qty1 = [0]
+			reserved_qty_for_production1 = [0]
+			for j in bin_list:
+				actual_qty1.append(j.get("actual_qty"))
+				reserved_qty_for_production1.append(j.get("reserved_qty_for_production"))
+	
+			stock_qty = sum(actual_qty1)-sum(reserved_qty_for_production1)
+			min_qty = i.get("custom_min_wo_qty") or 0
+			if stock_qty == 0 and min_qty == 0:
+				continue
+			if stock_qty <= (i.get("custom_min_wo_qty") or 0):
+				notification = frappe.new_doc("Notification Log")
+				notification.update({
+					"for_user": "Administrator",
+					"subject": "Minimum Stock Alert",
+					"email_content": f"""<b>{i.get('name')}</b> has fallen below minimum stock.<br>Available: {stock_qty}, Minimum Required: {i.get("custom_min_wo_qty")}""",
+					"type": "Alert"
+				})
+				notification.insert(ignore_permissions=True)
+				
+	
+
+			
+	
