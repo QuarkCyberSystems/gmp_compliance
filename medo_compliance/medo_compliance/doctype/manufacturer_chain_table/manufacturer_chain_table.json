@@ -1,0 +1,80 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-04-29 07:42:13.541886",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "manufacturer_number",
+  "manufacturer_name",
+  "last_audit_date",
+  "country",
+  "order",
+  "activity",
+  "material_name"
+ ],
+ "fields": [
+  {
+   "fieldname": "manufacturer_number",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Manufacturer Number",
+   "options": "Manufacturer"
+  },
+  {
+   "fetch_from": "manufacturer_number.full_name",
+   "fieldname": "manufacturer_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Manufacturer Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "manufacturer_number.custom_last_audit_date",
+   "fieldname": "last_audit_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Last Audit Date",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "manufacturer_number.country",
+   "fieldname": "country",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Country",
+   "read_only": 1
+  },
+  {
+   "fieldname": "order",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Order"
+  },
+  {
+   "fieldname": "activity",
+   "fieldtype": "Table MultiSelect",
+   "label": "Activity",
+   "options": "Manufacturer Chains Activity Table"
+  },
+  {
+   "fieldname": "material_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Material Name"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-04-29 07:56:49.846391",
+ "modified_by": "Administrator",
+ "module": "Medo Compliance",
+ "name": "Manufacturer Chain Table",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

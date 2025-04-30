@@ -77,32 +77,75 @@ def duplicate_item(item):
 			stock_entry.insert(ignore_permissions=True)
 			stock_entry.submit()
 			frappe.msgprint(f"Stock for {original_doc.item_name} has been moved to {r_and_d_warehouse_name} Warehouse")
-
+   
 
 		# Create a new item with the same details as the original item
 
-		new_item = frappe.get_doc(original_doc.as_dict())
-		item_group = frappe.get_doc("Item Group", original_doc.item_group)
-		prefix = item_group.custom__numbering_prefix
+		# new_item = frappe.get_doc(original_doc.as_dict())
+		# item_group = frappe.get_doc("Item Group", original_doc.item_group)
+		# prefix = item_group.custom__numbering_prefix
 
-		if not prefix:
-			frappe.throw(_("No custom numbering prefix found in Item Group {0}.").format(item_group.name))
+		# if not prefix:
+		# 	frappe.throw(_("No custom numbering prefix found in Item Group {0}.").format(item_group.name))
 
-		new_item.item_code = f"{prefix}-{original_doc.item_code}"
-		new_item.item_name = f"{prefix}-{original_doc.item_name}"
-		new_item.custom_category = "Commercial"
-		new_item.custom_is_rnd = 0
+		# new_item.item_code = f"{prefix}-{original_doc.item_code}"
+		# new_item.item_name = f"{prefix}-{original_doc.item_name}"
+		# new_item.custom_category = "Commercial"
+		# new_item.custom_is_rnd = 0
+		# new_item.disabled = 1
 
-		new_item.name = None
-		new_item.flags.ignore_permissions = True
+		# new_item.name = None
+		# new_item.flags.ignore_permissions = True
 
-		new_item.insert()
-		original_doc.disabled = 1
-		original_doc.save()
+		# new_item.insert()
+		# original_doc.disabled = 1
+		# original_doc.save()
 
-		frappe.msgprint(f"Item {new_item.item_name} has been created with code {new_item.item_code}")
+		# frappe.msgprint(f"Item {new_item.item_name} has been created with code {new_item.item_code}")
 
-		return new_item.name
+		# return new_item.name
+
+		return "Success"
+
+
+@frappe.whitelist()
+def create_new_item(source_name, target_doc=None):
+    original_doc = frappe.get_doc("Item", source_name)
+    item_group = frappe.get_doc("Item Group", original_doc.item_group)
+    prefix = item_group.custom__numbering_prefix
+
+    if not prefix:
+        frappe.throw(_("No custom numbering prefix found in Item Group {0}.").format(item_group.name))
+
+    def set_custom_fields(source, target):
+        target.item_code = f"{prefix}-{source.item_code}"
+        target.item_name = f"{prefix}-{source.item_name}"
+        target.custom_category = "Commercial"
+        target.custom_is_rnd = 0
+        target.disabled = 1
+        target.item_group = ""
+        target.variant_of = ""
+
+        target.name = None
+        target.flags.ignore_permissions = True
+
+    new_doc = get_mapped_doc(
+        "Item",
+        source_name,
+        {
+            "Item": {
+                "doctype": "Item"
+            }
+        },
+        target_doc,
+        set_custom_fields
+    )
+    
+    original_doc.disabled = 1
+    original_doc.save()
+
+    return new_doc
+
 
 
 @frappe.whitelist()
@@ -112,7 +155,7 @@ def create_supplier_specific_item(source_name, target_doc=None):
 		source_name,
 		{
 			"Item": {
-				"doctype": "Party Specific Item",
+				"doctype": "Supplier Status",
 				"field_map": {
 					"item_code": "based_on_value",
 				},
@@ -121,6 +164,27 @@ def create_supplier_specific_item(source_name, target_doc=None):
 		target_doc,
 	)
 	return doclist
+
+
+@frappe.whitelist()
+def item_rename(item, custom_item_group_prefix, item_group):
+	original_doc = frappe.get_doc("Item", item)
+	previous_prefix = original_doc.custom_item_group_prefix
+
+	if custom_item_group_prefix == previous_prefix:
+		return
+
+	series = f".{custom_item_group_prefix}..#####"
+	new_item_name = frappe.model.naming.make_autoname(series)
+
+	renamed_item = frappe.rename_doc("Item", item, new_item_name, force=True)
+
+	new_doc = frappe.get_doc("Item", renamed_item)
+	new_doc.item_group = item_group
+	new_doc.custom_item_group_prefix = custom_item_group_prefix
+	new_doc.save(ignore_permissions=True)
+	frappe.db.commit()
+	return renamed_item
 
 
 def bacth_series(self, event):

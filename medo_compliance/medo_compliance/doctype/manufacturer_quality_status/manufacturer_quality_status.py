@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class PartySpecificItem(Document):
+class ManufacturerQualityStatus(Document):
 	pass

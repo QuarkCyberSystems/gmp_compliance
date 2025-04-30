@@ -1,4 +1,4 @@
-frappe.ui.form.on('Party Specific Item', {
+frappe.ui.form.on('Supplier Status', {
     refresh(frm) {
         if(frm.doc.custom_manufacturer){
             frm.set_query("custom_manufacturer_chain", function () {

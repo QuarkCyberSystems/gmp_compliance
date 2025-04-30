@@ -71,34 +71,34 @@ def fetch_batch_fefo(self, event):
 	tab = self.locations
 	today = nowdate()
 	for i in range(0, len(tab)):
-			if tab[i].get("batch_no"):
-				batch_list = []
-				item_code = tab[i].get("item_code")
-				warehouse = tab[i].get("warehouse")
+		if tab[i].get("batch_no"):
+			batch_list = []
+			item_code = tab[i].get("item_code")
+			warehouse = tab[i].get("warehouse")
 
-				filters = {"item_code": item_code, "warehouse": warehouse}
-				batches = get_batch_no(None, None, None, None, None, filters)
-				for j in batches:
-					batch_list.append(j[0])
-				valid_batches = frappe.get_all("Batch",filters={"name": ["in", batch_list], "disabled": ["!=", 1],"custom_status": "Released", "batch_qty": [">", 0]},fields=["name", "expiry_date"])
+			filters = {"item_code": item_code, "warehouse": warehouse}
+			batches = get_batch_no(None, None, None, None, None, filters)
+			for j in batches:
+				batch_list.append(j[0])
+			valid_batches = frappe.get_all("Batch",filters={"name": ["in", batch_list], "disabled": ["!=", 1],"custom_status": "Released", "batch_qty": [">", 0]},fields=["name", "expiry_date"])
 
-				# valid_batches = [b for b in valid_batches if b.get("expiry_date")]
+			# valid_batches = [b for b in valid_batches if b.get("expiry_date")]
 
-				valid_batches = [
-					b for b in valid_batches
-					if b.get("expiry_date") and b.get("expiry_date") >= today
-				]
-    
-				if valid_batches:
-					earliest_batch = min(valid_batches, key=lambda x: x["expiry_date"])
-					new_batch_no = earliest_batch.get("name")
-					if tab[i].get("batch_no") == new_batch_no:
-						pass
-					else:
-						frappe.throw(
-							f"Please select batch <b>{new_batch_no}</b> for item <b>{tab[i].get('item_code')}</b> "
-							f"because its expiry date is sooner: <b>{earliest_batch.get('expiry_date')}</b>."
-						)
-					# frappe.db.set_value(tab[i].doctype, tab[i].name, "batch_no", new_batch_no)
-					# tab[i].batch_no = earliest_batch.get("name")
+			valid_batches = [
+				b for b in valid_batches
+				if b.get("expiry_date") and b.get("expiry_date") >= today
+			]
+
+			if valid_batches:
+				earliest_batch = min(valid_batches, key=lambda x: x["expiry_date"])
+				new_batch_no = earliest_batch.get("name")
+				if tab[i].get("batch_no") == new_batch_no:
+					pass
+				else:
+					frappe.throw(
+						f"Please select batch <b>{new_batch_no}</b> for item <b>{tab[i].get('item_code')}</b> "
+						f"because its expiry date is sooner: <b>{earliest_batch.get('expiry_date')}</b>."
+					)
+				# frappe.db.set_value(tab[i].doctype, tab[i].name, "batch_no", new_batch_no)
+				# tab[i].batch_no = earliest_batch.get("name")
 

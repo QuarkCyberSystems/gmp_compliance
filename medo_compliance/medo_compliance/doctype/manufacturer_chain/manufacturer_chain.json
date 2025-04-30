@@ -6,10 +6,9 @@
  "engine": "InnoDB",
  "field_order": [
   "quality_status",
-  "manufacturer_number",
-  "manufacturer_name",
-  "last_audit_date",
-  "column_break_dpca"
+  "column_break_dpca",
+  "section_break_xrmm",
+  "manufacturer_chain_table"
  ],
  "fields": [
   {
@@ -19,31 +18,23 @@
    "options": "Conditional Approved\nApproved\nBlocked\nInactive"
   },
   {
-   "fieldname": "manufacturer_number",
-   "fieldtype": "Link",
-   "label": "Manufacturer Number",
-   "options": "Manufacturer"
-  },
-  {
-   "fetch_from": "manufacturer_number.full_name",
-   "fieldname": "manufacturer_name",
-   "fieldtype": "Data",
-   "label": "Manufacturer Name"
-  },
-  {
-   "fetch_from": "manufacturer_number.custom_last_audit_date",
-   "fieldname": "last_audit_date",
-   "fieldtype": "Data",
-   "label": "Last Audit Date"
-  },
-  {
    "fieldname": "column_break_dpca",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_xrmm",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "manufacturer_chain_table",
+   "fieldtype": "Table",
+   "label": "Manufacturer Chain Table",
+   "options": "Manufacturer Chain Table"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-04-07 10:26:26.357312",
+ "modified": "2025-04-29 08:10:25.988434",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Manufacturer Chain",
@@ -59,6 +50,7 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "select": 1,
    "share": 1,
    "write": 1
   }

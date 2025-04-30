@@ -1,12 +1,35 @@
 frappe.ui.form.on("Item", {
+    refresh: function(frm){
+        frm.set_query("item_group", function () {
+            return {
+                filters: {
+                    is_group : ["!=", 1],
+                },
+            };
+        });
+        if (cur_frm.doc.custom_category == "R&D" && cur_frm.doc.disabled == 0){
+            frm.add_custom_button(__("Change R&D to Commercial"), function(){
+                frm.set_value("custom_category", "Commercial")
+            }).addClass("btn-primary")
+        }
+        if (cur_frm.doc.disabled == 1 && cur_frm.doc.custom_category == "Commercial"){
+            frm.add_custom_button(__("Create Supplier Status"), function(){
+                frappe.call({
+                    method: "medo_compliance.controller.item.create_supplier_specific_item",
+                    args: {
+                        "source_name": cur_frm.doc.name
+                    },
+                    callback: function(d) {
+                        if (d.message) {
+                            let doc = frappe.model.sync(d.message)[0];
+                            frappe.set_route("Form", doc.doctype, doc.name);
+                        }
+                    }
+                });
+            }).addClass("btn-primary")
+        }
+    },
 	custom_category: function (frm) {
-        // frappe.call({
-        //     method: "medo_compliance.controller.batch.update_batch_workflow_state",
-        //     args: {
-        //         "item": cur_frm.doc.name,
-        //         "category": cur_frm.doc.custom_category,
-        //     },
-        // });
         if (cur_frm.doc.custom_category == "Commercial"){
             frappe.call({
                 method: "medo_compliance.controller.item.duplicate_item",
@@ -15,11 +38,10 @@ frappe.ui.form.on("Item", {
                 },
                 callback: function(r) {
                     if (r.message) {
-                        let new_item_name = r.message;
                         frappe.call({
-                            method: "medo_compliance.controller.item.create_supplier_specific_item",
+                            method: "medo_compliance.controller.item.create_new_item",
                             args: {
-                                "source_name": new_item_name,
+                                "source_name": cur_frm.doc.name
                             },
                             callback: function(d) {
                                 if (d.message) {
@@ -28,9 +50,40 @@ frappe.ui.form.on("Item", {
                                 }
                             }
                         });
+                        // let new_item_name = r.message;
+                        // frappe.call({
+                        //     method: "medo_compliance.controller.item.create_supplier_specific_item",
+                        //     args: {
+                        //         "source_name": new_item_name,
+                        //     },
+                        //     callback: function(d) {
+                        //         if (d.message) {
+                        //             let doc = frappe.model.sync(d.message)[0];
+                        //             frappe.set_route("Form", doc.doctype, doc.name);
+                        //         }
+                        //     }
+                        // });
                     }
                 }
             });
         }
+    },
+  
+    item_group: function (frm) {
+        if (!frm.is_new()) {
+            frappe.call({
+                method: "medo_compliance.controller.item.item_rename",
+                args: {
+                    "item": cur_frm.doc.name,
+                    "custom_item_group_prefix": cur_frm.doc.custom_item_group_prefix,
+                    "item_group": cur_frm.doc.item_group
+                },
+                callback: function(r) {
+                    if (r.message) {
+                        frappe.set_route("Form", "Item", r.message); 
+                    }
+                }
+            })  
+        }          
     }
 });

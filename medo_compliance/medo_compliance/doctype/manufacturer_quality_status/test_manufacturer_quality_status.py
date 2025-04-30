@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestPartySpecificItem(FrappeTestCase):
+class TestManufacturerQualityStatus(FrappeTestCase):
 	pass

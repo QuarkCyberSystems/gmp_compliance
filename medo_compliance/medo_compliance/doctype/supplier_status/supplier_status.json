@@ -1,0 +1,381 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "creation": "2021-08-27 19:28:07.559978",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "party_type",
+  "party",
+  "custom_party_name_description",
+  "supplier_contact",
+  "workflow_state",
+  "custom_dfault_for_purchase",
+  "custom_reorder",
+  "column_break_3",
+  "custom_external_article_number",
+  "custom_supplier_article_name",
+  "custom_supplier_score",
+  "custom_vendor_unit_uom",
+  "manufacturer",
+  "custom_manufacturer_country",
+  "custom_manufacturer_quality_status",
+  "custom_manufacturer_chain",
+  "column_break_rqtn",
+  "custom_batch_counter",
+  "custom_manufacturer_last_audit_date",
+  "custom_manufacturer_next_audit_date",
+  "custom_manufacturer_start_date_of_technical_agreement",
+  "custom_manufacturer_expiry_date_of_technical_agreement",
+  "custom_manufacturer_approval_date",
+  "custom_manufacturer_next_approval_date",
+  "custom_reduced_testing_applied",
+  "custom_manufacturer_reduced_testing_evaluation_date",
+  "section_break_fkbp",
+  "custom_valid_to_date_of_written_confirmation",
+  "custom_certification_type",
+  "custom_valid_to_date_of_certification",
+  "column_break_nijt",
+  "custom_contact",
+  "custom_mobile_no",
+  "custom_email_id",
+  "section_break_xasj",
+  "restrict_based_on",
+  "based_on_value",
+  "custom_internal_article_number_jkz",
+  "custom_item_group",
+  "amended_from",
+  "column_break_alpf",
+  "custom_container_size",
+  "custom_estatus_",
+  "custom_valid_from",
+  "custom_valid_to",
+  "custom_blocking_reason",
+  "section_break_fwgh",
+  "notesremarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "party_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Party Type",
+   "options": "Customer\nSupplier",
+   "reqd": 1
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Supplier",
+   "options": "Supplier",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "restrict_based_on",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "in_list_view": 1,
+   "label": "Restrict Items Based On",
+   "options": "Item\nItem Group\nBrand"
+  },
+  {
+   "fieldname": "based_on_value",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Workflow State"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Party Specific Item",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "party.supplier_name",
+   "fieldname": "custom_party_name_description",
+   "fieldtype": "Data",
+   "label": "Supplier Name",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "custom_dfault_for_purchase",
+   "fieldtype": "Check",
+   "label": "Default for Purchase"
+  },
+  {
+   "default": "0",
+   "fieldname": "custom_reorder",
+   "fieldtype": "Check",
+   "label": "Allow Reorder"
+  },
+  {
+   "fieldname": "custom_external_article_number",
+   "fieldtype": "Data",
+   "label": "Supplier Article Number"
+  },
+  {
+   "fieldname": "custom_supplier_article_name",
+   "fieldtype": "Data",
+   "label": "Supplier Article Name"
+  },
+  {
+   "fieldname": "custom_supplier_score",
+   "fieldtype": "Int",
+   "label": "Supplier Score"
+  },
+  {
+   "fieldname": "section_break_xasj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fetch_from": "party.supplier_primary_contact",
+   "fieldname": "supplier_contact",
+   "fieldtype": "Data",
+   "label": "Supplier Contact",
+   "read_only": 1
+  },
+  {
+   "fieldname": "custom_vendor_unit_uom",
+   "fieldtype": "Link",
+   "label": "Vendor Unit (UoM)",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "manufacturer",
+   "fieldtype": "Link",
+   "label": "Manufacturer",
+   "options": "Manufacturer"
+  },
+  {
+   "fieldname": "custom_manufacturer_country",
+   "fieldtype": "Data",
+   "label": "Manufacturer Country",
+   "read_only": 1
+  },
+  {
+   "fieldname": "custom_manufacturer_quality_status",
+   "fieldtype": "Data",
+   "label": "Manufacturer Quality Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "custom_manufacturer_chain",
+   "fieldtype": "Link",
+   "label": "Manufacturer Chain",
+   "options": "Manufacturer Chain"
+  },
+  {
+   "fetch_from": "manufacturer.custom_last_audit_date",
+   "fieldname": "custom_manufacturer_last_audit_date",
+   "fieldtype": "Date",
+   "label": "Manufacturer Last Audit date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_rqtn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "manufacturer.custom_next_audit_date",
+   "fieldname": "custom_manufacturer_next_audit_date",
+   "fieldtype": "Date",
+   "label": "Manufacturer Next Audit Date",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "manufacturer.custom_start_date_of_technical_agreement",
+   "fieldname": "custom_manufacturer_start_date_of_technical_agreement",
+   "fieldtype": "Date",
+   "label": "Manufacturer Start Date of Technical Agreement",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "manufacturer.custom_expiry_date_of_technical_agreement",
+   "fieldname": "custom_manufacturer_expiry_date_of_technical_agreement",
+   "fieldtype": "Date",
+   "label": "Manufacturer Expiry Date of Technical Agreement",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "manufacturer.custom_manufacturer_approval_date",
+   "fieldname": "custom_manufacturer_approval_date",
+   "fieldtype": "Date",
+   "label": "Manufacturer Approval Date",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "manufacturer.custom_next_approval_date",
+   "fieldname": "custom_manufacturer_next_approval_date",
+   "fieldtype": "Date",
+   "label": "Manufacturer Next Approval Date",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fetch_from": "manufacturer.custom_reduced_testing_applied",
+   "fieldname": "custom_reduced_testing_applied",
+   "fieldtype": "Check",
+   "label": "Reduced Testing Applied",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "manufacturer.custom_reduced_testing_evaluation_date",
+   "fieldname": "custom_manufacturer_reduced_testing_evaluation_date",
+   "fieldtype": "Date",
+   "label": "Manufacturer Reduced Testing Evaluation Date",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.custom_reduced_testing_applied==1",
+   "fieldname": "custom_batch_counter",
+   "fieldtype": "Int",
+   "label": "Batch Counter"
+  },
+  {
+   "fieldname": "section_break_fkbp",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "custom_valid_to_date_of_written_confirmation",
+   "fieldtype": "Date",
+   "label": "Valid To Date of Written Confirmation"
+  },
+  {
+   "fieldname": "custom_certification_type",
+   "fieldtype": "Table MultiSelect",
+   "label": "Certification Type",
+   "options": "Supplier Certification Type"
+  },
+  {
+   "fetch_from": "manufacturer.custom_valid_to_date_of_certification",
+   "fieldname": "custom_valid_to_date_of_certification",
+   "fieldtype": "Date",
+   "label": "Valid to Date of Certification",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_nijt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "custom_contact",
+   "fieldtype": "Link",
+   "label": "Contact",
+   "options": "Contact"
+  },
+  {
+   "fetch_from": "custom_contact.mobile_no",
+   "fieldname": "custom_mobile_no",
+   "fieldtype": "Read Only",
+   "label": "Mobile No"
+  },
+  {
+   "fetch_from": "custom_contact.email_id",
+   "fieldname": "custom_email_id",
+   "fieldtype": "Read Only",
+   "label": "Email Id"
+  },
+  {
+   "fetch_from": "based_on_value.item_name",
+   "fieldname": "custom_internal_article_number_jkz",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "based_on_value.item_group",
+   "fieldname": "custom_item_group",
+   "fieldtype": "Data",
+   "label": "Item group",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_alpf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "custom_container_size",
+   "fieldtype": "Data",
+   "label": "Container Size"
+  },
+  {
+   "default": "Open",
+   "fieldname": "custom_estatus_",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Open\nPending\nApproved\nBlocked\nExpired"
+  },
+  {
+   "fieldname": "custom_valid_from",
+   "fieldtype": "Date",
+   "label": "Valid From"
+  },
+  {
+   "fieldname": "custom_valid_to",
+   "fieldtype": "Date",
+   "label": "Valid To"
+  },
+  {
+   "fieldname": "custom_blocking_reason",
+   "fieldtype": "Link",
+   "label": "Blocking Reason",
+   "options": "Block Reason"
+  },
+  {
+   "fieldname": "section_break_fwgh",
+   "fieldtype": "Section Break",
+   "label": "Notes/Remarks"
+  },
+  {
+   "fieldname": "notesremarks",
+   "fieldtype": "Small Text",
+   "label": "Notes/Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2025-04-30 09:27:35.570237",
+ "modified_by": "Administrator",
+ "module": "Medo Compliance",
+ "name": "Supplier Status",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "party",
+ "track_changes": 1
+}
