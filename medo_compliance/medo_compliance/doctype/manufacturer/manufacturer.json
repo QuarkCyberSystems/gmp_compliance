@@ -16,10 +16,9 @@
   "disabled",
   "logo",
   "section_break_tzph",
-  "address",
   "address_html",
   "column_break_zyta",
-  "contact",
+  "contact_html",
   "section_break_zcyf",
   "remark"
  ],
@@ -58,20 +57,8 @@
    "label": "Address and Contacts"
   },
   {
-   "fieldname": "address",
-   "fieldtype": "Link",
-   "label": "Address",
-   "options": "Address"
-  },
-  {
    "fieldname": "column_break_zyta",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "contact",
-   "fieldtype": "Link",
-   "label": "Contact",
-   "options": "Contact"
   },
   {
    "fieldname": "section_break_zcyf",
@@ -99,11 +86,16 @@
    "fieldtype": "Check",
    "label": "Disabled",
    "read_only": 1
+  },
+  {
+   "fieldname": "contact_html",
+   "fieldtype": "HTML",
+   "label": "Contact HTML"
   }
  ],
  "icon": "fa fa-certificate",
  "links": [],
- "modified": "2025-05-04 21:03:11.847167",
+ "modified": "2025-05-05 07:21:09.864884",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Manufacturer",

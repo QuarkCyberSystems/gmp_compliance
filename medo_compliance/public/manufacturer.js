@@ -12,8 +12,8 @@ frappe.ui.form.on("Manufacturer", {
                 frm.save();
             }).addClass("btn-primary")
         }
-        hide_field(["address_html", "contact_html"]);
-		frappe.contacts.clear_address_and_contact(frm);
+        unhide_field(["address_html", "contact_html"]);
+		frappe.contacts.render_address_and_contact(frm);
     },
 	custom_last_audit_date(frm) {
         if (cur_frm.doc.custom_last_audit_date){

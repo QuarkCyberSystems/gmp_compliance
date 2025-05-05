@@ -149,6 +149,9 @@ doc_events = {
 	},
 	"Purchase Receipt": {
 		"before_submit": "medo_compliance.controller.purchase_receipt.update_psi_bath_count"
+	},
+	"Manufacturer":{
+		"onload": "medo_compliance.controller.manufacturer.address_and_contact"
 	}
        
 }
