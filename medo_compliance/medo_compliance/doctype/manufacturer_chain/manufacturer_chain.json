@@ -7,15 +7,16 @@
  "field_order": [
   "quality_status",
   "column_break_dpca",
+  "disabled",
   "section_break_xrmm",
   "manufacturer_chain_table"
  ],
  "fields": [
   {
    "fieldname": "quality_status",
-   "fieldtype": "Select",
+   "fieldtype": "Link",
    "label": "Quality Status",
-   "options": "Conditional Approved\nApproved\nBlocked\nInactive"
+   "options": "Quality Status"
   },
   {
    "fieldname": "column_break_dpca",
@@ -30,11 +31,18 @@
    "fieldtype": "Table",
    "label": "Manufacturer Chain Table",
    "options": "Manufacturer Chain Table"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-04-29 08:10:25.988434",
+ "modified": "2025-05-04 21:18:43.361419",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Manufacturer Chain",

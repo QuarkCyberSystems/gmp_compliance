@@ -3,12 +3,14 @@ from frappe.utils import today, getdate
 
 
 def status_expired():
-    doc = frappe.get_all("Party Specific Item", filters={"custom_estatus_": ["!=", "Expired"]}, fields=["name", "custom_valid_to"])
+    doc = frappe.get_all("Supplier Status", filters={"custom_estatus_": ["!=", "Expired"], "docstatus": ["!=", 2]}, fields=["name", "custom_valid_to"])
     for i in doc:
-        spi_doc = frappe.get_doc("Party Specific Item", i.name)
+        spi_doc = frappe.get_doc("Supplier Status", i.name)
         if spi_doc.custom_valid_to:
             if getdate(spi_doc.custom_valid_to) < getdate(today()):
+                frappe.errprint(spi_doc.name)
                 spi_doc.custom_estatus_ = "Expired"
+                spi_doc.custom_blocking_reason = "Expiration"
                 spi_doc.save(ignore_permissions=True)
                 frappe.db.commit()
                 
@@ -26,6 +28,7 @@ def man_fields_alert(self, event):
 def update_item_enable(self, event):
     item = frappe.get_doc("Item", self.based_on_value)
     if item.disabled == 1:
-        frappe.errprint("lllllll")
-        item.disabled == 0
-        item.save(ignore_permissions=True)
+        frappe.db.set_value("Item", self.based_on_value, "disabled", 0)
+        frappe.db.commit()
+    
+    

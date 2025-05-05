@@ -1,30 +1,24 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:description",
+ "autoname": "field:category",
  "creation": "2024-04-09 15:37:47.659575",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "code",
-  "description"
+  "category"
  ],
  "fields": [
   {
-   "fieldname": "code",
+   "fieldname": "category",
    "fieldtype": "Data",
-   "label": "Code"
-  },
-  {
-   "fieldname": "description",
-   "fieldtype": "Data",
-   "label": "Description",
+   "label": "Category",
    "unique": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-04-08 07:38:28.198797",
+ "modified": "2025-05-02 11:18:32.930716",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Item Category",

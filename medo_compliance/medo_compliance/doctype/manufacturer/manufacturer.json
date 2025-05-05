@@ -1,37 +1,29 @@
 {
  "actions": [],
  "allow_import": 1,
- "allow_rename": 1,
- "autoname": "field:short_name",
+ "autoname": "format:M#####",
  "creation": "2016-01-17 11:04:52.761731",
  "description": "Manufacturers used in Items",
  "doctype": "DocType",
  "document_type": "Setup",
  "engine": "InnoDB",
  "field_order": [
-  "short_name",
   "full_name",
   "website",
   "country",
-  "logo",
-  "column_break_yozc",
   "custom_quality_status",
-  "address_contacts",
+  "current_cepdmf",
+  "disabled",
+  "logo",
+  "section_break_tzph",
+  "address",
   "address_html",
-  "column_break_8",
-  "contact_html",
-  "section_break_10",
-  "notes"
+  "column_break_zyta",
+  "contact",
+  "section_break_zcyf",
+  "remark"
  ],
  "fields": [
-  {
-   "description": "Limited to 12 characters",
-   "fieldname": "short_name",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Short Name",
-   "unique": 1
-  },
   {
    "fieldname": "full_name",
    "fieldtype": "Data",
@@ -55,55 +47,67 @@
    "label": "Logo"
   },
   {
-   "depends_on": "eval:!doc.__islocal",
-   "fieldname": "address_contacts",
+   "fieldname": "custom_quality_status",
+   "fieldtype": "Link",
+   "label": "Quality Status",
+   "options": "Quality Status"
+  },
+  {
+   "fieldname": "section_break_tzph",
    "fieldtype": "Section Break",
-   "label": "Address and Contacts",
-   "options": "fa fa-map-marker"
+   "label": "Address and Contacts"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Link",
+   "label": "Address",
+   "options": "Address"
+  },
+  {
+   "fieldname": "column_break_zyta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact",
+   "fieldtype": "Link",
+   "label": "Contact",
+   "options": "Contact"
+  },
+  {
+   "fieldname": "section_break_zcyf",
+   "fieldtype": "Section Break",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "remark",
+   "fieldtype": "Small Text",
+   "label": "Remark"
+  },
+  {
+   "fieldname": "current_cepdmf",
+   "fieldtype": "Data",
+   "label": "Current CEP/DMF"
   },
   {
    "fieldname": "address_html",
    "fieldtype": "HTML",
-   "label": "Address HTML",
+   "label": "Address HTML"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
    "read_only": 1
-  },
-  {
-   "fieldname": "column_break_8",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "contact_html",
-   "fieldtype": "HTML",
-   "label": "Contact HTML",
-   "read_only": 1
-  },
-  {
-   "fieldname": "section_break_10",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "notes",
-   "fieldtype": "Small Text",
-   "label": "Notes"
-  },
-  {
-   "fieldname": "column_break_yozc",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "custom_quality_status",
-   "fieldtype": "Link",
-   "label": "Quality Status",
-   "options": "Manufacturer Quality Status"
   }
  ],
  "icon": "fa fa-certificate",
  "links": [],
- "modified": "2025-04-30 07:06:49.743837",
+ "modified": "2025-05-04 21:03:11.847167",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Manufacturer",
- "naming_rule": "By fieldname",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
@@ -128,10 +132,10 @@
    "share": 1
   }
  ],
- "search_fields": "short_name, full_name",
+ "search_fields": "full_name",
  "show_name_in_global_search": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "short_name"
+ "title_field": "full_name"
 }

@@ -8,9 +8,9 @@
  "field_order": [
   "manufacturer_number",
   "manufacturer_name",
+  "quality_status",
   "last_audit_date",
   "country",
-  "order",
   "activity",
   "material_name"
  ],
@@ -20,7 +20,8 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Manufacturer Number",
-   "options": "Manufacturer"
+   "options": "Manufacturer",
+   "reqd": 1
   },
   {
    "fetch_from": "manufacturer_number.full_name",
@@ -47,28 +48,31 @@
    "read_only": 1
   },
   {
-   "fieldname": "order",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Order"
-  },
-  {
    "fieldname": "activity",
    "fieldtype": "Table MultiSelect",
    "label": "Activity",
-   "options": "Manufacturer Chains Activity Table"
+   "options": "Manufacturer Chains Activity Table",
+   "reqd": 1
   },
   {
    "fieldname": "material_name",
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Material Name"
+  },
+  {
+   "fetch_from": "manufacturer_number.custom_quality_status",
+   "fieldname": "quality_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Quality Status",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-04-29 07:56:49.846391",
+ "modified": "2025-05-04 21:20:15.037775",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Manufacturer Chain Table",

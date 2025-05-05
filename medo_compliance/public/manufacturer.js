@@ -1,4 +1,20 @@
 frappe.ui.form.on("Manufacturer", {
+    refresh(frm){
+        if(cur_frm.doc.disabled == 1 && !frm.is_new()){
+            frm.add_custom_button(__("Enable"), function(){
+                frm.set_value("disabled", "0")
+                frm.save();
+            }).addClass("btn-primary")
+        }
+        if(cur_frm.doc.disabled == 0 && !frm.is_new()){
+            frm.add_custom_button(__("Disable"), function(){
+                frm.set_value("disabled", "1")
+                frm.save();
+            }).addClass("btn-primary")
+        }
+        hide_field(["address_html", "contact_html"]);
+		frappe.contacts.clear_address_and_contact(frm);
+    },
 	custom_last_audit_date(frm) {
         if (cur_frm.doc.custom_last_audit_date){
             let next_audit_date = moment(frm.doc.custom_last_audit_date).add(3, 'years').format("YYYY-MM-DD");

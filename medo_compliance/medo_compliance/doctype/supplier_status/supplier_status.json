@@ -6,24 +6,25 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "party_type",
   "party",
   "custom_party_name_description",
   "supplier_contact",
   "workflow_state",
   "custom_dfault_for_purchase",
   "custom_reorder",
+  "disabled",
   "column_break_3",
   "custom_external_article_number",
   "custom_supplier_article_name",
   "custom_supplier_score",
   "custom_vendor_unit_uom",
-  "manufacturer",
+  "custom_manufacturer",
   "custom_manufacturer_country",
   "custom_manufacturer_quality_status",
   "custom_manufacturer_chain",
   "column_break_rqtn",
   "custom_batch_counter",
+  "manufacturer_quality_status",
   "custom_manufacturer_last_audit_date",
   "custom_manufacturer_next_audit_date",
   "custom_manufacturer_start_date_of_technical_agreement",
@@ -32,10 +33,12 @@
   "custom_manufacturer_next_approval_date",
   "custom_reduced_testing_applied",
   "custom_manufacturer_reduced_testing_evaluation_date",
-  "section_break_fkbp",
-  "custom_valid_to_date_of_written_confirmation",
-  "custom_certification_type",
   "custom_valid_to_date_of_certification",
+  "section_break_hagp",
+  "manufacturer_chain_quality_status",
+  "manufacturer_chain_table",
+  "section_break_fkbp",
+  "custom_certification_type",
   "column_break_nijt",
   "custom_contact",
   "custom_mobile_no",
@@ -45,6 +48,8 @@
   "based_on_value",
   "custom_internal_article_number_jkz",
   "custom_item_group",
+  "internal_article_number",
+  "custom_valid_to_date_of_written_confirmation",
   "amended_from",
   "column_break_alpf",
   "custom_container_size",
@@ -52,18 +57,13 @@
   "custom_valid_from",
   "custom_valid_to",
   "custom_blocking_reason",
+  "section_break_qnsx",
+  "attach_document_column",
+  "documents",
   "section_break_fwgh",
   "notesremarks"
  ],
  "fields": [
-  {
-   "fieldname": "party_type",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Party Type",
-   "options": "Customer\nSupplier",
-   "reqd": 1
-  },
   {
    "fieldname": "party",
    "fieldtype": "Link",
@@ -160,12 +160,6 @@
    "options": "UOM"
   },
   {
-   "fieldname": "manufacturer",
-   "fieldtype": "Link",
-   "label": "Manufacturer",
-   "options": "Manufacturer"
-  },
-  {
    "fieldname": "custom_manufacturer_country",
    "fieldtype": "Data",
    "label": "Manufacturer Country",
@@ -178,13 +172,14 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:!doc.custom_manufacturer",
    "fieldname": "custom_manufacturer_chain",
    "fieldtype": "Link",
    "label": "Manufacturer Chain",
    "options": "Manufacturer Chain"
   },
   {
-   "fetch_from": "manufacturer.custom_last_audit_date",
+   "fetch_from": "custom_manufacturer.custom_last_audit_date",
    "fieldname": "custom_manufacturer_last_audit_date",
    "fieldtype": "Date",
    "label": "Manufacturer Last Audit date",
@@ -195,35 +190,35 @@
    "fieldtype": "Column Break"
   },
   {
-   "fetch_from": "manufacturer.custom_next_audit_date",
+   "fetch_from": "custom_manufacturer.custom_next_audit_date",
    "fieldname": "custom_manufacturer_next_audit_date",
    "fieldtype": "Date",
    "label": "Manufacturer Next Audit Date",
    "read_only": 1
   },
   {
-   "fetch_from": "manufacturer.custom_start_date_of_technical_agreement",
+   "fetch_from": "custom_manufacturer.custom_start_date_of_technical_agreement",
    "fieldname": "custom_manufacturer_start_date_of_technical_agreement",
    "fieldtype": "Date",
    "label": "Manufacturer Start Date of Technical Agreement",
    "read_only": 1
   },
   {
-   "fetch_from": "manufacturer.custom_expiry_date_of_technical_agreement",
+   "fetch_from": "custom_manufacturer.custom_expiry_date_of_technical_agreement",
    "fieldname": "custom_manufacturer_expiry_date_of_technical_agreement",
    "fieldtype": "Date",
    "label": "Manufacturer Expiry Date of Technical Agreement",
    "read_only": 1
   },
   {
-   "fetch_from": "manufacturer.custom_manufacturer_approval_date",
+   "fetch_from": "custom_manufacturer.custom_manufacturer_approval_date",
    "fieldname": "custom_manufacturer_approval_date",
    "fieldtype": "Date",
    "label": "Manufacturer Approval Date",
    "read_only": 1
   },
   {
-   "fetch_from": "manufacturer.custom_next_approval_date",
+   "fetch_from": "custom_manufacturer.custom_next_approval_date",
    "fieldname": "custom_manufacturer_next_approval_date",
    "fieldtype": "Date",
    "label": "Manufacturer Next Approval Date",
@@ -231,14 +226,15 @@
   },
   {
    "default": "0",
-   "fetch_from": "manufacturer.custom_reduced_testing_applied",
+   "depends_on": "eval:doc.manufacturer_quality_status",
+   "fetch_from": "custom_manufacturer.custom_reduced_testing_applied",
    "fieldname": "custom_reduced_testing_applied",
    "fieldtype": "Check",
    "label": "Reduced Testing Applied",
    "read_only": 1
   },
   {
-   "fetch_from": "manufacturer.custom_reduced_testing_evaluation_date",
+   "fetch_from": "custom_manufacturer.custom_reduced_testing_evaluation_date",
    "fieldname": "custom_manufacturer_reduced_testing_evaluation_date",
    "fieldtype": "Date",
    "label": "Manufacturer Reduced Testing Evaluation Date",
@@ -255,6 +251,7 @@
    "fieldtype": "Section Break"
   },
   {
+   "depends_on": "eval:doc.custom_item_group == \"API\"",
    "fieldname": "custom_valid_to_date_of_written_confirmation",
    "fieldtype": "Date",
    "label": "Valid To Date of Written Confirmation"
@@ -266,7 +263,7 @@
    "options": "Supplier Certification Type"
   },
   {
-   "fetch_from": "manufacturer.custom_valid_to_date_of_certification",
+   "fetch_from": "custom_manufacturer.custom_valid_to_date_of_certification",
    "fieldname": "custom_valid_to_date_of_certification",
    "fieldtype": "Date",
    "label": "Valid to Date of Certification",
@@ -318,11 +315,13 @@
    "label": "Container Size"
   },
   {
+   "allow_on_submit": 1,
    "default": "Open",
    "fieldname": "custom_estatus_",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Open\nPending\nApproved\nBlocked\nExpired"
+   "options": "Open\nPending\nApproved\nBlocked\nExpired",
+   "read_only": 1
   },
   {
    "fieldname": "custom_valid_from",
@@ -335,6 +334,7 @@
    "label": "Valid To"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "custom_blocking_reason",
    "fieldtype": "Link",
    "label": "Blocking Reason",
@@ -343,18 +343,80 @@
   {
    "fieldname": "section_break_fwgh",
    "fieldtype": "Section Break",
-   "label": "Notes/Remarks"
+   "label": "Remarks"
   },
   {
    "fieldname": "notesremarks",
    "fieldtype": "Small Text",
-   "label": "Notes/Remarks"
+   "label": "Remarks"
+  },
+  {
+   "depends_on": "eval:!doc.custom_manufacturer_chain",
+   "fieldname": "custom_manufacturer",
+   "fieldtype": "Link",
+   "label": "Manufacturer",
+   "options": "Manufacturer"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Disabled",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "custom_manufacturer.custom_quality_status",
+   "fieldname": "manufacturer_quality_status",
+   "fieldtype": "Data",
+   "label": "Manufacturer Quality Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_hagp",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "manufacturer_chain_table",
+   "fieldtype": "Table",
+   "label": "Manufacturer Chain Table",
+   "options": "Manufacturer Chain Table",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "custom_manufacturer_chain.quality_status",
+   "fieldname": "manufacturer_chain_quality_status",
+   "fieldtype": "Data",
+   "label": "Manufacturer Chain Quality Status",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "based_on_value.custom_internal_article_number",
+   "fieldname": "internal_article_number",
+   "fieldtype": "Data",
+   "label": "Internal Article Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_qnsx",
+   "fieldtype": "Section Break",
+   "label": "Documents"
+  },
+  {
+   "fieldname": "documents",
+   "fieldtype": "Table",
+   "label": "Attach Document",
+   "options": "Supplier Document"
+  },
+  {
+   "fieldname": "attach_document_column",
+   "fieldtype": "Column Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-04-30 09:27:35.570237",
+ "modified": "2025-05-05 06:12:08.861869",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Supplier Status",
@@ -376,6 +438,5 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "party",
  "track_changes": 1
 }

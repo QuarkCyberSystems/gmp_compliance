@@ -8,18 +8,18 @@ def update_psi_bath_count(self, event):
 	for i in range(0, len(tab)):
 		item = frappe.get_doc("Item", tab[i].item_code)
 		if item.has_batch_no == 1:
-			psi = frappe.get_all("Party Specific Item", filters={"based_on_value": tab[i].item_code, "party": self.supplier_name}, fields=["name"])
+			psi = frappe.get_all("Supplier Status", filters={"based_on_value": tab[i].item_code, "party": self.supplier_name}, fields=["name"])
 			if psi:
-				psi_doc = frappe.get_doc("Party Specific Item", psi[0]["name"])
+				psi_doc = frappe.get_doc("Supplier Status", psi[0]["name"])
 				if psi_doc.custom_estatus_ == "Approved":
 					new_count = psi_doc.custom_batch_counter +1
-					frappe.db.set_value("Party Specific Item", psi_doc.name, "custom_batch_counter", new_count)
+					frappe.db.set_value("Supplier Status", psi_doc.name, "custom_batch_counter", new_count)
 					if new_count % 10 == 0:
 						send_batch_count_notification(psi_doc, new_count)
 				else:
-					frappe.throw(f"{tab[i].item_code} is not approved for this supplier. Please check the {get_link_to_form('Party Specific Item', psi_doc.name)}")
+					frappe.throw(f"{tab[i].item_code} is not approved for this supplier. Please check the {get_link_to_form('Supplier Status', psi_doc.name)}")
 			else:
-				frappe.throw(_("Please create a Party Specific Item for this '{0}' item.").format(tab[i].item_code))
+				frappe.throw(_("Please create a Supplier Status for this '{0}' item.").format(tab[i].item_code))
 	
  
 	

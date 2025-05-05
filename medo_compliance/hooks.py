@@ -35,7 +35,8 @@ doctype_js = {"Item": "public/item.js",
               "Purchase Order": "public/purchase_order.js",
               "Manufacturer Chain": "public/manufacturer_chain.js",
               "Supplier Status": "public/supplier_specific_item.js",
-              "Stock Entry": "public/stock_entry.js"}
+              "Stock Entry": "public/stock_entry.js",
+              "Supplier": "public/supplier.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -189,15 +190,6 @@ fixtures = [
 					'Item-custom_storage_location',
 					'Item-custom_shelf_life_in_months',
 					'Item-custom_min_wo_qty',
-					'Supplier-custom_notesremarks',
-					'Supplier-custom_section_break_kudla',
-					'Supplier-custom_internal_article_number',
-					'Supplier-custom_blocking_reason',
-					'Supplier-custom_column_break_tirep',
-					'Supplier-custom_manufacturer_detail',
-					'Supplier-custom_manufacturer_quality_status',
-					'Supplier-custom_supplier_status',
-					'Supplier-supplier_name_in_arabic',
 					'BOM-custom_remarks',
 					'BOM-custom_section_break_rfeiq',
 					'BOM-custom_change_number',
