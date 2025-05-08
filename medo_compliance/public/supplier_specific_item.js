@@ -35,6 +35,12 @@ frappe.ui.form.on('Supplier Status', {
                 },
             };
         });
+        unhide_field(["contact_html"]);
+		frappe.contacts.render_address_and_contact(frm);
+        unhide_field(["manufacturer_address_contact"]);
+		frappe.contacts.render_address_and_contact(frm);
+        unhide_field(["manufacturer_address_contact"]);
+		frappe.contacts.contact(frm);
     }, 
     custom_manufacturer_chain(frm){
         if (cur_frm.doc.custom_manufacturer_chain){
@@ -61,6 +67,27 @@ frappe.ui.form.on('Supplier Status', {
         }
         else{
             frm.set_value("manufacturer_chain_table", "")
+        }
+    },
+    custom_manufacturer: function(frm) {
+        if (frm.doc.custom_manufacturer) {
+            console.log("lllllllllllllllllll")
+            frappe.call({
+                method: "medo_compliance.controller.supplier_specific_item.fetch_supplier_address_contact",
+                args: {
+                    custom_manufacturer: frm.doc.custom_manufacturer
+                },
+                callback: function(r) {
+                    if (r.message) {
+                        console.log(r.message)
+                        frm.set_df_property('manufacturer_address_contact', 'options', r.message.address_html || '');
+                        frm.set_df_property('contact', 'options', r.message.contact_html || '');
+                        frm.refresh_field('manufacturer_address_contact');
+                        frm.refresh_field('contact');
+                        // You can also use r.message.email_id, r.message.phone, etc.
+                    }
+                }
+            });
         }
     }
 })

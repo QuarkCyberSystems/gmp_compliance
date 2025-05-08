@@ -136,7 +136,8 @@ doc_events = {
 		"validate": "medo_compliance.controller.purchase_order.check_psi",
 	},
 	"Supplier Status": {
-		"validate": ["medo_compliance.controller.supplier_specific_item.man_fields_alert", "medo_compliance.controller.supplier_specific_item.update_item_enable"]
+		"validate": ["medo_compliance.controller.supplier_specific_item.man_fields_alert", "medo_compliance.controller.supplier_specific_item.update_item_enable"],
+		"onload": "medo_compliance.controller.supplier_specific_item.address_and_contact"
 	},
 	"Item": {
 		"validate": "medo_compliance.controller.item.bacth_series",
@@ -152,7 +153,7 @@ doc_events = {
 	},
 	"Manufacturer":{
 		"onload": "medo_compliance.controller.manufacturer.address_and_contact"
-	}
+	},
        
 }
 
@@ -230,7 +231,6 @@ fixtures = [
 					# 'Manufacturer-custom_reduced_testing_applied',
 					# 'Manufacturer-custom_next_audit_date',
 					# 'Manufacturer-custom_quality_status',
-					# 'Manufacturer-custom_supporting_files',
 					# 'Manufacturer-custom_last_audit_date',
 					# 'Manufacturer-custom_column_break_2prnq',
 					# 'Manufacturer-custom_dquality_status_',

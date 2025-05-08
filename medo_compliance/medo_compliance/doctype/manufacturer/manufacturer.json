@@ -15,6 +15,18 @@
   "current_cepdmf",
   "disabled",
   "logo",
+  "column_break_swmd",
+  "custom_last_audit_date",
+  "custom_next_audit_date",
+  "custom_start_date_of_technical_agreement",
+  "custom_expiry_date_of_technical_agreement",
+  "custom_manufacturer_approval_date",
+  "custom_next_approval_date",
+  "custom_reduced_testing_applied",
+  "custom_reduced_testing_evaluation_date",
+  "custom_next_reduced_testing_evaluation_date",
+  "section_break_hlar",
+  "custom_attach_document",
   "section_break_tzph",
   "address_html",
   "column_break_zyta",
@@ -84,6 +96,7 @@
    "default": "0",
    "fieldname": "disabled",
    "fieldtype": "Check",
+   "hidden": 1,
    "label": "Disabled",
    "read_only": 1
   },
@@ -91,11 +104,73 @@
    "fieldname": "contact_html",
    "fieldtype": "HTML",
    "label": "Contact HTML"
+  },
+  {
+   "fieldname": "column_break_swmd",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "custom_last_audit_date",
+   "fieldtype": "Date",
+   "label": "Last Audit date"
+  },
+  {
+   "fieldname": "custom_next_audit_date",
+   "fieldtype": "Date",
+   "label": "Next Audit Date"
+  },
+  {
+   "fieldname": "custom_start_date_of_technical_agreement",
+   "fieldtype": "Date",
+   "label": "Start Date of Technical Agreement"
+  },
+  {
+   "fieldname": "custom_expiry_date_of_technical_agreement",
+   "fieldtype": "Date",
+   "label": "Expiry Date of Technical Agreement"
+  },
+  {
+   "fieldname": "custom_manufacturer_approval_date",
+   "fieldtype": "Date",
+   "label": "Manufacturer Approval Date"
+  },
+  {
+   "fieldname": "custom_next_approval_date",
+   "fieldtype": "Date",
+   "label": "Next Approval Date"
+  },
+  {
+   "default": "0",
+   "fieldname": "custom_reduced_testing_applied",
+   "fieldtype": "Check",
+   "label": "Reduced Testing Applied"
+  },
+  {
+   "fieldname": "custom_reduced_testing_evaluation_date",
+   "fieldtype": "Date",
+   "label": "Reduced Testing Evaluation Date"
+  },
+  {
+   "fieldname": "custom_next_reduced_testing_evaluation_date",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Next Reduced Testing Evaluation Date"
+  },
+  {
+   "fieldname": "section_break_hlar",
+   "fieldtype": "Section Break",
+   "label": "Document"
+  },
+  {
+   "fieldname": "custom_attach_document",
+   "fieldtype": "Table",
+   "label": "Attach Document",
+   "options": "Supplier Document"
   }
  ],
  "icon": "fa fa-certificate",
  "links": [],
- "modified": "2025-05-05 07:21:09.864884",
+ "modified": "2025-05-07 10:42:30.152157",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Manufacturer",

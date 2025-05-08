@@ -33,16 +33,18 @@
   "custom_manufacturer_next_approval_date",
   "custom_reduced_testing_applied",
   "custom_manufacturer_reduced_testing_evaluation_date",
-  "custom_valid_to_date_of_certification",
+  "section_break_dljv",
+  "manufacturer_address_contact",
+  "column_break_jjil",
+  "contact",
   "section_break_hagp",
   "manufacturer_chain_quality_status",
   "manufacturer_chain_table",
   "section_break_fkbp",
   "custom_certification_type",
+  "custom_valid_to_date_of_certification",
   "column_break_nijt",
-  "custom_contact",
-  "custom_mobile_no",
-  "custom_email_id",
+  "contact_html",
   "section_break_xasj",
   "restrict_based_on",
   "based_on_value",
@@ -263,33 +265,13 @@
    "options": "Supplier Certification Type"
   },
   {
-   "fetch_from": "custom_manufacturer.custom_valid_to_date_of_certification",
    "fieldname": "custom_valid_to_date_of_certification",
    "fieldtype": "Date",
-   "label": "Valid to Date of Certification",
-   "read_only": 1
+   "label": "Valid to Date of Certification"
   },
   {
    "fieldname": "column_break_nijt",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "custom_contact",
-   "fieldtype": "Link",
-   "label": "Contact",
-   "options": "Contact"
-  },
-  {
-   "fetch_from": "custom_contact.mobile_no",
-   "fieldname": "custom_mobile_no",
-   "fieldtype": "Read Only",
-   "label": "Mobile No"
-  },
-  {
-   "fetch_from": "custom_contact.email_id",
-   "fieldname": "custom_email_id",
-   "fieldtype": "Read Only",
-   "label": "Email Id"
   },
   {
    "fetch_from": "based_on_value.item_name",
@@ -411,12 +393,37 @@
   {
    "fieldname": "attach_document_column",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_html",
+   "fieldtype": "HTML",
+   "label": "Contact HTML"
+  },
+  {
+   "fieldname": "manufacturer_address_contact",
+   "fieldtype": "HTML",
+   "label": "Manufacturer Address & Contact"
+  },
+  {
+   "depends_on": "eval:doc.custom_manufacturer",
+   "fieldname": "section_break_dljv",
+   "fieldtype": "Section Break",
+   "label": "Manufacturer Address & Contact"
+  },
+  {
+   "fieldname": "column_break_jjil",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact",
+   "fieldtype": "HTML",
+   "label": "Contact"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-05 07:25:24.747398",
+ "modified": "2025-05-08 08:52:13.196181",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Supplier Status",

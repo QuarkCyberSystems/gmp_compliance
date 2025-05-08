@@ -1,26 +1,192 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:inventory_status",
+ "autoname": "field:batch_no",
  "creation": "2025-03-27 15:28:46.043175",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "inventory_status"
+  "batch_no",
+  "item_code",
+  "uom",
+  "item_group",
+  "customer_name",
+  "customer_country",
+  "column_break_xnpl",
+  "vendor_lot_no",
+  "manufacturing_date",
+  "expiry_date",
+  "retesting_date",
+  "status",
+  "quantity_section",
+  "producedreceived_qty",
+  "qc_samples_qty",
+  "column_break_huxq",
+  "actual_qty",
+  "section_break_osku",
+  "remark",
+  "electronic_signature_tab",
+  "username",
+  "full_name",
+  "job_title",
+  "column_break_pmww",
+  "email",
+  "department"
  ],
  "fields": [
   {
-   "fieldname": "inventory_status",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Inventory Status",
-   "reqd": 1,
+   "fieldname": "batch_no",
+   "fieldtype": "Link",
+   "label": "Batch No",
+   "options": "Batch",
    "unique": 1
+  },
+  {
+   "fetch_from": "batch_no.item_name",
+   "fieldname": "item_code",
+   "fieldtype": "Data",
+   "label": "Item Code",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.custom_item_group",
+   "fieldname": "item_group",
+   "fieldtype": "Data",
+   "label": "Item Group",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.custom_vendor_lot_no",
+   "fieldname": "vendor_lot_no",
+   "fieldtype": "Data",
+   "label": "Vendor Lot No",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.custom_uom",
+   "fieldname": "uom",
+   "fieldtype": "Data",
+   "label": "UOM",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_xnpl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "batch_no.manufacturing_date",
+   "fieldname": "manufacturing_date",
+   "fieldtype": "Date",
+   "label": "Manufacturing Date"
+  },
+  {
+   "fetch_from": "batch_no.custom_retesting_date",
+   "fieldname": "retesting_date",
+   "fieldtype": "Date",
+   "label": "Retesting Date"
+  },
+  {
+   "fetch_from": "batch_no.expiry_date",
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "label": "Expiry Date"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Released\nQuarantine\nBlocked\nRejected\nConditional Released"
+  },
+  {
+   "fieldname": "section_break_osku",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "remark",
+   "fieldtype": "Small Text",
+   "label": "Remark"
+  },
+  {
+   "fetch_from": "batch_no.batch_qty",
+   "fieldname": "producedreceived_qty",
+   "fieldtype": "Float",
+   "label": "Produced/Received Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "quantity_section",
+   "fieldtype": "Section Break",
+   "label": "Quantity"
+  },
+  {
+   "fetch_from": "batch_no.custom_qc_samples_qty",
+   "fieldname": "qc_samples_qty",
+   "fieldtype": "Int",
+   "label": "QC Samples Qty"
+  },
+  {
+   "fieldname": "column_break_huxq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "batch_no.custom_actual_qty",
+   "fieldname": "actual_qty",
+   "fieldtype": "Int",
+   "label": "Actual Qty"
+  },
+  {
+   "fetch_from": "batch_no.custom_customer_name",
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.custom_customer_country",
+   "fieldname": "customer_country",
+   "fieldtype": "Data",
+   "label": "Customer Country",
+   "read_only": 1
+  },
+  {
+   "fieldname": "electronic_signature_tab",
+   "fieldtype": "Tab Break",
+   "label": "Electronic Signature"
+  },
+  {
+   "fieldname": "username",
+   "fieldtype": "Data",
+   "label": "Username"
+  },
+  {
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "label": "Full Name"
+  },
+  {
+   "fieldname": "job_title",
+   "fieldtype": "Data",
+   "label": "Job Title"
+  },
+  {
+   "fieldname": "column_break_pmww",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email"
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-04-08 07:36:58.595584",
+ "modified": "2025-05-07 08:19:13.128048",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Inventory Status",
