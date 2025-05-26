@@ -8,7 +8,7 @@ def update_psi_bath_count(self, event):
 	for i in range(0, len(tab)):
 		item = frappe.get_doc("Item", tab[i].item_code)
 		if item.has_batch_no == 1:
-			psi = frappe.get_all("Supplier Status", filters={"based_on_value": tab[i].item_code, "party": self.supplier_name}, fields=["name"])
+			psi = frappe.get_all("Supplier Status", filters={"based_on_value": tab[i].item_code, "party": self.supplier, "disabled": 0}, fields=["name"])
 			if psi:
 				psi_doc = frappe.get_doc("Supplier Status", psi[0]["name"])
 				if psi_doc.custom_estatus_ == "Approved":

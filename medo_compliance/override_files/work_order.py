@@ -5,6 +5,7 @@ import json
 
 import frappe
 from dateutil.relativedelta import relativedelta
+from erpnext.controllers.queries import get_batch_no
 from frappe import _
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
@@ -20,6 +21,7 @@ from frappe.utils import (
 	now,
 	nowdate,
 	time_diff_in_hours,
+	today
 )
 from pypika import functions as fn
 
@@ -168,6 +170,7 @@ class CustomWorkOrder(Document):
   
 		# Custom Code starts here
 		if self.bom_no:
+			frappe.errprint("nnnnnnnnnnnnnnnnnnnnrrrrrrrrrrr")
 			tab = self.required_items
 			bom = frappe.get_doc("BOM", self.bom_no)
 			bom_tab = bom.items
@@ -196,14 +199,37 @@ class CustomWorkOrder(Document):
 			for idx in sorted(items_to_remove, reverse=True):
 				tab.pop(idx)
     
-			#  # Update the required quantities
+    
+			# Update the required quantities
+			api_item = []
+			ex_item = []
 			for i in range(0, len(tab)):
+				fetch_batch_fefo(self)
 				for j in range(0, len(bom_tab)):
 					if (tab[i].get("item_code") == bom_tab[j].get("item_code")):
 						if bom_tab[j].get("custom_factorizing") == 1:
-							pass
-						else:
-							tab[i].required_qty = (bom_tab[j].get("qty") / bom.quantity) * self.qty
+							if(tab[i].get("custom_batch")):
+								item_doc = frappe.get_doc("Item", tab[i].get("item_code"))
+								if item_doc.item_group == "API":
+									tab[i].required_qty = (tab[i].get("custom_bom_original_qty") * 100) / tab[i].get("custom_assay_percent")
+									excess = tab[i].required_qty - tab[i].get("custom_bom_original_qty")
+									api_item.append(excess)
+								if item_doc.item_group == "Excipient":
+									ex_item.append(tab[i].get("item_code"))
+         
+			if sum(api_item)>0:
+				for i in range(0, len(tab)):
+					for j in range(0, len(bom_tab)):
+						if (tab[i].get("item_code") == bom_tab[j].get("item_code")):
+							if bom_tab[j].get("custom_factorizing") == 1:
+								if(tab[i].get("custom_batch")):
+									item_doc = frappe.get_doc("Item", tab[i].get("item_code"))
+									if item_doc.item_group == "Excipient":
+										tab[i].required_qty = tab[i].get("custom_bom_original_qty") - sum(api_item)
+		
+
+						# else:
+						# 	tab[i].required_qty = (bom_tab[j].get("qty") / bom.quantity) * self.qty
 		# Custom Code starts here
 
 		# self.set_required_items(reset_only_qty=len(self.get("required_items")))
@@ -1798,3 +1824,93 @@ def make_stock_return_entry(work_order):
 	stock_entry.set_stock_entry_type()
 
 	return stock_entry
+
+
+# QCS Custom Code
+
+# def fetch_batch_fefo(self):
+# 	tab = self.required_items
+# 	today = nowdate()
+# 	frappe.errprint(today)
+# 	for i in range(0, len(tab)):
+# 		item_doc = frappe.get_doc("Item", tab[i].get("item_code"))
+# 		if item_doc.has_batch_no == 1:
+# 			if tab[i].get("custom_batch"):
+# 				batch_list = []
+# 				item_code = tab[i].get("item_code")
+# 				warehouse = tab[i].get("warehouse")
+
+# 				filters = {"item_code": item_code, "warehouse": warehouse}
+# 				batches = get_batch_no(None, None, None, None, None, filters)
+# 				for j in batches:
+# 					batch_list.append(j[0])
+# 				valid_batches = frappe.get_all("Batch",filters={"name": ["in", batch_list], "disabled": ["!=", 1],"batch_qty": [">", 0]},fields=["name", "expiry_date"])
+
+# 				# valid_batches = [b for b in valid_batches if b.get("expiry_date")]
+
+# 				valid_batches = [
+# 					b for b in valid_batches
+# 					if b.get("expiry_date") and b.get("expiry_date") >= today
+# 				]
+
+# 				if valid_batches:
+# 					earliest_batch = min(valid_batches, key=lambda x: x["expiry_date"])
+# 					frappe.errprint(earliest_batch)
+# 					new_batch_no = earliest_batch.get("name")
+# 					if tab[i].get("custom_batch") == new_batch_no:
+# 						pass
+# 					else:
+# 						frappe.throw(
+# 							f"Please select batch <b>{new_batch_no}</b> for item <b>{tab[i].get('item_code')}</b> "
+# 							f"because its expiry date is sooner: <b>{earliest_batch.get('expiry_date')}</b>."
+# 						)
+# 					# frappe.db.set_value(tab[i].doctype, tab[i].name, "batch_no", new_batch_no)
+# 					# tab[i].batch_no = earliest_batch.get("name")
+
+
+from datetime import datetime
+
+def fetch_batch_fefo(self):
+    tab = self.required_items
+    today = datetime.strptime(nowdate(), "%Y-%m-%d").date()
+
+    for i in range(0, len(tab)):
+        item_doc = frappe.get_doc("Item", tab[i].get("item_code"))
+        if item_doc.has_batch_no == 1:
+            if tab[i].get("custom_batch"):
+                batch_list = []
+                item_code = tab[i].get("item_code")
+                warehouse = tab[i].get("warehouse")
+
+                filters = {"item_code": item_code, "warehouse": warehouse}
+                batches = get_batch_no(None, None, None, None, None, filters)
+                for j in batches:
+                    batch_list.append(j[0])
+
+                valid_batches = frappe.get_all(
+                    "Batch",
+                    filters={
+                        "name": ["in", batch_list],
+                        "disabled": ["!=", 1],
+                        "batch_qty": [">", 0]
+                    },
+                    fields=["name", "expiry_date"]
+                )
+
+                # Filter valid batches with expiry date not in the past
+                valid_batches = [
+                    b for b in valid_batches
+                    if b.get("expiry_date") and datetime.strptime(str(b.get("expiry_date")), "%Y-%m-%d").date() >= today
+                ]
+
+                if valid_batches:
+                    earliest_batch = min(valid_batches, key=lambda x: datetime.strptime(str(x["expiry_date"]), "%Y-%m-%d").date())
+                    frappe.errprint(earliest_batch)
+                    new_batch_no = earliest_batch.get("name")
+
+                    if tab[i].get("custom_batch") != new_batch_no:
+                        frappe.throw(
+                            f"Please select batch <b>{new_batch_no}</b> for item <b>{tab[i].get('item_code')}</b> "
+                            f"because its expiry date is sooner: <b>{earliest_batch.get('expiry_date')}</b>."
+                        )
+

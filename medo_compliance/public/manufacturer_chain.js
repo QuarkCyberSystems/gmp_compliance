@@ -5,7 +5,7 @@ frappe.ui.form.on('Manufacturer Chain', {
                 return {
                     filters: {
                         disabled: 0,
-                        custom_quality_status: ["!=", "Approved"]
+                        // custom_quality_status: ["!=", "Approved"]
                     },
                 };
             };

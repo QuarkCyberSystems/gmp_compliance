@@ -71,7 +71,6 @@ frappe.ui.form.on('Supplier Status', {
     },
     custom_manufacturer: function(frm) {
         if (frm.doc.custom_manufacturer) {
-            console.log("lllllllllllllllllll")
             frappe.call({
                 method: "medo_compliance.controller.supplier_specific_item.fetch_supplier_address_contact",
                 args: {

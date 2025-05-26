@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class InventoryStatus(Document):
+class InventoryStatusqcs(Document):
 	pass

@@ -42,4 +42,17 @@ def create_repack_container(name):
 	})
 	se_doc.save(ignore_permissions=True)
 	return se_doc.name
+
+
+def set_bacth_from_wo(self, event):
+    tab = self.items
+    if self.work_order:
+        wo = frappe.get_doc("Work Order", self.work_order)
+        wo_tab = wo.required_items
+        for i in range(0, len(tab)):
+            for j in range(0, len(wo_tab)):
+                if (tab[i].get("item_code") == wo_tab[j].get("item_code") and tab[i].get("idx") == wo_tab[j].get("idx")):
+                    tab[i].use_serial_batch_fields = 1
+                    tab[i].batch_no = wo_tab[j].get("custom_batch")
+        
 			

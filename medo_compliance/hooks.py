@@ -36,7 +36,8 @@ doctype_js = {"Item": "public/item.js",
               "Manufacturer Chain": "public/manufacturer_chain.js",
               "Supplier Status": "public/supplier_specific_item.js",
               "Stock Entry": "public/stock_entry.js",
-              "Supplier": "public/supplier.js"}
+              "Supplier": "public/supplier.js",
+              "Work Order": "public/work_order.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -143,7 +144,7 @@ doc_events = {
 		"validate": "medo_compliance.controller.item.bacth_series",
 	},
 	"Batch": {
-		"validate": ["medo_compliance.controller.batch.set_lot_number", "medo_compliance.controller.batch.set_customer_name"]
+		"after_insert": ["medo_compliance.controller.batch.set_lot_number", "medo_compliance.controller.batch.set_customer_name"]
 	},
 	"Pick List": {
 		"validate": "medo_compliance.controller.pick_list.fetch_batch_fefo"
@@ -154,6 +155,9 @@ doc_events = {
 	"Manufacturer":{
 		"onload": "medo_compliance.controller.manufacturer.address_and_contact"
 	},
+	"Stock Entry":{
+		"validate": "medo_compliance.controller.stock_entry.set_bacth_from_wo"
+	}
        
 }
 

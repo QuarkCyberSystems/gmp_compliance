@@ -41,7 +41,7 @@
   "manufacturer_chain_quality_status",
   "manufacturer_chain_table",
   "section_break_fkbp",
-  "custom_certification_type",
+  "certification_type",
   "custom_valid_to_date_of_certification",
   "column_break_nijt",
   "contact_html",
@@ -259,12 +259,6 @@
    "label": "Valid To Date of Written Confirmation"
   },
   {
-   "fieldname": "custom_certification_type",
-   "fieldtype": "Table MultiSelect",
-   "label": "Certification Type",
-   "options": "Supplier Certification Type"
-  },
-  {
    "fieldname": "custom_valid_to_date_of_certification",
    "fieldtype": "Date",
    "label": "Valid to Date of Certification"
@@ -302,8 +296,7 @@
    "fieldname": "custom_estatus_",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Open\nPending\nApproved\nBlocked\nExpired",
-   "read_only": 1
+   "options": "Open\nPending\nApproved\nBlocked\nExpired"
   },
   {
    "fieldname": "custom_valid_from",
@@ -325,12 +318,12 @@
   {
    "fieldname": "section_break_fwgh",
    "fieldtype": "Section Break",
-   "label": "Remarks"
+   "label": "Notes/Remarks"
   },
   {
    "fieldname": "notesremarks",
    "fieldtype": "Small Text",
-   "label": "Remarks"
+   "label": "Notes/Remarks"
   },
   {
    "depends_on": "eval:!doc.custom_manufacturer_chain",
@@ -418,12 +411,18 @@
    "fieldname": "contact",
    "fieldtype": "HTML",
    "label": "Contact"
+  },
+  {
+   "fieldname": "certification_type",
+   "fieldtype": "Table MultiSelect",
+   "label": "Certification Type",
+   "options": "Supplier Certification Type"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-08 08:52:13.196181",
+ "modified": "2025-05-22 08:56:25.242725",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Supplier Status",

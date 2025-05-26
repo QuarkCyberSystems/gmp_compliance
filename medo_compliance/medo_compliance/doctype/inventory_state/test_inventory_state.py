@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestInventoryStatus(FrappeTestCase):
+class TestInventoryState(FrappeTestCase):
 	pass

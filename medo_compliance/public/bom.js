@@ -1,5 +1,13 @@
 frappe.ui.form.on('BOM', {
     refresh(frm) {
+        frm.set_query("item", function(){
+            return {
+                filters: {
+                    "item_group": ['in', ['Semi Finished', 'Finished']],
+                    "is_stock_item":1
+                }
+            }
+        });
         if (frm.doc.item) {
             frappe.db.get_value("Item", frm.doc.item, "custom_category")
             .then(r => {
@@ -14,16 +22,16 @@ frappe.ui.form.on('BOM', {
                             }
                         });
                     }
-                    if(r.message.custom_category == "R&D"){
-                        frm.set_query("item_code", "items", function(){
-                            return {
-                                filters: {
-                                    "item_group": ['in', ['Semi Finished']],
-                                    "custom_category": ["in", ["R&D", "Commercial"]]
-                                }
-                            }
-                        });
-                    }
+                    // if(r.message.custom_category == "R&D"){
+                    //     frm.set_query("item_code", "items", function(){
+                    //         return {
+                    //             filters: {
+                    //                 "item_group": ['in', ['Semi Finished']],
+                    //                 "custom_category": ["in", ["R&D", "Commercial"]]
+                    //             }
+                    //         }
+                    //     });
+                    // }
                 }
             });
         }
@@ -43,16 +51,16 @@ frappe.ui.form.on('BOM', {
                             }
                         });
                     }
-                    if(r.message.custom_category == "R&D"){
-                        frm.set_query("item_code", "items", function(){
-                            return {
-                                filters: {
-                                    "item_group": ['in', ['Semi Finished']],
-                                    "custom_category": ["in", ["R&D", "Commercial"]]
-                                }
-                            }
-                        });
-                    }
+                    // if(r.message.custom_category == "R&D"){
+                    //     frm.set_query("item_code", "items", function(){
+                    //         return {
+                    //             filters: {
+                    //                 "item_group": ['in', ['Semi Finished']],
+                    //                 "custom_category": ["in", ["R&D", "Commercial"]]
+                    //             }
+                    //         }
+                    //     });
+                    // }
                 }
             });
         }
