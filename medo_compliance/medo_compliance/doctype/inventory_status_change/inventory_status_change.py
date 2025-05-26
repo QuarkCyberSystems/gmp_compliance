@@ -21,7 +21,8 @@ class InventoryStatusChange(Document):
                     frappe.throw(f"Rejected Qty is Higher than {tab[i].get('current_status')} qty")
                 
         
-    def on_submit(self):
+    def before_submit(self):
+        frappe.errprint("lllllllllllliiiihh")
         tab = self.table_tixd
         if (len(tab) > 0):
             for i in range(0, len(tab)):
@@ -33,7 +34,8 @@ class InventoryStatusChange(Document):
                         if bls_doc:
                             for j in bls_doc:
                                 doc = frappe.get_doc("Batch Status Balance", j.get("name"))
-                                doc.qty = doc.qty - tab[j].get("quarantine")
+                                value = doc.qty - tab[i].get("quarantine")
+                                doc.qty = value
                                 doc.save(ignore_permissions=True)
                                 
                         # update / create  changing qty -> to status
@@ -41,7 +43,8 @@ class InventoryStatusChange(Document):
                         if bls_doc1:
                             for k in bls_doc1:
                                 doc1 = frappe.get_doc("Batch Status Balance", k.get("name"))
-                                doc1.qty = doc.qty + tab[k].get("quarantine")
+                                value1 = doc1.qty + tab[i].get("quarantine")
+                                doc1.qty = value1
                                 doc1.save(ignore_permissions=True)
                                 
                         else:
@@ -58,12 +61,15 @@ class InventoryStatusChange(Document):
                             
                     # Released qty
                     if tab[i].get("released") > 0:
+                        frappe.errprint("lllllllll")
                         # update existing qty -> from status
                         bls_doc = frappe.get_all("Batch Status Balance", filters={"batch_no": self.batch_no, "warehouse": tab[i].get("warehouse"), "status": tab[i].get("current_status")}, fields=["name"])
                         if bls_doc:
+                            frappe.errprint("mmmmmmmmm")
                             for j in bls_doc:
                                 doc = frappe.get_doc("Batch Status Balance", j.get("name"))
-                                doc.qty = doc.qty - tab[j].get("released")
+                                value = doc.qty - tab[i].get("released")
+                                doc.qty = value
                                 doc.save(ignore_permissions=True)
                                 
                         # update / create  changing qty -> to status
@@ -71,7 +77,8 @@ class InventoryStatusChange(Document):
                         if bls_doc1:
                             for k in bls_doc1:
                                 doc1 = frappe.get_doc("Batch Status Balance", k.get("name"))
-                                doc1.qty = doc.qty + tab[k].get("released")
+                                value1 = doc1.qty + tab[i].get("released")
+                                doc1.qty = value1
                                 doc1.save(ignore_permissions=True)
                                 
                         else:
@@ -93,7 +100,8 @@ class InventoryStatusChange(Document):
                         if bls_doc:
                             for j in bls_doc:
                                 doc = frappe.get_doc("Batch Status Balance", j.get("name"))
-                                doc.qty = doc.qty - tab[j].get("blocked")
+                                value = doc.qty - tab[i].get("blocked")
+                                doc.qty = value
                                 doc.save(ignore_permissions=True)
                                 
                         # update / create  changing qty -> to status
@@ -101,7 +109,8 @@ class InventoryStatusChange(Document):
                         if bls_doc1:
                             for k in bls_doc1:
                                 doc1 = frappe.get_doc("Batch Status Balance", k.get("name"))
-                                doc1.qty = doc.qty + tab[k].get("blocked")
+                                value1 = doc1.qty + tab[i].get("blocked")
+                                doc1.qty = value1
                                 doc1.save(ignore_permissions=True)
                                 
                         else:
@@ -123,7 +132,8 @@ class InventoryStatusChange(Document):
                         if bls_doc:
                             for j in bls_doc:
                                 doc = frappe.get_doc("Batch Status Balance", j.get("name"))
-                                doc.qty = doc.qty - tab[j].get("rejected")
+                                value = doc.qty - tab[i].get("rejected")
+                                doc.qty = value
                                 doc.save(ignore_permissions=True)
                                 
                         # update / create  changing qty -> to status
@@ -131,7 +141,8 @@ class InventoryStatusChange(Document):
                         if bls_doc1:
                             for k in bls_doc1:
                                 doc1 = frappe.get_doc("Batch Status Balance", k.get("name"))
-                                doc1.qty = doc.qty + tab[k].get("rejected")
+                                value1 = doc1.qty + tab[i].get("rejected")
+                                doc1.qty = value1
                                 doc1.save(ignore_permissions=True)
                                 
                         else:

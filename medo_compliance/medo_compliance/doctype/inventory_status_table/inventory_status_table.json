@@ -25,10 +25,10 @@
   },
   {
    "fieldname": "current_status",
-   "fieldtype": "Select",
+   "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Current Status",
-   "options": "Quarantine\nRelease\nBlock"
+   "options": "Batch Status"
   },
   {
    "fieldname": "qty",
@@ -71,7 +71,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-05-26 12:39:42.600540",
+ "modified": "2025-05-26 21:01:01.309179",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Inventory Status Table",
