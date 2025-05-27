@@ -4,7 +4,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import get_link_to_form
 
 
-def check_psi(self, event):
+def check_psi(self, event): #validate of Purchase Order
     tab = self.items
     for i in range(0, len(tab)):
         item = frappe.get_doc("Item", tab[i].item_code)
@@ -19,7 +19,7 @@ def check_psi(self, event):
             else:
                 frappe.throw(_("Please create a Supplier Status for this '{0}' item.").format(tab[i].item_code))
                 
-@frappe.whitelist()
+@frappe.whitelist() #trigger when selecting item itself. linked with public/item.js
 def to_check_item_category(item_code, supplier):
 	item = frappe.get_doc("Item", item_code)
 	if item.custom_category == "Commercial":

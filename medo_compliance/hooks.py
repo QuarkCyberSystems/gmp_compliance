@@ -37,7 +37,8 @@ doctype_js = {"Item": "public/item.js",
               "Supplier Status": "public/supplier_specific_item.js",
               "Stock Entry": "public/stock_entry.js",
               "Supplier": "public/supplier.js",
-              "Work Order": "public/work_order.js"}
+              "Work Order": "public/work_order.js",
+              "Purchase Receipt": "public/purchase_receipt.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -156,7 +157,11 @@ doc_events = {
 		"onload": "medo_compliance.controller.manufacturer.address_and_contact"
 	},
 	"Stock Entry":{
-		"validate": "medo_compliance.controller.stock_entry.set_bacth_from_wo"
+		"validate": "medo_compliance.controller.stock_entry.set_bacth_from_wo",
+		"before_submit": "medo_compliance.controller.stock_entry.reduce_batch_status_balance_qty"
+	},
+	"BOM":{
+		"after_insert": "medo_compliance.controller.bom.set_bom_version"
 	}
        
 }
@@ -237,7 +242,6 @@ fixtures = [
 					# 'Manufacturer-custom_quality_status',
 					# 'Manufacturer-custom_last_audit_date',
 					# 'Manufacturer-custom_column_break_2prnq',
-					# 'Manufacturer-custom_dquality_status_',
 					# 'Manufacturer Chain-custom_activity',
 					# 'Manufacturer Chain-custom_material_name',
 					# 'Manufacturer Chain-custom_country',

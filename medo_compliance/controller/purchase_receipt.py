@@ -3,7 +3,7 @@ from frappe import _
 from frappe.utils import get_link_to_form
 
 
-def update_psi_bath_count(self, event):
+def update_psi_bath_count(self, event): #batch counter 
 	tab = self.items
 	for i in range(0, len(tab)):
 		item = frappe.get_doc("Item", tab[i].item_code)

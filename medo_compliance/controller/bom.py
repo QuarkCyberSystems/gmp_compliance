@@ -11,6 +11,13 @@ def deactivte_bom():
                 bom.save()
                 frappe.db.commit()
                 
+def set_bom_version(self, event):
+    if self.name and "-" in self.name:
+        self.custom_bom_version = self.name.split("-")[-1]
+        self.save(ignore_permissions=True)
+    
+    
+                
 
 @frappe.whitelist()
 def update_bom_workflow_state(item, category):
@@ -28,4 +35,5 @@ def update_bom_workflow_state(item, category):
                 bom.save()
                 frappe.db.commit()
                 frappe.msgprint("BOM is activated")
+                
                 

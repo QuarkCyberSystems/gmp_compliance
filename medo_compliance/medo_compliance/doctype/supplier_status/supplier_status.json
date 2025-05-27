@@ -41,7 +41,7 @@
   "manufacturer_chain_quality_status",
   "manufacturer_chain_table",
   "section_break_fkbp",
-  "certification_type",
+  "supplier_certification_type",
   "custom_valid_to_date_of_certification",
   "column_break_nijt",
   "contact_html",
@@ -413,16 +413,16 @@
    "label": "Contact"
   },
   {
-   "fieldname": "certification_type",
-   "fieldtype": "Table MultiSelect",
-   "label": "Certification Type",
+   "fieldname": "supplier_certification_type",
+   "fieldtype": "Table",
+   "label": "Supplier Certification Type",
    "options": "Supplier Certification Type"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-22 08:56:25.242725",
+ "modified": "2025-05-27 13:09:04.780341",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Supplier Status",

@@ -61,6 +61,9 @@ def set_lot_number(self, event):
 				for i in range(0, len(tab)):
 					if self.item == tab[i].get("item_code"):
 						self.custom_vendor_lot_no = tab[i].get("custom_vendor_lot_no")
+						self.manufacturing_date = tab[i].get("custom_manufacturing_date")
+						self.expiry_date = tab[i].get("custom_expiry_date")
+						self.custom_retesting_date = tab[i].get("custom_retesting_date")
 						if tab[i].get("custom_assay_percent"):
 							self.custom_assay_percentage = tab[i].get("custom_assay_percent")
 						pr_warehouse.append(tab[i].get("warehouse"))
@@ -118,6 +121,7 @@ def set_customer_name(self, event):
 			wo = frappe.get_doc("Work Order", self.reference_name)
 			if wo.sales_order:
 				so = frappe.get_doc("Sales Order", wo.sales_order)
+				self.custom_sales_order = so.name
 				self.custom_customer_name = so.customer
 				
 				address = frappe.db.get_value(
@@ -149,6 +153,7 @@ def set_customer_name(self, event):
 			# set expire date
 				if (self.manufacturing_date):
 					self.expiry_date = self.manufacturing_date + timedelta(days=self.custom_self_life)
+					self.custom_retesting_date = self.manufacturing_date + timedelta(days=item.custom_retesting_period_in_months)
 
 				
 			

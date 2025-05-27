@@ -44,14 +44,14 @@ frappe.ui.form.on("Item", {
 	custom_category: function (frm) {
         if (cur_frm.doc.custom_category == "Commercial"){
             frappe.call({
-                method: "medo_compliance.controller.item.duplicate_item",
+                method: "medo_compliance.controller.item.duplicate_item", // R&D to Commercial trigger  
                 args: {
                     "item": cur_frm.doc.name,
                 },
                 callback: function(r) {
                     if (r.message) {
                         frappe.call({
-                            method: "medo_compliance.controller.item.create_new_item",
+                            method: "medo_compliance.controller.item.create_new_item", // Create new item with FAL naming rules and set the item as Commercial
                             args: {
                                 "source_name": cur_frm.doc.name
                             },

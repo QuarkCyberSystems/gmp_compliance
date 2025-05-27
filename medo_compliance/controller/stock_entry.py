@@ -45,14 +45,28 @@ def create_repack_container(name):
 
 
 def set_bacth_from_wo(self, event):
-    tab = self.items
-    if self.work_order:
-        wo = frappe.get_doc("Work Order", self.work_order)
-        wo_tab = wo.required_items
-        for i in range(0, len(tab)):
-            for j in range(0, len(wo_tab)):
-                if (tab[i].get("item_code") == wo_tab[j].get("item_code") and tab[i].get("idx") == wo_tab[j].get("idx")):
-                    tab[i].use_serial_batch_fields = 1
-                    tab[i].batch_no = wo_tab[j].get("custom_batch")
-        
+	tab = self.items
+	if self.work_order:
+		wo = frappe.get_doc("Work Order", self.work_order)
+		wo_tab = wo.required_items
+		for i in range(0, len(tab)):
+			for j in range(0, len(wo_tab)):
+				if (tab[i].get("item_code") == wo_tab[j].get("item_code") and tab[i].get("idx") == wo_tab[j].get("idx")):
+					tab[i].use_serial_batch_fields = 1
+					tab[i].batch_no = wo_tab[j].get("custom_batch")
+					
+					
+def reduce_batch_status_balance_qty(self, event):
+	if (self.stock_entry_type == "Manufacture"):
+		tab = self.items
+		for i in range(0, len(tab)):
+			if tab[i].get("batch_no"):
+				bls_doc1 = frappe.get_all("Batch Status Balance", filters={"batch_no": tab[i].get("batch_no"), "warehouse": tab[i].get("s_warehouse"), "status": "Released"}, fields=["name"])
+				if bls_doc1:
+					for k in bls_doc1:
+						doc1 = frappe.get_doc("Batch Status Balance", k.get("name"))
+						value1 = doc1.qty - tab[i].get("qty")
+						doc1.qty = value1
+						doc1.save(ignore_permissions=True)
+			
 			
