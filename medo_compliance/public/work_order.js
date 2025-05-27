@@ -11,13 +11,18 @@ frappe.ui.form.on('Work Order', {
         if(cur_frm.doc.bom_no){
             frm.fields_dict['required_items'].grid.get_field('custom_batch').get_query = function(doc, cdt, cdn) {
                 let row = locals[cdt][cdn];
+                let filters = {"item_code": row.item_code, "warehouse": row.source_warehouse}
                 return {
-                    filters: {
-                        "item": row.item_code,
-                        "disabled": 0,
-                        "batch_qty": [">", 0]
-                    }
-                };
+					query: "erpnext.controllers.queries.get_batch_no",
+					filters: filters,
+				};
+                // return {
+                //     filters: {
+                //         "item": row.item_code,
+                //         "disabled": 0,
+                //         "batch_qty": [">", 0]
+                //     }
+                // };
             };
         }
         if (cur_frm.doc.required_items && cur_frm.doc.required_items.length > 0) {
@@ -53,3 +58,24 @@ frappe.ui.form.on('Work Order', {
 
     }
 })
+
+frappe.ui.form.on('Work Order Item', {
+    custom_batch(frm, cdt, cdn){
+        let row = locals[cdt][cdn];
+        if(row.custom_batch){
+            frappe.call({
+                method: "medo_compliance.override_files.work_order.get_released_qty",
+                args: {
+                    "batch_no": row.custom_batch,
+                    "warehouse": row.source_warehouse
+                },
+                callback: function (r) {
+                    if(r.message){
+                        frappe.model.set_value(cdt, cdn, "custom_released_qty_from_inventory_status_change", r.message);
+                    }
+                },
+            });
+        }
+    }
+})
+// custom_released_qty_from_inventory_status_change

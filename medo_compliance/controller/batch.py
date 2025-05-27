@@ -55,7 +55,6 @@ def set_lot_number(self, event):
 	# if self.is_new():       
 		if self.reference_doctype == "Purchase Receipt":
 			if self.reference_name:
-				frappe.errprint("kkkkk")
 				pr_warehouse = [] 
 				pr = frappe.get_doc("Purchase Receipt", self.reference_name)
 				tab = pr.items
@@ -84,7 +83,6 @@ def set_lot_number(self, event):
 					
 		if self.reference_doctype == "Stock Entry":
 			if self.reference_name:
-				frappe.errprint("lllllllll")
 				st_warehouse = []   
 				se = frappe.get_doc("Stock Entry", self.reference_name)
 				if se.stock_entry_type == "Material Receipt":

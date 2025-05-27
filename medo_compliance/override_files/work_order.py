@@ -198,8 +198,8 @@ class CustomWorkOrder(Document):
 
 			for idx in sorted(items_to_remove, reverse=True):
 				tab.pop(idx)
-    
-    
+	
+	
 			# Update the required quantities
 			api_item = []
 			ex_item = []
@@ -216,7 +216,7 @@ class CustomWorkOrder(Document):
 									api_item.append(excess)
 								if item_doc.item_group == "Excipient":
 									ex_item.append(tab[i].get("item_code"))
-         
+		 
 			if sum(api_item)>0:
 				for i in range(0, len(tab)):
 					for j in range(0, len(bom_tab)):
@@ -226,6 +226,14 @@ class CustomWorkOrder(Document):
 									item_doc = frappe.get_doc("Item", tab[i].get("item_code"))
 									if item_doc.item_group == "Excipient":
 										tab[i].required_qty = tab[i].get("custom_bom_original_qty") - sum(api_item)
+          
+          
+          
+			for k in range(0, len(tab)):
+				required_qty = tab[k].get("required_qty") or 0
+				released_qty = tab[k].get("custom_released_qty_from_inventory_status_change") or 0
+				if required_qty > released_qty:
+					frappe.throw(f"Row {k + 1}: Required Qty <b>{required_qty}</b> is higher than Released Qty <b>{released_qty}</b> "f"for Item <b>{tab[k].get('item_code')}</b>.")
 		
 
 						# else:
@@ -1871,46 +1879,58 @@ def make_stock_return_entry(work_order):
 from datetime import datetime
 
 def fetch_batch_fefo(self):
-    tab = self.required_items
-    today = datetime.strptime(nowdate(), "%Y-%m-%d").date()
+	tab = self.required_items
+	today = datetime.strptime(nowdate(), "%Y-%m-%d").date()
 
-    for i in range(0, len(tab)):
-        item_doc = frappe.get_doc("Item", tab[i].get("item_code"))
-        if item_doc.has_batch_no == 1:
-            if tab[i].get("custom_batch"):
-                batch_list = []
-                item_code = tab[i].get("item_code")
-                warehouse = tab[i].get("warehouse")
+	for i in range(0, len(tab)):
+		item_doc = frappe.get_doc("Item", tab[i].get("item_code"))
+		if item_doc.has_batch_no == 1:
+			if tab[i].get("custom_batch"):
+				batch_list = []
+				item_code = tab[i].get("item_code")
+				warehouse = tab[i].get("source_warehouse")
+				frappe.errprint(warehouse)
 
-                filters = {"item_code": item_code, "warehouse": warehouse}
-                batches = get_batch_no(None, None, None, None, None, filters)
-                for j in batches:
-                    batch_list.append(j[0])
+				filters = {"item_code": item_code, "warehouse": warehouse}
+				batches = get_batch_no(None, None, None, None, None, filters)
+				for j in batches:
+					batch_list.append(j[0])
 
-                valid_batches = frappe.get_all(
-                    "Batch",
-                    filters={
-                        "name": ["in", batch_list],
-                        "disabled": ["!=", 1],
-                        "batch_qty": [">", 0]
-                    },
-                    fields=["name", "expiry_date"]
-                )
+				valid_batches = frappe.get_all(
+					"Batch",
+					filters={
+						"name": ["in", batch_list],
+						"disabled": ["!=", 1],
+						"batch_qty": [">", 0]
+					},
+					fields=["name", "expiry_date"]
+				)
 
-                # Filter valid batches with expiry date not in the past
-                valid_batches = [
-                    b for b in valid_batches
-                    if b.get("expiry_date") and datetime.strptime(str(b.get("expiry_date")), "%Y-%m-%d").date() >= today
-                ]
+				# Filter valid batches with expiry date not in the past
+				valid_batches = [
+					b for b in valid_batches
+					if b.get("expiry_date") and datetime.strptime(str(b.get("expiry_date")), "%Y-%m-%d").date() >= today
+				]
 
-                if valid_batches:
-                    earliest_batch = min(valid_batches, key=lambda x: datetime.strptime(str(x["expiry_date"]), "%Y-%m-%d").date())
-                    frappe.errprint(earliest_batch)
-                    new_batch_no = earliest_batch.get("name")
+				if valid_batches:
+					earliest_batch = min(valid_batches, key=lambda x: datetime.strptime(str(x["expiry_date"]), "%Y-%m-%d").date())
+					frappe.errprint(earliest_batch)
+					new_batch_no = earliest_batch.get("name")
 
-                    if tab[i].get("custom_batch") != new_batch_no:
-                        frappe.throw(
-                            f"Please select batch <b>{new_batch_no}</b> for item <b>{tab[i].get('item_code')}</b> "
-                            f"because its expiry date is sooner: <b>{earliest_batch.get('expiry_date')}</b>."
-                        )
+					if tab[i].get("custom_batch") != new_batch_no:
+						frappe.throw(
+							f"Please select batch <b>{new_batch_no}</b> for item <b>{tab[i].get('item_code')}</b> "
+							f"because its expiry date is sooner: <b>{earliest_batch.get('expiry_date')}</b>."
+						)
 
+
+@frappe.whitelist()
+def get_released_qty(batch_no, warehouse):
+	qty = []
+	bls_doc = frappe.get_all("Batch Status Balance", filters={"batch_no": batch_no, "warehouse": warehouse, "status": "Released"}, fields=["name", "qty"])
+	if bls_doc:
+		for i in bls_doc:
+			qty.append(i.get("qty"))
+	to_qty = sum(qty)
+	return to_qty
+			

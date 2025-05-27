@@ -22,7 +22,6 @@ class InventoryStatusChange(Document):
                 
         
     def before_submit(self):
-        frappe.errprint("lllllllllllliiiihh")
         tab = self.table_tixd
         if (len(tab) > 0):
             for i in range(0, len(tab)):
@@ -61,11 +60,9 @@ class InventoryStatusChange(Document):
                             
                     # Released qty
                     if tab[i].get("released") > 0:
-                        frappe.errprint("lllllllll")
                         # update existing qty -> from status
                         bls_doc = frappe.get_all("Batch Status Balance", filters={"batch_no": self.batch_no, "warehouse": tab[i].get("warehouse"), "status": tab[i].get("current_status")}, fields=["name"])
                         if bls_doc:
-                            frappe.errprint("mmmmmmmmm")
                             for j in bls_doc:
                                 doc = frappe.get_doc("Batch Status Balance", j.get("name"))
                                 value = doc.qty - tab[i].get("released")
@@ -156,12 +153,7 @@ class InventoryStatusChange(Document):
                             })
                             new_doc.save(ignore_permissions=True)
                             
-                        
-                
-            
-        
-
-        
+                           
         
 @frappe.whitelist()
 def get_table(batch_no):
