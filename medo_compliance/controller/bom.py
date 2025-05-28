@@ -37,3 +37,20 @@ def update_bom_workflow_state(item, category):
                 frappe.msgprint("BOM is activated")
                 
                 
+@frappe.whitelist()
+def get_item_group_items():
+    return frappe.db.sql("""
+        SELECT name
+        FROM `tabItem Group`
+        WHERE parent_item_group IN ('Raw Material', 'Semi Finished')
+    """, as_dict=True)
+    
+    
+@frappe.whitelist()
+def get_item_group_items1():
+    return frappe.db.sql("""
+        SELECT name
+        FROM `tabItem Group`
+        WHERE parent_item_group IN ('Finished', 'Semi Finished')
+    """, as_dict=True)                
+                

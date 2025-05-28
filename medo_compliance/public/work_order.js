@@ -1,12 +1,25 @@
 frappe.ui.form.on('Work Order', {
     refresh(frm) {
-        frm.set_query("production_item", function(){
-            return {
-                filters: {
-                    "item_group": ['in', ['Semi Finished', 'Finished']],
-                    "is_stock_item":1
-                }
-            }
+        frappe.call({
+        method: "medo_compliance.controller.bom.get_item_group_items1",
+        callback: function(response) {
+            let allowed_item_groups = response.message.map(d => d.name);
+            frm.set_query("production_item", function(){
+                return {
+                    filters: {
+                        "item_group": ['in', allowed_item_groups],
+                        "is_stock_item":1
+                    }
+                };
+            });
+        }
+        // frm.set_query("production_item", function(){
+        //     return {
+        //         filters: {
+        //             "item_group": ['in', ['Semi Finished', 'Finished']],
+        //             "is_stock_item":1
+        //         }
+        //     }
         });
         if(cur_frm.doc.bom_no){
             frm.fields_dict['required_items'].grid.get_field('custom_batch').get_query = function(doc, cdt, cdn) {
@@ -38,13 +51,18 @@ frappe.ui.form.on('Work Order', {
         if(cur_frm.doc.bom_no){
             frm.fields_dict['required_items'].grid.get_field('custom_batch').get_query = function(doc, cdt, cdn) {
                 let row = locals[cdt][cdn];
+                let filters = {"item_code": row.item_code, "warehouse": row.source_warehouse}
                 return {
-                    filters: {
-                        "item": row.item_code,
-                        "disabled": 0,
-                        "batch_qty": [">", 0]
-                    }
-                };
+					query: "erpnext.controllers.queries.get_batch_no",
+					filters: filters,
+				};
+                // return {
+                //     filters: {
+                //         "item": row.item_code,
+                //         "disabled": 0,
+                //         "batch_qty": [">", 0]
+                //     }
+                // };
             };
         }
         if (cur_frm.doc.required_items && cur_frm.doc.required_items.length > 0) {

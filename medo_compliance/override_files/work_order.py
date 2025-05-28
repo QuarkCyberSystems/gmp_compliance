@@ -169,8 +169,7 @@ class CustomWorkOrder(Document):
 		validate_uom_is_integer(self, "stock_uom", ["qty", "produced_qty"])
   
 		# Custom Code starts here
-		if self.bom_no:
-			frappe.errprint("nnnnnnnnnnnnnnnnnnnnrrrrrrrrrrr")
+		if self.bom_no and self.docstatus !=1:
 			tab = self.required_items
 			bom = frappe.get_doc("BOM", self.bom_no)
 			bom_tab = bom.items
@@ -1839,7 +1838,6 @@ def make_stock_return_entry(work_order):
 # def fetch_batch_fefo(self):
 # 	tab = self.required_items
 # 	today = nowdate()
-# 	frappe.errprint(today)
 # 	for i in range(0, len(tab)):
 # 		item_doc = frappe.get_doc("Item", tab[i].get("item_code"))
 # 		if item_doc.has_batch_no == 1:
@@ -1863,7 +1861,6 @@ def make_stock_return_entry(work_order):
 
 # 				if valid_batches:
 # 					earliest_batch = min(valid_batches, key=lambda x: x["expiry_date"])
-# 					frappe.errprint(earliest_batch)
 # 					new_batch_no = earliest_batch.get("name")
 # 					if tab[i].get("custom_batch") == new_batch_no:
 # 						pass
@@ -1889,7 +1886,6 @@ def fetch_batch_fefo(self):
 				batch_list = []
 				item_code = tab[i].get("item_code")
 				warehouse = tab[i].get("source_warehouse")
-				frappe.errprint(warehouse)
 
 				filters = {"item_code": item_code, "warehouse": warehouse}
 				batches = get_batch_no(None, None, None, None, None, filters)
@@ -1914,7 +1910,6 @@ def fetch_batch_fefo(self):
 
 				if valid_batches:
 					earliest_batch = min(valid_batches, key=lambda x: datetime.strptime(str(x["expiry_date"]), "%Y-%m-%d").date())
-					frappe.errprint(earliest_batch)
 					new_batch_no = earliest_batch.get("name")
 
 					if tab[i].get("custom_batch") != new_batch_no:

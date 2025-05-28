@@ -158,7 +158,7 @@ class InventoryStatusChange(Document):
 @frappe.whitelist()
 def get_table(batch_no):
     items = []
-    bls_doc = frappe.get_all("Batch Status Balance", filters={"batch_no": batch_no}, fields=["name", "warehouse", "status", "qty", "uom"])
+    bls_doc = frappe.get_all("Batch Status Balance", filters={"batch_no": batch_no, "qty": [">", 0]}, fields=["name", "warehouse", "status", "qty", "uom"])
     for i in bls_doc:
         items.append({
             "warehouse": i.get("warehouse"),

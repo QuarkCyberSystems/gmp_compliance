@@ -7,7 +7,6 @@ from frappe.utils import get_link_to_form
 
 @frappe.whitelist()
 def duplicate_item(item):
-
 	original_doc = frappe.get_doc("Item", item)
 	previous_category = frappe.db.get_value("Item", original_doc.name, "custom_category")
 	if previous_category == "R&D":
@@ -42,20 +41,52 @@ def duplicate_item(item):
 
 		#  Quarantine all Existing Stock - it means block the stock
 
-		batch = frappe.get_all("Batch", filters={"item": original_doc.name, "custom_status": ["!=", "Quarantine"]}, fields=["name"])
+		# batch = frappe.get_all("Batch", filters={"item": original_doc.name, "custom_status": ["!=", "Quarantine"]}, fields=["name"])
+		# if batch:
+		# 	for i in batch:
+		# 		batch_doc = frappe.get_doc("Batch", i.name)
+		# 		batch_doc.custom_status = "Quarantine"
+		# 		batch_doc.save()
+		# 		frappe.db.commit()
+		# 	frappe.msgprint("All the Existing Stock Quarantined")
+   
+		batch = frappe.get_all("Batch", filters={"item": original_doc.name, "batch_qty": [">", 0]}, fields=["name"])
 		if batch:
 			for i in batch:
-				batch_doc = frappe.get_doc("Batch", i.name)
-				batch_doc.custom_status = "Quarantine"
-				batch_doc.save()
-				frappe.db.commit()
-			frappe.msgprint("All the Existing Stock Quarantined")
+				bls_doc = frappe.get_all("Batch Status Balance", filters={"batch_no": i.get("name"), "status": "Quarantine",},  fields=["name"])
+				if bls_doc:
+					bls = frappe.get_doc("Batch Status Balance", bls_doc[0].get("name"))
+					bls_doc1 = frappe.get_all("Batch Status Balance", filters={"batch_no": i.get("name"), "status": ["!=", "Quarantine"], "qty": [">", 0]},  fields=["name"])
+					if bls_doc1:
+						for j in bls_doc1:
+							doc = frappe.get_doc("Batch Status Balance", j.get("name"))
+       
+							medo_doc = frappe.get_doc("Medo Settings")
+							if not medo_doc.r_and_d_warehouse:
+								frappe.throw(_("Please Select R&D Warehouse using Medo Settings before R&D Stock Transfer"))
+        
+							updated_qty = doc.qty
+							bls_qty = bls.qty
+							to_qty = bls_qty + updated_qty
+							bls.qty = to_qty
+							bls.warehouse = medo_doc.r_and_d_warehouse
+							bls.save(ignore_permissions=True)
+	
+							doc.qty = 0
+							doc.warehouse = medo_doc.r_and_d_warehouse
+							doc.save(ignore_permissions=True)
+					frappe.msgprint("All the Existing Stock Quarantined")
+       
+       
+
+
 
 		# Move existing stock to R&D Warehouse
 
-		r_and_d_warehouse = frappe.get_all("Warehouse", filters={"name": "R&D - M"}, fields=["name"])
-		if not r_and_d_warehouse:
-			frappe.throw(_("Please create a warehouse named 'R&D - M' before R&D Stock Transfer"))
+		medo_doc = frappe.get_doc("Medo Settings")
+		if not medo_doc.r_and_d_warehouse:
+			frappe.throw(_("Please Select R&D Warehouse using Medo Settings before R&D Stock Transfer"))
+		r_and_d_warehouse = frappe.get_all("Warehouse", filters={"name": medo_doc.r_and_d_warehouse}, fields=["name"])
 		r_and_d_warehouse_name = r_and_d_warehouse[0]["name"]
 
 		bins = frappe.get_all("Bin", filters={"item_code": original_doc.name, "warehouse":["!=", r_and_d_warehouse_name], "actual_qty": (">", 0)}, fields=["warehouse", "actual_qty"])

@@ -9,10 +9,19 @@
   "details_section",
   "transaction_date",
   "batch_no",
+  "customer_name",
+  "customer_country",
   "amended_from",
   "column_break_dvvi",
   "item",
+  "item_group",
+  "uom",
+  "vendor_lot_number",
+  "item_description",
   "column_break_jcvr",
+  "manufacturing_date",
+  "expiry_date",
+  "retesting_date",
   "remarks",
   "section_break_narz",
   "table_tixd",
@@ -40,7 +49,7 @@
   },
   {
    "fieldname": "remarks",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Remarks"
   },
   {
@@ -115,12 +124,75 @@
    "fieldname": "table_tixd",
    "fieldtype": "Table",
    "options": "Inventory Status Table"
+  },
+  {
+   "fetch_from": "batch_no.description",
+   "fieldname": "item_description",
+   "fieldtype": "Small Text",
+   "label": "Item Description",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.custom_item_group",
+   "fieldname": "item_group",
+   "fieldtype": "Data",
+   "label": "Item Group",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.custom_vendor_lot_no",
+   "fieldname": "vendor_lot_number",
+   "fieldtype": "Data",
+   "label": "Vendor Lot Number",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.custom_uom",
+   "fieldname": "uom",
+   "fieldtype": "Data",
+   "label": "UOM",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.manufacturing_date",
+   "fieldname": "manufacturing_date",
+   "fieldtype": "Date",
+   "label": "Manufacturing Date",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.expiry_date",
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "label": "Expiry Date",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.custom_retesting_date",
+   "fieldname": "retesting_date",
+   "fieldtype": "Date",
+   "label": "Retesting Date",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.custom_customer_name",
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.custom_customer_country",
+   "fieldname": "customer_country",
+   "fieldtype": "Data",
+   "label": "Customer Country",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-27 15:19:55.009503",
+ "modified": "2025-05-28 07:33:33.576513",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Inventory Status Change",

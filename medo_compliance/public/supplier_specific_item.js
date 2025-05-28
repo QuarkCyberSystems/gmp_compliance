@@ -51,7 +51,6 @@ frappe.ui.form.on('Supplier Status', {
                     name: frm.doc.custom_manufacturer_chain
                 },
                 callback: function (r) {
-                    console.log(r.message)
                     if (r.message && r.message.manufacturer_chain_table) {
                         frm.clear_table("manufacturer_chain_table");
 
@@ -78,7 +77,6 @@ frappe.ui.form.on('Supplier Status', {
                 },
                 callback: function(r) {
                     if (r.message) {
-                        console.log(r.message)
                         frm.set_df_property('manufacturer_address_contact', 'options', r.message.address_html || '');
                         frm.set_df_property('contact', 'options', r.message.contact_html || '');
                         frm.refresh_field('manufacturer_address_contact');

@@ -13,7 +13,6 @@ def status_expired():
         spi_doc = frappe.get_doc("Supplier Status", i.name)
         if spi_doc.custom_valid_to:
             if getdate(spi_doc.custom_valid_to) < getdate(today()):
-                frappe.errprint(spi_doc.name)
                 spi_doc.custom_estatus_ = "Expired"
                 spi_doc.custom_blocking_reason = "Expiration"
                 spi_doc.save(ignore_permissions=True)

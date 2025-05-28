@@ -3,9 +3,7 @@ import frappe
 
 @frappe.whitelist()
 def create_repack_container(name):
-	frappe.errprint("hhhhh")
 	stock_entry = frappe.get_doc("Stock Entry", name)
-	frappe.errprint(stock_entry)
 	tab = stock_entry.items
 	item = []
 	for i in range(0, len(tab)):
@@ -32,7 +30,6 @@ def create_repack_container(name):
 				"is_finished_item": 1
 			})
 		
-	frappe.errprint(item)
 	se_doc = frappe.new_doc("Stock Entry")
 	se_doc.update({
 		"stock_entry_type": "Repack",
@@ -53,6 +50,7 @@ def set_bacth_from_wo(self, event):
 			for j in range(0, len(wo_tab)):
 				if (tab[i].get("item_code") == wo_tab[j].get("item_code") and tab[i].get("idx") == wo_tab[j].get("idx")):
 					tab[i].use_serial_batch_fields = 1
+					tab[i].serial_and_batch_bundle = ""
 					tab[i].batch_no = wo_tab[j].get("custom_batch")
 					
 					
@@ -60,8 +58,8 @@ def reduce_batch_status_balance_qty(self, event):
 	if (self.stock_entry_type == "Manufacture"):
 		tab = self.items
 		for i in range(0, len(tab)):
-			if tab[i].get("batch_no"):
-				bls_doc1 = frappe.get_all("Batch Status Balance", filters={"batch_no": tab[i].get("batch_no"), "warehouse": tab[i].get("s_warehouse"), "status": "Released"}, fields=["name"])
+			if tab[i].get("batch_no") and tab[i].get("is_finished_item") == 0:
+				bls_doc1 = frappe.get_all("Batch Status Balance", filters={"batch_no": tab[i].get("batch_no"), "status": "Released"}, fields=["name"])
 				if bls_doc1:
 					for k in bls_doc1:
 						doc1 = frappe.get_doc("Batch Status Balance", k.get("name"))

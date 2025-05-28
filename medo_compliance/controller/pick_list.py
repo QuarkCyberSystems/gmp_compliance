@@ -56,10 +56,8 @@ from frappe.utils import nowdate
 # 						valid_batches.append(batch)  # Append full batch dict
 
 # 				# Step 3: Apply FEFO - get the batch with the earliest expiry date
-# 				frappe.errprint(valid_batches)
 # 				if valid_batches:
 # 					earliest_batch = min(valid_batches, key=lambda x: x["expiry_date"])
-# 					frappe.errprint(earliest_batch)
 # 					tab[i]["batch_no"] = earliest_batch["name"]
 # 				else:
 # 					frappe.msgprint(f"No valid FEFO batch found in warehouse {warehouse} for item {item_code}.")
@@ -80,7 +78,7 @@ def fetch_batch_fefo(self, event):
 			batches = get_batch_no(None, None, None, None, None, filters)
 			for j in batches:
 				batch_list.append(j[0])
-			valid_batches = frappe.get_all("Batch",filters={"name": ["in", batch_list], "disabled": ["!=", 1],"custom_status": "Released", "batch_qty": [">", 0]},fields=["name", "expiry_date"])
+			valid_batches = frappe.get_all("Batch",filters={"name": ["in", batch_list], "disabled": ["!=", 1], "batch_qty": [">", 0]},fields=["name", "expiry_date"])
 
 			# valid_batches = [b for b in valid_batches if b.get("expiry_date")]
 
