@@ -1,0 +1,81 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:SL{######}",
+ "creation": "2025-05-30 10:27:36.784196",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "datetime_tthx",
+  "user",
+  "dt",
+  "dn",
+  "activity"
+ ],
+ "fields": [
+  {
+   "fieldname": "datetime_tthx",
+   "fieldtype": "Datetime"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "fieldname": "dt",
+   "fieldtype": "Link",
+   "label": "Doctype",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "dn",
+   "fieldtype": "Dynamic Link",
+   "label": "Document Name",
+   "options": "dt"
+  },
+  {
+   "fieldname": "activity",
+   "fieldtype": "Text",
+   "label": "Activity"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-05-30 10:31:25.231381",
+ "modified_by": "Administrator",
+ "module": "Medo Compliance",
+ "name": "Signature Log",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "All",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

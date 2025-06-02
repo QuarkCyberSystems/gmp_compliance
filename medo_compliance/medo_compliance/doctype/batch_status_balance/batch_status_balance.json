@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "batch_no",
+  "item",
   "status",
   "column_break_rvnp",
   "warehouse",
@@ -55,11 +56,18 @@
    "label": "UOM",
    "options": "UOM",
    "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.item",
+   "fieldname": "item",
+   "fieldtype": "Data",
+   "label": "Item",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-05-23 09:44:41.184711",
+ "modified": "2025-06-02 05:16:26.209001",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Batch Status Balance",
