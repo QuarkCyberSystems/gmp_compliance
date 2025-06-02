@@ -21,7 +21,7 @@ class InventoryStatusChange(Document):
                     frappe.throw(f"Rejected Qty is Higher than {tab[i].get('current_status')} qty")
                 
         
-    def before_submit(self):
+    def on_submit(self):
         tab = self.table_tixd
         if (len(tab) > 0):
             for i in range(0, len(tab)):

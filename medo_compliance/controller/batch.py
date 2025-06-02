@@ -108,8 +108,8 @@ def set_lot_number(self, event):
 						self.custom_retesting_date = tab[i].get("custom_retesting_date")
 						if tab[i].get("custom_assay_percent"):
 							self.custom_assay_percentage = tab[i].get("custom_assay_percent")
-						pr_warehouse.append(tab[i].get("warehouse"))
-						pr_warehouse.append(tab[i].get("qty"))
+						pr_warehouse.append(tab[i].get("warehouse") or "")
+						pr_warehouse.append(tab[i].get("qty") or 0)
 						
 				if self.custom_item_group:
 					group = frappe.get_doc("Item Group", self.custom_item_group)
@@ -157,44 +157,43 @@ def set_lot_number(self, event):
 						if self.item == tab[i].get("item_code"):
 							if tab[i].get("custom_assay_percent"):
 								self.custom_assay_percentage = tab[i].get("custom_assay_percent")
-							st_warehouse.append(tab[i].get("t_warehouse"))
-							st_warehouse.append(tab[i].get("qty"))
+							st_warehouse.append(tab[i].get("t_warehouse") or "")
+							st_warehouse.append(tab[i].get("qty") or 0)
 							
 					if self.custom_item_group:
 						group = frappe.get_doc("Item Group", self.custom_item_group)
 						self.custom_status = group.custom_entry_status
 						
 					self.save(ignore_permissions=True)
+					doc = frappe.new_doc("Batch Status Balance")
+					doc.update({
+						"batch_no": self.name,
+						"status": self.custom_status or "Quarantine",
+						"warehouse": st_warehouse[0],
+						"qty": st_warehouse[1]
+					})
+					doc.save(ignore_permissions=True)
+		
+					if doc.status != "Quarantine":
+						doc1 = frappe.new_doc("Batch Status Balance")
+						doc1.update({
+							"batch_no": self.name,
+							"status": "Quarantine",
+							"warehouse": st_warehouse[0],
+							"qty": 0
+						})
+						doc1.save(ignore_permissions=True)
+		
+					if doc.status != "Blocked":
+						doc1 = frappe.new_doc("Batch Status Balance")
+						doc1.update({
+							"batch_no": self.name,
+							"status": "Blocked",
+							"warehouse": st_warehouse[0],
+							"qty": 0
+						})
+						doc1.save(ignore_permissions=True)
 				
-				doc = frappe.new_doc("Batch Status Balance")
-				doc.update({
-					"batch_no": self.name,
-					"status": self.custom_status or "Quarantine",
-					"warehouse": st_warehouse[0],
-					"qty": st_warehouse[1]
-				})
-				doc.save(ignore_permissions=True)
-    
-				if doc.status != "Quarantine":
-					doc1 = frappe.new_doc("Batch Status Balance")
-					doc1.update({
-						"batch_no": self.name,
-						"status": "Quarantine",
-						"warehouse": st_warehouse[0],
-						"qty": 0
-					})
-					doc1.save(ignore_permissions=True)
-     
-				if doc.status != "Blocked":
-					doc1 = frappe.new_doc("Batch Status Balance")
-					doc1.update({
-						"batch_no": self.name,
-						"status": "Blocked",
-						"warehouse": st_warehouse[0],
-						"qty": 0
-					})
-					doc1.save(ignore_permissions=True)
-			
 
 
 def set_customer_name(self, event):
@@ -248,17 +247,29 @@ def set_customer_name(self, event):
 			frappe.errprint(f"Updated Work Order value: {frappe.db.get_value('Work Order', wo.name, 'custom_assigned_batch')}")
 
 
+from frappe.utils import now_datetime
 			
 @frappe.whitelist()
-def validate_password(passcode):
+def validate_password(passcode, dt, dn):
 	user = frappe.session.user
 	try:
 		check_password(user, passcode)
 	except AuthenticationError:
 		frappe.throw("Incorrect password. Please try again.", AuthenticationError)
+  
+	frappe.get_doc({
+		"doctype": "Signature Log",
+		"datetime_tthx": now_datetime(),
+		"user": user,
+		"dt": dt,
+		"dn": dn
+	}).insert(ignore_permissions=True)
 
 	frappe.msgprint("Password verified.")
 	return "Success"
+
+
+
 	
 			
 				

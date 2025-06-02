@@ -2,22 +2,10 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Inventory Status Change", {
-    onload(frm) {
-        frm.is_password_validated = false;
-    },
-    validate(frm) {
-        if (!frm.is_new()) {
-            return;
-        }
-
-        if (frm.is_password_validated) {
-            frm.is_password_validated = false;
-            return;
-        }
-
+    before_submit(frm) {
         frappe.validated = false;
 
-        var d = new frappe.ui.Dialog({
+        const d = new frappe.ui.Dialog({
             title: __("Enter Your Password"),
             fields: [
                 {
@@ -28,27 +16,29 @@ frappe.ui.form.on("Inventory Status Change", {
                 },
             ],
             primary_action: function () {
-                var data = d.get_values();
+                const data = d.get_values();
                 frappe.call({
                     method: "medo_compliance.controller.batch.validate_password",
                     args: {
-                        "passcode": data.passcode,
+                        passcode: data.passcode,
+                        dt: frm.doc.doctype,
+                        dn: frm.doc.name
                     },
                     callback: function (r) {
                         if (r.message === "Success") {
-                            frm.is_password_validated = true;
-                            frappe.validated = true;
                             d.hide();
-                            frm.save();
+                            frm.save('Submit');
                         } else {
-                            frappe.msgprint(__("Incorrect password. Document not saved."));
+                            frappe.msgprint(__("Incorrect password. Document not submitted."));
                         }
                     }
                 });
             },
             primary_action_label: __("Ok"),
         });
+
         d.show();
+    
     },
     batch_no(frm) {
         if(cur_frm.doc.batch_no){

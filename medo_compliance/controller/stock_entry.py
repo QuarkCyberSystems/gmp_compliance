@@ -66,5 +66,20 @@ def reduce_batch_status_balance_qty(self, event):
 						value1 = doc1.qty - tab[i].get("qty")
 						doc1.qty = value1
 						doc1.save(ignore_permissions=True)
+	  
+	  
+def increse_stock_during_cancel(self, event):
+	if (self.stock_entry_type == "Manufacture"):
+		tab = self.items
+		for i in range(0, len(tab)):
+			if tab[i].get("batch_no") and tab[i].get("is_finished_item") == 0:
+				bls_doc1 = frappe.get_all("Batch Status Balance", filters={"batch_no": tab[i].get("batch_no"), "status": "Released"}, fields=["name"])
+				if bls_doc1:
+					for k in bls_doc1:
+						doc1 = frappe.get_doc("Batch Status Balance", k.get("name"))
+						value1 = doc1.qty + tab[i].get("qty")
+						doc1.qty = value1
+						doc1.save(ignore_permissions=True)
+	
 			
 			

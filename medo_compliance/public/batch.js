@@ -62,6 +62,8 @@ frappe.ui.form.on('Batch', {
                     method: "medo_compliance.controller.batch.validate_password",
                     args: {
                         "passcode": data.passcode,
+                        "dt": cur_frm.doc.doctype,
+                        "dn": cur_frm.doc.name
                     },
                     callback: function (r) {
                         if (r.message === "Success") {

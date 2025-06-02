@@ -8,6 +8,7 @@
  "field_order": [
   "batch_no",
   "item",
+  "item_name",
   "status",
   "column_break_rvnp",
   "warehouse",
@@ -63,11 +64,18 @@
    "fieldtype": "Data",
    "label": "Item",
    "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.item_name",
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-06-02 05:16:26.209001",
+ "modified": "2025-06-02 06:28:02.945569",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Batch Status Balance",

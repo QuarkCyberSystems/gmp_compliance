@@ -151,14 +151,16 @@ doc_events = {
 		"validate": "medo_compliance.controller.pick_list.fetch_batch_fefo"
 	},
 	"Purchase Receipt": {
-		"before_submit": "medo_compliance.controller.purchase_receipt.update_psi_bath_count"
+		"before_submit": "medo_compliance.controller.purchase_receipt.update_psi_bath_count",
+		"before_cancel": "medo_compliance.controller.purchase_receipt.reduce_batch_status_balance_qty_during_cancel"
 	},
 	"Manufacturer":{
 		"onload": "medo_compliance.controller.manufacturer.address_and_contact"
 	},
 	"Stock Entry":{
 		"validate": "medo_compliance.controller.stock_entry.set_bacth_from_wo",
-		"before_submit": "medo_compliance.controller.stock_entry.reduce_batch_status_balance_qty"
+		"before_submit": "medo_compliance.controller.stock_entry.reduce_batch_status_balance_qty",
+		"before_cancel": "medo_compliance.controller.stock_entry.increse_stock_during_cancel"
 	},
 	"BOM":{
 		"after_insert": "medo_compliance.controller.bom.set_bom_version"

@@ -36,3 +36,15 @@ def send_batch_count_notification(psi_doc, new_count):
 		"for_user": "Administrator",  # Change this to the appropriate role/user
 		"type": "Alert"
 	}).insert(ignore_permissions=True)
+ 
+ 
+def reduce_batch_status_balance_qty_during_cancel(self, event):
+		tab = self.items
+		for i in range(0, len(tab)):
+			if tab[i].get("batch_no"):
+				bls_doc1 = frappe.get_all("Batch Status Balance", filters={"batch_no": tab[i].get("batch_no")}, fields=["name"])
+				if bls_doc1:
+					for k in bls_doc1:
+						doc1 = frappe.get_doc("Batch Status Balance", k.get("name"))
+						doc1.qty = 0
+						doc1.save(ignore_permissions=True)
