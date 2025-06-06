@@ -14,6 +14,14 @@ frappe.ui.form.on('BOM', {
                 });
             }
         });
+        if(cur_frm.doc.workflow_state == "Released" && !cur_frm.doc.custom_released_user){
+            frappe.db.set_value("BOM", cur_frm.doc.name, "custom_released_user", frappe.session.user)
+            frm.refresh_field('custom_released_user');
+        }
+        if(cur_frm.doc.workflow_state == "Released" && !cur_frm.doc.custom_released_datetime){
+            frappe.db.set_value("BOM", cur_frm.doc.name, "custom_released_datetime", frappe.datetime.now_datetime())
+            frm.refresh_field('custom_released_datetime');
+        }
             // return {
             //     filters: {
             //         "item_group": ['in', ['Semi Finished', 'Finished']],
@@ -41,17 +49,31 @@ frappe.ui.form.on('BOM', {
                                 });
                             }
                         });
-                        // frm.set_query("item_code", "items", function(){
-                        //     return {
-                        //         filters: {
-                        //             "item_group": ['in', ['Raw Material', 'Semi Finished']],
-                        //             "custom_category": ["!=", "R&D"]
-                        //         }
-                        //     }
-                        // });
                     }
+                    if(r.message.custom_category == "R&D"){
+                        frappe.call({
+                            method: "medo_compliance.controller.bom.get_item_group_items",
+                            callback: function(response) {
+                                let allowed_item_groups = response.message.map(d => d.name);
+
+                                frm.set_query("item_code", "items", function() {
+                                    return {
+                                        filters: {
+                                            "item_group": ['in', allowed_item_groups],
+                                        }
+                                    };
+                                });
+                            }
+                        });
+                    } 
                 }
             });
+        }
+    },
+    validate(frm){
+        if(frm.is_new){
+            frm.set_value("custom_prepared_user", frappe.session.user)
+            frm.set_value("custom_prepared__datetime", frappe.datetime.now_datetime())
         }
     },
     item(frm) {
@@ -75,14 +97,22 @@ frappe.ui.form.on('BOM', {
                                 });
                             }
                         });
-                        // frm.set_query("item_code", "items", function(){
-                        //     return {
-                        //         filters: {
-                        //             "item_group": ['in', ['Raw Material', 'Semi Finished']],
-                        //             "custom_category": ["!=", "R&D"]
-                        //         }
-                        //     }
-                        // });
+                    }
+                    if(r.message.custom_category == "R&D"){
+                        frappe.call({
+                            method: "medo_compliance.controller.bom.get_item_group_items",
+                            callback: function(response) {
+                                let allowed_item_groups = response.message.map(d => d.name);
+
+                                frm.set_query("item_code", "items", function() {
+                                    return {
+                                        filters: {
+                                            "item_group": ['in', allowed_item_groups],
+                                        }
+                                    };
+                                });
+                            }
+                        });
                     }
                 }
             });

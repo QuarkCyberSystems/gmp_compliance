@@ -47,6 +47,9 @@ frappe.ui.form.on('Work Order', {
             frm.refresh_field('required_items');
         }
     },
+    before_submit(frm){
+        frm.set_value("custom_release_date", frappe.datetime.get_today());
+    },
     bom_no(frm){
         if(cur_frm.doc.bom_no){
             frm.fields_dict['required_items'].grid.get_field('custom_batch').get_query = function(doc, cdt, cdn) {
