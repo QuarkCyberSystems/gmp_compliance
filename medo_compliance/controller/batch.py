@@ -3,7 +3,7 @@ from frappe.utils import today, getdate
 from frappe.utils.password import check_password
 from frappe.exceptions import AuthenticationError
 from datetime import timedelta
-from frappe.utils import today
+from frappe.utils import today, getdate
 
 
 
@@ -33,7 +33,7 @@ def batch_status_change():
 						if bls_doc1:
 							for j in bls_doc1:
 								doc = frappe.get_doc("Batch Status Balance", j.get("name"))
-        
+		
 								updated_qty = doc.qty
 								bls_qty = bls.qty
 								to_qty = bls_qty + updated_qty
@@ -42,7 +42,7 @@ def batch_status_change():
 
 								doc.qty = 0
 								doc.save(ignore_permissions=True)
-        
+		
 			if i.get("expiry_date"):
 				if getdate(i.get("expiry_date")) < getdate(today()):
 					bls_doc = frappe.get_all("Batch Status Balance", filters={"batch_no": i.get("name"), "status": "Blocked",},  fields=["name"])
@@ -74,7 +74,7 @@ def batch_status_change():
 		# 		batch_doc.custom_status = "Blocked"
 		# 		batch_doc.save(ignore_permissions=True)
 		# 		frappe.db.commit()
-    
+	
 				
 				
 @frappe.whitelist()
@@ -115,7 +115,7 @@ def set_lot_number(self, event):
 					group = frappe.get_doc("Item Group", self.custom_item_group)
 					self.custom_status = group.custom_entry_status
 				self.save(ignore_permissions=True)
-    
+	
 
 				doc = frappe.new_doc("Batch Status Balance")
 				doc.update({
@@ -125,7 +125,7 @@ def set_lot_number(self, event):
 					"qty": pr_warehouse[1]
 				})
 				doc.save(ignore_permissions=True)
-    
+	
 				if doc.status != "Quarantine":
 					doc1 = frappe.new_doc("Batch Status Balance")
 					doc1.update({
@@ -135,7 +135,7 @@ def set_lot_number(self, event):
 						"qty": 0
 					})
 					doc1.save(ignore_permissions=True)
-     
+	 
 				if doc.status != "Blocked":
 					doc1 = frappe.new_doc("Batch Status Balance")
 					doc1.update({
@@ -202,6 +202,7 @@ def set_customer_name(self, event):
 			wo = frappe.get_doc("Work Order", self.reference_name)
 			if wo.sales_order:
 				so = frappe.get_doc("Sales Order", wo.sales_order)
+				frappe.errprint(so.name)
 				self.custom_sales_order = so.name
 				self.custom_customer_name = so.customer
 				
@@ -236,11 +237,11 @@ def set_customer_name(self, event):
 					self.expiry_date = self.manufacturing_date + timedelta(days=self.custom_self_life)
 					self.custom_retesting_date = self.manufacturing_date + timedelta(days=item.custom_retesting_period_in_months)
 			else:
-				self.manufacturing_date = today()
+				self.manufacturing_date = getdate(today())
 				self.expiry_date = self.manufacturing_date + timedelta(days=self.custom_self_life)
 				self.custom_retesting_date = self.manufacturing_date + timedelta(days=item.custom_retesting_period_in_months)
 				
-     
+			self.save(ignore_permissions=True)
 			frappe.errprint(f"Setting custom_assigned_batch for WO: {wo.name}, from Batch: {self.name}")
 			frappe.db.set_value("Work Order", wo.name, "custom_assigned_batch", self.name)
 			frappe.db.commit()
@@ -263,6 +264,27 @@ def validate_password(passcode, dt, dn):
 		"user": user,
 		"dt": dt,
 		"dn": dn
+	}).insert(ignore_permissions=True)
+
+	frappe.msgprint("Password verified.")
+	return "Success"
+
+
+@frappe.whitelist()
+def validate_password1(passcode, dt, dn, actions):
+	user = frappe.session.user
+	try:
+		check_password(user, passcode)
+	except AuthenticationError:
+		frappe.throw("Incorrect password. Please try again.", AuthenticationError)
+  
+	frappe.get_doc({
+		"doctype": "Signature Log",
+		"datetime_tthx": now_datetime(),
+		"user": user,
+		"dt": dt,
+		"dn": dn,
+		"activity": actions
 	}).insert(ignore_permissions=True)
 
 	frappe.msgprint("Password verified.")
