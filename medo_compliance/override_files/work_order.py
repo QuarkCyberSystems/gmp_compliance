@@ -202,8 +202,8 @@ class CustomWorkOrder(Document):
 			# Update the required quantities
 			api_item = []
 			ex_item = []
+			fetch_batch_fefo(self)
 			for i in range(0, len(tab)):
-				fetch_batch_fefo(self)
 				for j in range(0, len(bom_tab)):
 					if (tab[i].get("item_code") == bom_tab[j].get("item_code")):
 						if bom_tab[j].get("custom_factorizing") == 1:
@@ -1879,6 +1879,7 @@ def fetch_batch_fefo(self):
 	tab = self.required_items
 	today = datetime.strptime(nowdate(), "%Y-%m-%d").date()
 
+	lt = []
 	for i in range(0, len(tab)):
 		item_doc = frappe.get_doc("Item", tab[i].get("item_code"))
 		if item_doc.has_batch_no == 1:
@@ -1913,11 +1914,10 @@ def fetch_batch_fefo(self):
 					new_batch_no = earliest_batch.get("name")
 
 					if tab[i].get("custom_batch") != new_batch_no:
-						frappe.throw(
+						frappe.msgprint(
 							f"Please select batch <b>{new_batch_no}</b> for item <b>{tab[i].get('item_code')}</b> "
 							f"because its expiry date is sooner: <b>{earliest_batch.get('expiry_date')}</b>."
 						)
-
 
 @frappe.whitelist()
 def get_released_qty(batch_no, warehouse):

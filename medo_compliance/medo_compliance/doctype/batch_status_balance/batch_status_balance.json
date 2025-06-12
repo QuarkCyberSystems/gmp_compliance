@@ -9,6 +9,7 @@
   "batch_no",
   "item",
   "item_name",
+  "expiry_date",
   "status",
   "column_break_rvnp",
   "warehouse",
@@ -71,11 +72,17 @@
    "fieldtype": "Data",
    "label": "Item Name",
    "read_only": 1
+  },
+  {
+   "fetch_from": "batch_no.expiry_date",
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "label": "Expiry Date"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-06-02 06:28:02.945569",
+ "modified": "2025-06-12 06:41:01.242561",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Batch Status Balance",
