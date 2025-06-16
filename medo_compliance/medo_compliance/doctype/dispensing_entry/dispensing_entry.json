@@ -1,0 +1,97 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:{work_order}-{#####}",
+ "creation": "2025-06-16 10:36:40.840413",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "item",
+  "item_name",
+  "batch",
+  "bom_original_qty",
+  "required_qty",
+  "column_break_thkb",
+  "work_order",
+  "item_to_manufacture",
+  "qty_to_manufacture"
+ ],
+ "fields": [
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item"
+  },
+  {
+   "fetch_from": "item.item_name",
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name"
+  },
+  {
+   "fieldname": "batch",
+   "fieldtype": "Link",
+   "label": "Batch",
+   "options": "Batch"
+  },
+  {
+   "fieldname": "bom_original_qty",
+   "fieldtype": "Float",
+   "label": "Bom Original Qty"
+  },
+  {
+   "fieldname": "required_qty",
+   "fieldtype": "Float",
+   "label": "Required Qty"
+  },
+  {
+   "fieldname": "column_break_thkb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "work_order",
+   "fieldtype": "Link",
+   "label": "Work Order",
+   "options": "Work Order"
+  },
+  {
+   "fetch_from": "work_order.production_item",
+   "fieldname": "item_to_manufacture",
+   "fieldtype": "Link",
+   "label": "Item To Manufacture",
+   "options": "Item"
+  },
+  {
+   "fetch_from": "work_order.qty",
+   "fieldname": "qty_to_manufacture",
+   "fieldtype": "Float",
+   "label": "Qty To Manufacture"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-06-16 12:16:12.850720",
+ "modified_by": "Administrator",
+ "module": "Medo Compliance",
+ "name": "Dispensing Entry",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

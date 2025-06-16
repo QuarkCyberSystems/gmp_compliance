@@ -32,6 +32,22 @@ frappe.ui.form.on('Work Order', {
             });
             frm.refresh_field('required_items');
         }
+        if (cur_frm.doc.docstatus==1) {
+            let any_item_without_dispense_entry = frm.doc.required_items.some(item => !item.custom_dispensing_entry);
+            if (any_item_without_dispense_entry){
+                frm.add_custom_button(__("Create Dispensing Entry"), function () {
+                    if (frm.doc.required_items && frm.doc.required_items.length > 0) {
+                        frappe.call({
+                            method:"medo_compliance.controller.work_order.create_dispense_entry",
+                            args:{
+                                "work_order": cur_frm.doc.name,
+                            },
+                        })
+                    }
+
+                });
+            }
+        }
     },
     before_submit(frm){
         frm.set_value("custom_release_date", frappe.datetime.get_today());
