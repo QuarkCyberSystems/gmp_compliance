@@ -3,6 +3,13 @@ import frappe
 
 @frappe.whitelist()
 def create_repack_container(name):
+	# Permission check for API endpoint
+	frappe.only_for(["Stock User", "Stock Manager", "System Manager"])
+
+	# Validate stock entry exists
+	if not frappe.db.exists("Stock Entry", name):
+		frappe.throw("Stock Entry {0} does not exist".format(name))
+
 	stock_entry = frappe.get_doc("Stock Entry", name)
 	tab = stock_entry.items
 	item = []
@@ -41,7 +48,7 @@ def create_repack_container(name):
 	return se_doc.name
 
 
-def set_bacth_from_wo(self, event):
+def set_batch_from_wo(self, event):
 	tab = self.items
 	if self.work_order:
 		wo = frappe.get_doc("Work Order", self.work_order)
@@ -68,7 +75,7 @@ def reduce_batch_status_balance_qty(self, event):
 						doc1.save(ignore_permissions=True)
 	  
 	  
-def increse_stock_during_cancel(self, event):
+def increase_stock_during_cancel(self, event):
 	if (self.stock_entry_type == "Manufacture"):
 		tab = self.items
 		for i in range(0, len(tab)):

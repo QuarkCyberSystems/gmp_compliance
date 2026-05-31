@@ -12,6 +12,7 @@
   "uom",
   "quarantine",
   "released",
+  "conditional_released",
   "blocked",
   "rejected"
  ],
@@ -54,6 +55,13 @@
    "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Released"
+  },
+  {
+   "fieldname": "conditional_released",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Conditional Released",
+   "description": "Released with conditions for Q-Shipment"
   },
   {
    "fieldname": "blocked",

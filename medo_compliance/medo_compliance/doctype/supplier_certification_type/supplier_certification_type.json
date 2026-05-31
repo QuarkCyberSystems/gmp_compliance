@@ -3,7 +3,7 @@
  "allow_rename": 1,
  "creation": "2025-01-08 11:02:26.129728",
  "doctype": "DocType",
- "editable_grid": 1,
+ "editable_grid": 0,
  "engine": "InnoDB",
  "field_order": [
   "certification_type"
@@ -12,6 +12,7 @@
   {
    "fieldname": "certification_type",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Certification Type",
    "options": "Certification Type"
   }

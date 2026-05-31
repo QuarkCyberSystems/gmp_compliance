@@ -58,3 +58,72 @@ def send_manufacturer_reduced_testing_evaluation_date_notifications():
 				
 def address_and_contact(self, event):
 		load_address_and_contact(self)
+
+
+def validate(self, event):
+	"""Auto-calculate +3 year date fields if source date is set and target is empty."""
+	from dateutil.relativedelta import relativedelta
+
+	date_pairs = [
+		("custom_last_audit_date", "custom_next_audit_date"),
+		("custom_start_date_of_technical_agreement", "custom_expiry_date_of_technical_agreement"),
+		("custom_manufacturer_approval_date", "custom_next_approval_date"),
+	]
+
+	for source_field, target_field in date_pairs:
+		source_date = getdate(self.get(source_field)) if self.get(source_field) else None
+		if source_date and not self.get(target_field):
+			self.set(target_field, source_date + relativedelta(years=3))
+
+
+def sync_ssl_fields(self, event):
+	"""When Manufacturer data changes, update all linked Supplier Status records."""
+	field_map = {
+		"full_name": "custom_manufacturer_name",
+		"custom_quality_status": "manufacturer_quality_status",
+		"custom_last_audit_date": "custom_manufacturer_last_audit_date",
+		"custom_next_audit_date": "custom_manufacturer_next_audit_date",
+		"custom_start_date_of_technical_agreement": "custom_manufacturer_start_date_of_technical_agreement",
+		"custom_expiry_date_of_technical_agreement": "custom_manufacturer_expiry_date_of_technical_agreement",
+		"custom_manufacturer_approval_date": "custom_manufacturer_approval_date",
+		"custom_next_approval_date": "custom_manufacturer_next_approval_date",
+		"custom_reduced_testing_applied": "custom_reduced_testing_applied",
+		"custom_reduced_testing_evaluation_date": "custom_manufacturer_reduced_testing_evaluation_date",
+	}
+
+	ssl_list = frappe.get_all("Supplier Status",
+		filters={"custom_manufacturer": self.name},
+		fields=["name"]
+	)
+
+	if not ssl_list:
+		return
+
+	updates = {}
+	for manuf_field, ssl_field in field_map.items():
+		updates[ssl_field] = self.get(manuf_field)
+
+	for ssl in ssl_list:
+		frappe.db.set_value("Supplier Status", ssl.name, updates, update_modified=False)
+
+
+def sync_manufacturer_chain_fields(self, event):
+	"""When Manufacturer data changes, update all Manufacturer Chain Table rows referencing it."""
+	field_map = {
+		"full_name": "manufacturer_name",
+		"custom_last_audit_date": "last_audit_date",
+		"country": "country",
+		"custom_quality_status": "quality_status",
+	}
+
+	rows = frappe.get_all("Manufacturer Chain Table",
+		filters={"manufacturer_number": self.name},
+		fields=["name"]
+	)
+	if not rows:
+		return
+
+	updates = {child_field: self.get(manuf_field) for manuf_field, child_field in field_map.items()}
+
+	for row in rows:
+		frappe.db.set_value("Manufacturer Chain Table", row.name, updates, update_modified=False)

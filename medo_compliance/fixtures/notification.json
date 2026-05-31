@@ -371,7 +371,7 @@
  {
   "attach_print": 0,
   "channel": "System Notification",
-  "condition": "doc.workflow_state == \"Draft\" and frappe.db.get_value(\"BOM\", doc.name, \"modified_by\") != doc.owner",
+  "condition": "doc.workflow_state == \"Rejected\"",
   "date_changed": null,
   "days_in_advance": 0,
   "docstatus": 0,
@@ -380,7 +380,7 @@
   "enabled": 0,
   "event": "Value Change",
   "is_standard": 0,
-  "message": "Dear {{ doc.owner }},\r\n\r\nThe BOM document {{ doc.name }} has been rejected and is now back to the Draft state.\r\n\r\nPlease review and take necessary action.",
+  "message": "Dear {{ doc.owner }},\r\n\r\nThe BOM document {{ doc.name }} has been rejected.\r\n\r\nPlease review and take necessary action.",
   "message_type": "Markdown",
   "method": null,
   "modified": "2025-03-03 05:52:50.331372",

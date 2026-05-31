@@ -1,5 +1,13 @@
 frappe.ui.form.on('Work Order', {
     refresh(frm) {
+        // BOMs here stay at docstatus 0; allow selecting active 'Released' BOMs
+        frm.set_query("bom_no", function() {
+            return {
+                query: "medo_compliance.controller.work_order.released_bom_query",
+                filters: frm.doc.production_item ? { item: frm.doc.production_item } : {}
+            };
+        });
+
         frappe.call({
             method: "medo_compliance.controller.bom.get_item_group_items1",
             callback: function(response) {

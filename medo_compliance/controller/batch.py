@@ -1,9 +1,8 @@
 import frappe
-from frappe.utils import today, getdate
+from frappe.utils import today, getdate, now_datetime
 from frappe.utils.password import check_password
 from frappe.exceptions import AuthenticationError
 from datetime import timedelta
-from frappe.utils import today, getdate
 
 
 
@@ -202,7 +201,6 @@ def set_customer_name(self, event):
 			wo = frappe.get_doc("Work Order", self.reference_name)
 			if wo.sales_order:
 				so = frappe.get_doc("Sales Order", wo.sales_order)
-				frappe.errprint(so.name)
 				self.custom_sales_order = so.name
 				self.custom_customer_name = so.customer
 				
@@ -231,7 +229,8 @@ def set_customer_name(self, event):
 				date = []
 				for i in se:
 					date.append(i.get("posting_date"))
-				self.manufacturing_date = min(date)
+				if date:
+					self.manufacturing_date = min(date)
 			# set expire date
 				if (self.manufacturing_date):
 					self.expiry_date = self.manufacturing_date + timedelta(days=self.custom_self_life)
@@ -242,14 +241,10 @@ def set_customer_name(self, event):
 				self.custom_retesting_date = self.manufacturing_date + timedelta(days=item.custom_retesting_period_in_months)
 				
 			self.save(ignore_permissions=True)
-			frappe.errprint(f"Setting custom_assigned_batch for WO: {wo.name}, from Batch: {self.name}")
 			frappe.db.set_value("Work Order", wo.name, "custom_assigned_batch", self.name)
 			frappe.db.commit()
-			frappe.errprint(f"Updated Work Order value: {frappe.db.get_value('Work Order', wo.name, 'custom_assigned_batch')}")
 
 
-from frappe.utils import now_datetime
-			
 @frappe.whitelist()
 def validate_password(passcode, dt, dn):
 	user = frappe.session.user

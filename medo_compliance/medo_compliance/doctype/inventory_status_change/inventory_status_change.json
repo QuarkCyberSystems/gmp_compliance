@@ -9,6 +9,9 @@
   "details_section",
   "transaction_date",
   "batch_no",
+  "status",
+  "system_status",
+  "full_testing",
   "customer_name",
   "customer_country",
   "amended_from",
@@ -22,6 +25,13 @@
   "manufacturing_date",
   "expiry_date",
   "retesting_date",
+  "quantities_section",
+  "order_quantity",
+  "produced_received_qty",
+  "column_break_qty",
+  "qc_samples_qty",
+  "actual_qty",
+  "remarks_section",
   "remarks",
   "section_break_narz",
   "table_tixd",
@@ -45,7 +55,8 @@
    "fieldname": "item",
    "fieldtype": "Link",
    "label": "Item",
-   "options": "Item"
+   "options": "Item",
+   "read_only": 1
   },
   {
    "fieldname": "remarks",
@@ -187,6 +198,62 @@
    "fieldtype": "Data",
    "label": "Customer Country",
    "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nReleased\nQuarantine\nBlocked\nRejected\nConditional Released"
+  },
+  {
+   "fieldname": "system_status",
+   "fieldtype": "Select",
+   "label": "System Status",
+   "options": "\nDraft\nFinal",
+   "default": "Draft"
+  },
+  {
+   "default": "0",
+   "fieldname": "full_testing",
+   "fieldtype": "Check",
+   "label": "Full Testing?"
+  },
+  {
+   "fieldname": "quantities_section",
+   "fieldtype": "Section Break",
+   "label": "Quantities"
+  },
+  {
+   "fieldname": "order_quantity",
+   "fieldtype": "Float",
+   "label": "Order Quantity",
+   "read_only": 1
+  },
+  {
+   "fieldname": "produced_received_qty",
+   "fieldtype": "Float",
+   "label": "Produced/Received Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_qty",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "qc_samples_qty",
+   "fieldtype": "Float",
+   "label": "QC Samples Qty"
+  },
+  {
+   "fieldname": "actual_qty",
+   "fieldtype": "Float",
+   "label": "Actual Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks_section",
+   "fieldtype": "Section Break",
+   "label": "Remarks"
   }
  ],
  "index_web_pages_for_search": 1,

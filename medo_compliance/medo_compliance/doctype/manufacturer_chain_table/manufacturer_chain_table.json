@@ -3,7 +3,7 @@
  "allow_rename": 1,
  "creation": "2025-04-29 07:42:13.541886",
  "doctype": "DocType",
- "editable_grid": 1,
+ "editable_grid": 0,
  "engine": "InnoDB",
  "field_order": [
   "manufacturer_number",
@@ -11,6 +11,10 @@
   "quality_status",
   "last_audit_date",
   "country",
+  "activity_selection_section",
+  "act_manufacturing",
+  "act_intermediate_manufacturing",
+  "act_qc_testing",
   "activity",
   "material_name"
  ],
@@ -48,9 +52,37 @@
    "read_only": 1
   },
   {
+   "fieldname": "activity_selection_section",
+   "fieldtype": "Section Break",
+   "label": "Activity Selection"
+  },
+  {
+   "default": "0",
+   "fieldname": "act_manufacturing",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Manufacturing"
+  },
+  {
+   "default": "0",
+   "fieldname": "act_intermediate_manufacturing",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Intermediate Manufacturing"
+  },
+  {
+   "default": "0",
+   "fieldname": "act_qc_testing",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "QC Testing"
+  },
+  {
+   "description": "Deprecated - replaced by the Manufacturing / Intermediate Manufacturing / QC Testing checkboxes",
    "fieldname": "activity",
    "fieldtype": "Table MultiSelect",
-   "label": "Activity",
+   "hidden": 1,
+   "label": "Activity (deprecated)",
    "options": "Manufacturer Chains Activity Table"
   },
   {
@@ -71,7 +103,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-05-07 06:56:02.166039",
+ "modified": "2026-05-12 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Manufacturer Chain Table",

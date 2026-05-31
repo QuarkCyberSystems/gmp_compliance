@@ -12,6 +12,7 @@
   {
    "fieldname": "activity",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Activity",
    "options": "Manufacturer Chains Activity"
   }

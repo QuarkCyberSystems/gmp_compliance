@@ -5,7 +5,20 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "r_and_d_warehouse"
+  "r_and_d_warehouse",
+  "batch_counter_reset_frequency",
+  "bom_filters_section",
+  "bom_product_item_groups",
+  "column_break_bom",
+  "bom_raw_material_item_groups",
+  "supplier_status_filters_section",
+  "supplier_status_item_groups",
+  "gmp_filters_section",
+  "gmp_item_groups",
+  "item_flag_sync_section",
+  "purchase_item_groups",
+  "column_break_flag_sync",
+  "produced_item_groups"
  ],
  "fields": [
   {
@@ -16,12 +29,90 @@
    "label": "R&D Warehouse",
    "options": "Warehouse",
    "reqd": 1
+  },
+  {
+   "default": "Yearly",
+   "description": "How often to reset batch counters on Supplier Status records",
+   "fieldname": "batch_counter_reset_frequency",
+   "fieldtype": "Select",
+   "label": "Batch Counter Reset Frequency",
+   "options": "Yearly\nSemi-Annual"
+  },
+  {
+   "fieldname": "bom_filters_section",
+   "fieldtype": "Section Break",
+   "label": "BOM Item Group Filters"
+  },
+  {
+   "description": "Item Groups allowed for the BOM Product (Item to Manufacture). If empty, all item groups are shown.",
+   "fieldname": "bom_product_item_groups",
+   "fieldtype": "Table",
+   "label": "BOM Product Item Groups",
+   "options": "BOM Item Group Filter"
+  },
+  {
+   "fieldname": "column_break_bom",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Item Groups allowed for BOM Raw Materials / Components. If empty, all item groups are shown.",
+   "fieldname": "bom_raw_material_item_groups",
+   "fieldtype": "Table",
+   "label": "BOM Raw Material Item Groups",
+   "options": "BOM Item Group Filter"
+  },
+  {
+   "fieldname": "supplier_status_filters_section",
+   "fieldtype": "Section Break",
+   "label": "Supplier Status Item Group Filters"
+  },
+  {
+   "description": "Item Groups allowed when selecting an Item on Supplier Status. If empty, all item groups are shown.",
+   "fieldname": "supplier_status_item_groups",
+   "fieldtype": "Table",
+   "label": "Supplier Status Item Groups",
+   "options": "BOM Item Group Filter"
+  },
+  {
+   "fieldname": "gmp_filters_section",
+   "fieldtype": "Section Break",
+   "label": "GMP Item Groups"
+  },
+  {
+   "description": "Item Groups that are GMP-controlled. On a Purchase Order, items in these groups are visible only when an Approved Supplier Status exists for the supplier. Items in non-GMP groups are visible when the supplier is listed in the Item's Supplier Items table.",
+   "fieldname": "gmp_item_groups",
+   "fieldtype": "Table",
+   "label": "GMP Item Groups",
+   "options": "BOM Item Group Filter"
+  },
+  {
+   "fieldname": "item_flag_sync_section",
+   "fieldtype": "Section Break",
+   "label": "Item Flag Sync"
+  },
+  {
+   "description": "On save, all items in these groups will be marked as Allow Purchase (is_purchase_item = 1).",
+   "fieldname": "purchase_item_groups",
+   "fieldtype": "Table",
+   "label": "Purchase Item Groups",
+   "options": "BOM Item Group Filter"
+  },
+  {
+   "fieldname": "column_break_flag_sync",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "On save, all items in these groups will be marked as Manufactured / Produced (custom_is_manufactured = 1).",
+   "fieldname": "produced_item_groups",
+   "fieldtype": "Table",
+   "label": "Produced Item Groups",
+   "options": "BOM Item Group Filter"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-05-28 07:01:02.741301",
+ "modified": "2026-04-29 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Medo Settings",

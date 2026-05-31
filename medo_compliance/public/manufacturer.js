@@ -13,7 +13,9 @@ frappe.ui.form.on("Manufacturer", {
             }).addClass("btn-primary")
         }
         unhide_field(["address_html", "contact_html"]);
-		frappe.contacts.render_address_and_contact(frm);
+		if (!frm.is_new()) {
+			frappe.contacts.render_address_and_contact(frm);
+		}
     },
 	custom_last_audit_date(frm) {
         if (cur_frm.doc.custom_last_audit_date){

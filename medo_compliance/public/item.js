@@ -1,5 +1,8 @@
 frappe.ui.form.on("Item", {
     refresh: function(frm){
+        // Override ERPNext's stock_exists logic — keep has_serial_no always read-only
+        frm.set_df_property("has_serial_no", "read_only", 1);
+
         frm.set_query("item_group", function () {
             return {
                 filters: {
@@ -42,7 +45,7 @@ frappe.ui.form.on("Item", {
         }
     },
 	custom_category: function (frm) {
-        if (cur_frm.doc.custom_category == "Commercial"){
+        if (cur_frm.doc.custom_category == "Commercial" && !frm.is_new()){
             frappe.call({
                 method: "medo_compliance.controller.item.duplicate_item", // R&D to Commercial trigger  
                 args: {

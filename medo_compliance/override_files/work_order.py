@@ -41,6 +41,34 @@ from erpnext.stock.utils import get_bin, get_latest_stock_qty, validate_warehous
 from erpnext.utilities.transaction_base import validate_uom_is_integer
 
 
+def validate_bom_no_active(item, bom_no):
+	"""Like erpnext.manufacturing.doctype.bom.bom.validate_bom_no, but accepts an
+	*active* BOM regardless of docstatus. BOMs in this site stay at docstatus 0 and
+	use the BOM workflow ('Released' state) instead of being submitted."""
+	from frappe.utils import cstr
+
+	bom = frappe.get_doc("BOM", bom_no)
+	if not bom.is_active:
+		frappe.throw(_("BOM {0} must be active").format(bom_no))
+	if bom.workflow_state and bom.workflow_state != "Released":
+		frappe.throw(_("BOM {0} must be in the Released state").format(bom_no))
+	if item:
+		rm_item_exists = False
+		for d in bom.items:
+			if d.item_code.lower() == item.lower():
+				rm_item_exists = True
+		for d in bom.scrap_items:
+			if d.item_code.lower() == item.lower():
+				rm_item_exists = True
+		if (
+			bom.item.lower() == item.lower()
+			or bom.item.lower() == cstr(frappe.db.get_value("Item", item, "variant_of")).lower()
+		):
+			rm_item_exists = True
+		if not rm_item_exists:
+			frappe.throw(_("BOM {0} does not belong to Item {1}").format(bom_no, item))
+
+
 class OverProductionError(frappe.ValidationError):
 	pass
 
@@ -149,7 +177,7 @@ class CustomWorkOrder(Document):
 	def validate(self):
 		self.validate_production_item()
 		if self.bom_no:
-			validate_bom_no(self.production_item, self.bom_no)
+			validate_bom_no_active(self.production_item, self.bom_no)
 
 		self.validate_sales_order()
 		self.set_default_warehouse()
@@ -1337,10 +1365,12 @@ def get_item_details(item, project=None, skip_bom_info=False, throw=True):
 	if skip_bom_info:
 		return res
 
-	filters = {"item": item, "is_default": 1, "docstatus": 1}
+	# BOMs in this site stay at docstatus 0 and use the BOM workflow; an active BOM
+	# (is_active=1) is set only when the workflow reaches the Released state.
+	filters = {"item": item, "is_default": 1, "is_active": 1}
 
 	if project:
-		filters = {"item": item, "project": project}
+		filters = {"item": item, "project": project, "is_active": 1}
 
 	res["bom_no"] = frappe.db.get_value("BOM", filters=filters)
 
@@ -1348,7 +1378,7 @@ def get_item_details(item, project=None, skip_bom_info=False, throw=True):
 		variant_of = frappe.db.get_value("Item", item, "variant_of")
 
 		if variant_of:
-			res["bom_no"] = frappe.db.get_value("BOM", filters={"item": variant_of, "is_default": 1})
+			res["bom_no"] = frappe.db.get_value("BOM", filters={"item": variant_of, "is_default": 1, "is_active": 1})
 
 	if not res["bom_no"]:
 		if project:

@@ -2,7 +2,6 @@ import frappe
 from frappe.utils import get_link_to_form
 from frappe import _
 from frappe.model.mapper import get_mapped_doc
-from frappe.utils import get_link_to_form
 
 
 @frappe.whitelist()
@@ -87,7 +86,9 @@ def duplicate_item(item):
 		if not medo_doc.r_and_d_warehouse:
 			frappe.throw(_("Please Select R&D Warehouse using Medo Settings before R&D Stock Transfer"))
 		r_and_d_warehouse = frappe.get_all("Warehouse", filters={"name": medo_doc.r_and_d_warehouse}, fields=["name"])
-		r_and_d_warehouse_name = r_and_d_warehouse[0]["name"]
+		r_and_d_warehouse_name = r_and_d_warehouse[0]["name"] if r_and_d_warehouse else None
+		if not r_and_d_warehouse_name:
+			frappe.throw(_("R&D Warehouse not found"))
 
 		bins = frappe.get_all("Bin", filters={"item_code": original_doc.name, "warehouse":["!=", r_and_d_warehouse_name], "actual_qty": (">", 0)}, fields=["warehouse", "actual_qty"])
 
@@ -199,6 +200,16 @@ def create_supplier_specific_item(source_name, target_doc=None):
 
 @frappe.whitelist()
 def item_rename(item, custom_item_group_prefix, item_group):
+	# Permission check for API endpoint
+	frappe.only_for(["Stock Manager", "System Manager"])
+
+	# Validate item exists
+	if not frappe.db.exists("Item", item):
+		frappe.throw(_("Item {0} does not exist").format(item))
+
+	if not frappe.db.exists("Item Group", item_group):
+		frappe.throw(_("Item Group {0} does not exist").format(item_group))
+
 	original_doc = frappe.get_doc("Item", item)
 	previous_prefix = original_doc.custom_item_group_prefix
 
@@ -218,7 +229,7 @@ def item_rename(item, custom_item_group_prefix, item_group):
 	return renamed_item
 
 
-def bacth_series(self, event):
+def batch_series(self, event):
 	if self.item_group:
 		item_group = frappe.get_doc("Item Group", self.item_group)
 		if item_group.custom_batch_numbering_series:
@@ -227,7 +238,7 @@ def bacth_series(self, event):
 			self.batch_number_series = item_group.custom_batch_numbering_series
 
 
-def min_qty_notofication():
+def min_qty_notification():
 	item_list = frappe.get_all("Item", filters={"disabled": ["!=", 1], "is_stock_item":["!=", 0]}, fields=["name", "custom_min_wo_qty"])
 	for i in item_list:
 		bin_list = frappe.get_all("Bin", filters={"item_code": i.get("name")}, fields=["name", "actual_qty", "reserved_qty_for_production"])
@@ -237,22 +248,59 @@ def min_qty_notofication():
 			for j in bin_list:
 				actual_qty1.append(j.get("actual_qty"))
 				reserved_qty_for_production1.append(j.get("reserved_qty_for_production"))
-	
-			stock_qty = sum(actual_qty1)-sum(reserved_qty_for_production1)
-			min_qty = i.get("custom_min_wo_qty") or 0
-			if stock_qty == 0 and min_qty == 0:
-				continue
-			if stock_qty <= (i.get("custom_min_wo_qty") or 0):
-				notification = frappe.new_doc("Notification Log")
-				notification.update({
-					"for_user": "Administrator",
-					"subject": "Minimum Stock Alert",
-					"email_content": f"""<b>{i.get('name')}</b> has fallen below minimum stock.<br>Available: {stock_qty}, Minimum Required: {i.get("custom_min_wo_qty")}""",
-					"type": "Alert"
-				})
-				notification.insert(ignore_permissions=True)
-				
-	
 
-			
-	
+			stock_qty = sum(actual_qty1)-sum(reserved_qty_for_production1)
+
+			# Consider demand from open Work Orders
+			open_wo_demand = frappe.db.sql("""
+				SELECT COALESCE(SUM(woi.required_qty - woi.transferred_qty), 0) as pending_qty
+				FROM `tabWork Order Item` woi
+				INNER JOIN `tabWork Order` wo ON wo.name = woi.parent
+				WHERE woi.item_code = %s
+				AND wo.status IN ('Not Started', 'In Process', 'Draft')
+				AND wo.docstatus < 2
+			""", (i.get("name"),), as_dict=True)
+			wo_demand = open_wo_demand[0].pending_qty if open_wo_demand else 0
+			available_qty = stock_qty - wo_demand
+
+			min_qty = i.get("custom_min_wo_qty") or 0
+			if available_qty == 0 and min_qty == 0:
+				continue
+			if available_qty <= min_qty:
+				# Get Logistics role users for notification
+				users = frappe.get_all("Has Role", filters={"role": "Logistics", "parenttype": "User"}, pluck="parent")
+				if not users:
+					users = ["Administrator"]
+				for user in users:
+					notification = frappe.new_doc("Notification Log")
+					notification.update({
+						"for_user": user,
+						"subject": "Minimum Stock Alert",
+						"email_content": f"""<b>{i.get('name')}</b> has fallen below minimum stock.<br>Available: {stock_qty}, Open WO Demand: {wo_demand}, Net Available: {available_qty}, Minimum Required: {min_qty}""",
+						"type": "Alert"
+					})
+					notification.insert(ignore_permissions=True)
+
+
+def sync_ssl_item_fields(self, event):
+	"""When Item data changes, update all linked Supplier Status records."""
+	field_map = {
+		"item_name": "custom_internal_article_number_jkz",
+		"item_group": "custom_item_group",
+		"custom_internal_article_number": "internal_article_number",
+	}
+
+	ssl_list = frappe.get_all("Supplier Status",
+		filters={"based_on_value": self.name},
+		fields=["name"]
+	)
+
+	if not ssl_list:
+		return
+
+	updates = {}
+	for item_field, ssl_field in field_map.items():
+		updates[ssl_field] = self.get(item_field)
+
+	for ssl in ssl_list:
+		frappe.db.set_value("Supplier Status", ssl.name, updates, update_modified=False)

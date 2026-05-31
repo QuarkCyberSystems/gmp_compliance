@@ -8,6 +8,10 @@
  "field_order": [
   "datetime_tthx",
   "user",
+  "full_name",
+  "email",
+  "job_title",
+  "department",
   "dt",
   "dn",
   "activity"
@@ -15,7 +19,8 @@
  "fields": [
   {
    "fieldname": "datetime_tthx",
-   "fieldtype": "Datetime"
+   "fieldtype": "Datetime",
+   "label": "Date Time"
   },
   {
    "fieldname": "user",
@@ -23,6 +28,33 @@
    "in_list_view": 1,
    "label": "User",
    "options": "User"
+  },
+  {
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "fetch_from": "user.full_name",
+   "in_list_view": 1,
+   "label": "Full Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "fetch_from": "user.email",
+   "label": "Email",
+   "read_only": 1
+  },
+  {
+   "fieldname": "job_title",
+   "fieldtype": "Data",
+   "label": "Job Title",
+   "read_only": 1
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Data",
+   "label": "Department",
+   "read_only": 1
   },
   {
    "fieldname": "dt",

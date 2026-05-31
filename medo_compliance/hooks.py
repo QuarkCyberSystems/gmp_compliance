@@ -38,7 +38,8 @@ doctype_js = {"Item": "public/item.js",
               "Stock Entry": "public/stock_entry.js",
               "Supplier": "public/supplier.js",
               "Work Order": "public/work_order.js",
-              "Purchase Receipt": "public/purchase_receipt.js"}
+              "Purchase Receipt": "public/purchase_receipt.js",
+              "Material Request": "public/material_request.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -69,10 +70,11 @@ doctype_js = {"Item": "public/item.js",
 # ----------
 
 # add methods and filters to jinja environment
-# jinja = {
-# 	"methods": "medo_compliance.utils.jinja_methods",
-# 	"filters": "medo_compliance.utils.jinja_filters"
-# }
+jinja = {
+	"methods": [
+		"medo_compliance.controller.print_helpers.qr_data_url",
+	]
+}
 
 # Installation
 # ------------
@@ -135,14 +137,18 @@ override_doctype_class = {
 
 doc_events = {
 	"Purchase Order": {
-		"validate": "medo_compliance.controller.purchase_order.check_psi",
+		"validate": [
+			"medo_compliance.controller.purchase_order.set_approval_fields",
+			"medo_compliance.controller.purchase_order.check_psi",
+		],
 	},
 	"Supplier Status": {
 		"validate": ["medo_compliance.controller.supplier_specific_item.man_fields_alert", "medo_compliance.controller.supplier_specific_item.update_item_enable"],
 		"onload": "medo_compliance.controller.supplier_specific_item.address_and_contact"
 	},
 	"Item": {
-		"validate": "medo_compliance.controller.item.bacth_series",
+		"validate": "medo_compliance.controller.item.batch_series",
+		"on_update": "medo_compliance.controller.item.sync_ssl_item_fields",
 	},
 	"Batch": {
 		"after_insert": ["medo_compliance.controller.batch.set_lot_number", "medo_compliance.controller.batch.set_customer_name"]
@@ -151,19 +157,27 @@ doc_events = {
 		"validate": "medo_compliance.controller.pick_list.fetch_batch_fefo"
 	},
 	"Purchase Receipt": {
+		"validate": "medo_compliance.controller.purchase_receipt.validate_dataloggers",
 		"before_submit": "medo_compliance.controller.purchase_receipt.update_psi_bath_count",
 		"before_cancel": "medo_compliance.controller.purchase_receipt.reduce_batch_status_balance_qty_during_cancel"
 	},
 	"Manufacturer":{
-		"onload": "medo_compliance.controller.manufacturer.address_and_contact"
+		"onload": "medo_compliance.controller.manufacturer.address_and_contact",
+		"validate": "medo_compliance.controller.manufacturer.validate",
+		"on_update": [
+			"medo_compliance.controller.manufacturer.sync_ssl_fields",
+			"medo_compliance.controller.manufacturer.sync_manufacturer_chain_fields"
+		]
 	},
 	"Stock Entry":{
-		"validate": "medo_compliance.controller.stock_entry.set_bacth_from_wo",
+		"validate": "medo_compliance.controller.stock_entry.set_batch_from_wo",
 		"before_submit": "medo_compliance.controller.stock_entry.reduce_batch_status_balance_qty",
-		"before_cancel": "medo_compliance.controller.stock_entry.increse_stock_during_cancel"
+		"before_cancel": "medo_compliance.controller.stock_entry.increase_stock_during_cancel"
 	},
 	"BOM":{
-		"after_insert": "medo_compliance.controller.bom.set_bom_version"
+		"after_insert": "medo_compliance.controller.bom.set_bom_version",
+		"before_save": "medo_compliance.controller.bom.prevent_edit_if_released",
+		"validate": "medo_compliance.controller.bom.validate_bom_uniqueness"
 	}
        
 }
@@ -181,10 +195,13 @@ scheduler_events = {
 		"medo_compliance.controller.batch.batch_status_change",
 		"medo_compliance.controller.batch.doc_active_and_deactive",
 		"medo_compliance.controller.supplier_specific_item.status_expired",
-		"medo_compliance.controller.item.min_qty_notofication"
+		"medo_compliance.controller.item.min_qty_notification"
 	],
 	"hourly": [
-		"medo_compliance.controller.bom.deactivte_bom"
+		"medo_compliance.controller.bom.deactivate_bom"
+	],
+	"monthly": [
+		"medo_compliance.controller.supplier_specific_item.reset_batch_counters"
 	],
 # 	"weekly": [
 # 		"medo_compliance.tasks.weekly"
@@ -253,6 +270,23 @@ fixtures = [
 					'Batch-custom_item_group',
 					'Batch-custom_uom',
 					'Batch-custom_self_life',
+					'Purchase Order Item-custom_supplier_status',
+					'Purchase Receipt Item-custom_supplier_status',
+					'BOM-custom_approved_user',
+					'BOM-custom_approved_datetime',
+					'Purchase Order Item-custom_manufacturer_name',
+					'Purchase Receipt Item-custom_manufacturer_name',
+					'Purchase Order Item-custom_supplier_status_status',
+					'Purchase Receipt Item-custom_supplier_status_status',
+					'Purchase Order Item-custom_supplier_article_name',
+					'Purchase Receipt Item-custom_supplier_article_name',
+					'Item-custom_is_manufactured',
+					'Item Supplier-custom_supplier_name',
+					'Quality Inspection-custom_schouwen_remarks',
+					'Department-custom_purchase_approvers',
+					'Purchase Order-custom_department',
+					'Purchase Order-custom_all_raw_materials',
+					'Material Request-custom_department',
 				]
 			]
 		],
@@ -290,6 +324,38 @@ fixtures = [
 					'Work Order Operation-time_in_mins-label',
 					'Batch-main-field_order',
 					'Batch-main-quick_entry',
+					'Stock Entry-additional_costs_section-hidden',
+					'Stock Entry-accounting_dimensions_section-hidden',
+						'Item-create_new_batch-read_only',
+					'Item-batch_number_series-read_only',
+					'Item-has_expiry_date-read_only',
+					'Item-sample_quantity-read_only',
+					'Item-has_serial_no-read_only',
+					'Item-serial_no_series-read_only',
+					'Item-default_material_request_type-options',
+					'Item-safety_stock-depends_on',
+					'Item-inspection_required_before_purchase-depends_on',
+					'Item-inspection_required_before_delivery-depends_on',
+					'Item-quality_tab-depends_on',
+					'Item-manufacturing-depends_on',
+					'Purchase Order-company-default',
+					'Purchase Order-apply_tds-hidden',
+					'Purchase Order-accounting_dimensions_section-hidden',
+					'Purchase Order Item-rate-label',
+					'Purchase Order Item-amount-label',
+					'Material Request Item-rate-label',
+					'Material Request Item-amount-label',
+					'Item-main-search_fields',
+					'Purchase Order Item-manufacturer_part_no-label',
+					'Purchase Order Item-manufacturer_part_no-read_only_depends_on',
+					'Purchase Receipt Item-manufacturer_part_no-label',
+					'Purchase Receipt Item-manufacturer_part_no-read_only_depends_on',
+					'Purchase Order Item-item_name-in_list_view',
+					'Purchase Receipt Item-item_name-in_list_view',
+					'Purchase Order Item-manufacturer-in_list_view',
+					'Purchase Order Item-manufacturer-fetch_from',
+					'Purchase Receipt Item-manufacturer-in_list_view',
+					'Purchase Receipt Item-manufacturer-fetch_from',
 				]
 			]
 		],
@@ -318,7 +384,44 @@ fixtures = [
 			[
 				"name", "in", [
 					'BOM',
-					'WORK ORDER'
+					'WORK ORDER',
+					'Supplier Status',
+					'Purchase Order Approval'
+				]
+			]
+		],
+	},
+	{
+		"dt": "Role", "filters": [
+			[
+				"name", "in", [
+					'Manufacturer',
+					'Department Purchase Approver',
+					'Purchasing Manager',
+					'Logistics'
+				]
+			]
+		],
+	},
+	{
+		"dt": "Workflow State", "filters": [
+			[
+				"name", "in", [
+					'Pending Department Approval',
+					'Pending Logistics Approval',
+					'Pending Purchasing Manager Approval',
+					'Pending Final Approval'
+				]
+			]
+		],
+	},
+	{
+		"dt": "Document Naming Rule", "filters": [
+			[
+				"document_type", "in", [
+					'Supplier Status',
+					'Manufacturer',
+					'Manufacturer Chain'
 				]
 			]
 		],
@@ -341,6 +444,13 @@ fixtures = [
 
 # Overriding Methods
 # ------------------------------
+
+override_whitelisted_methods = {
+	# BOMs in this site stay at docstatus 0 (workflow-driven); use a version of
+	# get_item_details that finds the default BOM by is_active instead of docstatus.
+	"erpnext.manufacturing.doctype.work_order.work_order.get_item_details": "medo_compliance.override_files.work_order.get_item_details"
+}
+
 #
 # override_whitelisted_methods = {
 # 	"frappe.desk.doctype.event.event.get_events": "medo_compliance.event.get_events"
