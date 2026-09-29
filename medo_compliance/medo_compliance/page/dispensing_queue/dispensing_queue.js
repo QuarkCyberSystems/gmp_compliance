@@ -551,9 +551,10 @@ class DispensingQueue {
 			return;
 		}
 		const $row = dialog.$wrapper.find(`[data-item="${hit.item}"][data-batch="${hit.batch}"]`);
-		$row.find('.dq-rowqty').val(hit.qty != null ? Number(hit.qty).toFixed(3) : '').focus().select();
+		// The scan identifies the container; the qty stays the whole staged reservation (FAL #11).
+		$row.find('.dq-rowbtn').first().focus();
 		if ($row[0]) $row[0].scrollIntoView({ block: 'center' });
-		frappe.show_alert({ message: __('Identified {0} · batch {1} — label qty {2} filled, verify & Move', [hit.item, hit.batch, format_number(hit.qty, null, 3)]), indicator: 'blue' });
+		frappe.show_alert({ message: __('Identified {0} · batch {1} — press Move to take the whole container', [hit.item, hit.batch]), indicator: 'blue' });
 	}
 
 	_render_transfer_rows(dialog, work_order, mode = 'move') {
@@ -585,7 +586,7 @@ class DispensingQueue {
 					? `<div style="background:#e6f7f1;border:1px solid #9fe0cb;border-radius:4px;padding:7px 10px;margin-bottom:10px;font-size:12px;color:#1b7a5a;">
 						♻ ${__('Returns the leftover from the weighing room back to staging, freeing it for other Work Orders.')}</div>`
 					: `<div style="background:#fff8e1;border:1px solid #ffe082;border-radius:4px;padding:7px 10px;margin-bottom:10px;font-size:12px;color:#8a6d3b;">
-						⚠ ${__('A scanned container fills its label quantity — verify and enter the actual available quantity before moving.')}</div>`;
+						⚠ ${__('Move takes the whole staged container into the weighing room. Weigh the target there, then return the leftover.')}</div>`;
 				const badge = {
 					ready: `<span style="color:#28a745;font-weight:600;">● ${isReturn ? __('In weighing — to return') : __('In weighing — ready')}</span>`,
 					weighing: `<span style="color:#e0a800;font-weight:600;">◐ ${__('Partly in weighing')}</span>`,
@@ -596,7 +597,9 @@ class DispensingQueue {
 				const cards = items.map((s) => {
 					const need = (s.to_move != null) ? s.to_move : Math.max(0, s.required_qty - (s.weighing_qty || 0));
 					const batches = (s.batches || []).map((b) => {
-						const def = isReturn ? b.qty : (need > 0 ? Math.min(b.qty, need) : b.qty);
+						// Move takes the WO's whole staged container (FAL #11); the server moves the
+						// full reservation, so the qty is shown read-only. Returns stay editable.
+						const def = b.qty;
 						const btns = isReturn
 							? `<button class="btn btn-xs btn-primary dq-rowbtn">${__('Return →')}</button>`
 							: `<button class="btn btn-xs btn-primary dq-rowbtn">${__('Move →')}</button>
@@ -609,7 +612,7 @@ class DispensingQueue {
 									${b.expiry ? `<span class="text-muted" style="font-size:11px;">${__('exp')} ${b.expiry}</span>` : ''}
 									<span class="text-muted" style="font-size:12px;">· ${format_number(b.qty, null, 3)} ${srcLabel}</span>
 									<span style="flex:1;"></span>
-									<input type="number" step="0.001" min="0" class="form-control input-sm dq-rowqty" style="width:88px;" value="${def != null ? Number(def).toFixed(3) : ''}">
+									<input type="number" step="0.001" min="0" class="form-control input-sm dq-rowqty" style="width:88px;" value="${def != null ? Number(def).toFixed(3) : ''}"${isReturn ? '' : ` readonly title="${__('Whole container is moved')}"`}>
 									${btns}
 								</div>
 							</div>`;

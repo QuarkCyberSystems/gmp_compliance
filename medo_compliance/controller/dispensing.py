@@ -1138,19 +1138,17 @@ def move_to_weighing(work_order=None, item_code=None, batch_no=None, qty=None, s
     material was moved for). If the drum was a returned one the WO had kept RESERVED in staging, its
     staging reservation is drawn down first (so the still-reserved stock is movable), then re-homed
     into the weighing room. See weighing_reservation."""
-    # Snap the move to the WO's staging reservation for this batch: a move shifts the WO's earmarked
-    # container into the weighing room (weigh the target there, return the leftover). Moving the exact
-    # full-precision required qty (e.g. 4.909090909 against a 4.91 reservation) instead leaves a
-    # sub-unit fraction reserved and trips a batch negative-stock rounding error. So cap to the
-    # reservation, and if the request is within a sliver of it, move the WHOLE reservation.
-    if work_order and item_code and batch_no and qty not in (None, "", 0, "0"):
+    # A move takes the WO's WHOLE staged container for this batch into the weighing room (FAL
+    # feedback #11, confirmed 29-09-2026): weigh the target there, return the leftover. Moving only
+    # the required qty left the room holding exactly the target, so any in-tolerance weigh above
+    # target failed with an inventory-dimension negative-stock error. The whole reservation is
+    # moved at its ledger-precision floor (the raw 9dp value would be re-rounded later and leave
+    # a sliver reserved).
+    if work_order and item_code and batch_no:
         from medo_compliance.controller.weighing_reservation import wo_reserved_in_staging
         reserved = wo_reserved_in_staging(work_order, item_code, batch_no)
-        if reserved > 0 and (flt(qty) > reserved or reserved - flt(qty) <= 0.01):
-            # snap to the ledger-precision floor of the reservation -- the raw 9dp value would
-            # be re-rounded later, defeating the snap and leaving a sliver reserved
-            reserved = ledger_floor(reserved)
-            qty = reserved
+        if reserved > 0:
+            qty = ledger_floor(reserved)
 
     cb = None
     if work_order:
