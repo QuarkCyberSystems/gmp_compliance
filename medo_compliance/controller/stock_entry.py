@@ -1,4 +1,5 @@
 import frappe
+from frappe.utils import flt
 
 
 @frappe.whitelist()
@@ -49,44 +50,125 @@ def create_repack_container(name):
 
 
 def set_batch_from_wo(self, event):
-	tab = self.items
-	if self.work_order:
-		wo = frappe.get_doc("Work Order", self.work_order)
-		wo_tab = wo.required_items
-		for i in range(0, len(tab)):
-			for j in range(0, len(wo_tab)):
-				if (tab[i].get("item_code") == wo_tab[j].get("item_code") and tab[i].get("idx") == wo_tab[j].get("idx")):
-					tab[i].use_serial_batch_fields = 1
-					tab[i].serial_and_batch_bundle = ""
-					tab[i].batch_no = wo_tab[j].get("custom_batch")
+	"""Prefill the Work Order's PLANNED lots (required_items.custom_batch) onto a
+	Material Transfer for Manufacture whose rows don't carry batches yet (the manual
+	WO -> Transfer Material path).
+
+	Fill-only -- the plan never overwrites actuals: rows that already carry a batch or a
+	serial-and-batch bundle are left untouched. The weighing station stamps the actually
+	weighed drum on its dispense entry, the Manufacture entry backflushes batch-wise
+	bundles from those dispenses, and returns/repacks copy their source rows; re-keying
+	any of those to the plan mis-records batch genealogy. Purposes other than Material
+	Transfer for Manufacture (and returns) are skipped for the same reason.
+
+	A split plan (one item across several WO batch rows) is allocated in WO-row order by
+	remaining planned qty -- netting off what earlier dispense entries already drew per
+	(item, batch) -- and an SE row spanning several planned lots is split into one row
+	per lot. Qty beyond the plan stays on a final batch-less row (operator / auto-pick)."""
+	if not self.work_order or self.get("is_return"):
+		return
+	if (self.get("purpose") or self.get("stock_entry_type")) != "Material Transfer for Manufacture":
+		return
+
+	planned = frappe.get_all(
+		"Work Order Item",
+		filters={"parent": self.work_order, "custom_batch": ("is", "set")},
+		fields=["item_code", "custom_batch", "required_qty"],
+		order_by="idx",
+	)
+	if not planned:
+		return
+
+	drawn = _dispensed_by_batch(self.work_order)
+	plans = {}
+	for r in planned:
+		remaining = flt(r.required_qty) - flt(drawn.get((r.item_code, r.custom_batch), 0.0))
+		if remaining > 1e-9:
+			plans.setdefault(r.item_code, []).append({"batch": r.custom_batch, "qty": remaining})
+
+	for row in list(self.items):
+		if row.get("batch_no") or row.get("serial_and_batch_bundle"):
+			continue  # actuals already recorded -- the plan never overwrites them
+		if plans.get(row.item_code):
+			_allocate_planned_batches(self, row, plans[row.item_code])
+
+
+def _dispensed_by_batch(work_order):
+	"""Qty already issued per (item, batch) on the WO's submitted Material Transfer for
+	Manufacture entries (returns netted off), so planned-lot prefills only cover what is
+	still open per lot. Read from the entries, not Work Order Item.transferred_qty, which
+	carries the whole per-item total on every split row."""
+	rows = frappe.db.sql(
+		"""
+		select sed.item_code, sed.batch_no,
+		       sum(if(se.is_return = 1, -sed.qty, sed.qty)) as qty
+		from `tabStock Entry` se
+		join `tabStock Entry Detail` sed on sed.parent = se.name
+		where se.work_order = %s and se.docstatus = 1
+		  and se.purpose = 'Material Transfer for Manufacture'
+		  and ifnull(sed.batch_no, '') != ''
+		group by sed.item_code, sed.batch_no
+		""",
+		(work_order,),
+		as_dict=True,
+	)
+	return {(r.item_code, r.batch_no): flt(r.qty) for r in rows}
+
+
+def _allocate_planned_batches(doc, row, item_plans):
+	"""Fill `row` from the item's remaining plan, splitting it into one row per planned
+	lot when it spans several. Also stamps the usable inventory-status dimension per lot
+	(like the pick-list and weighing transfers do), so the staged/Enforce guards pass."""
+	from medo_compliance.controller.inventory_status import dominant_usable_status
+
+	remaining = flt(row.qty)
+	first = True
+	for plan in item_plans:
+		take = min(remaining, flt(plan["qty"]))
+		if take <= 1e-9:
+			continue
+		target = row if first else _copy_items_row(doc, row)
+		_set_row_qty(target, take)
+		target.use_serial_batch_fields = 1
+		target.serial_and_batch_bundle = None
+		target.batch_no = plan["batch"]
+		status = dominant_usable_status(plan["batch"], target.get("s_warehouse"), target.get("item_code"))
+		if status:
+			target.inventory_status = status
+			target.to_inventory_status = status
+		plan["qty"] = flt(plan["qty"]) - take
+		remaining -= take
+		first = False
+		if remaining <= 1e-9:
+			break
+	if remaining > 1e-9 and not first:
+		# beyond the plan: keep the rest on its own unplanned (batch-less) row
+		leftover = _copy_items_row(doc, row)
+		_set_row_qty(leftover, remaining)
+
+
+def _set_row_qty(row, qty):
+	# this hook runs after the controller's validate computed transfer_qty from the
+	# original qty, so keep it in sync ourselves
+	row.qty = flt(qty)
+	row.transfer_qty = flt(qty) * flt(row.conversion_factor or 1)
+
+
+_ROW_COPY_SKIP = {
+	"name", "idx", "owner", "creation", "modified", "modified_by",
+	"docstatus", "parent", "parentfield", "parenttype", "doctype",
+	"batch_no", "serial_and_batch_bundle", "inventory_status", "to_inventory_status",
+}
+
+
+def _copy_items_row(doc, row):
+	return doc.append("items", {k: v for k, v in row.as_dict().items() if k not in _ROW_COPY_SKIP})
 					
 					
-def reduce_batch_status_balance_qty(self, event):
-	if (self.stock_entry_type == "Manufacture"):
-		tab = self.items
-		for i in range(0, len(tab)):
-			if tab[i].get("batch_no") and tab[i].get("is_finished_item") == 0:
-				bls_doc1 = frappe.get_all("Batch Status Balance", filters={"batch_no": tab[i].get("batch_no"), "status": "Released"}, fields=["name"])
-				if bls_doc1:
-					for k in bls_doc1:
-						doc1 = frappe.get_doc("Batch Status Balance", k.get("name"))
-						value1 = doc1.qty - tab[i].get("qty")
-						doc1.qty = value1
-						doc1.save(ignore_permissions=True)
-	  
-	  
-def increase_stock_during_cancel(self, event):
-	if (self.stock_entry_type == "Manufacture"):
-		tab = self.items
-		for i in range(0, len(tab)):
-			if tab[i].get("batch_no") and tab[i].get("is_finished_item") == 0:
-				bls_doc1 = frappe.get_all("Batch Status Balance", filters={"batch_no": tab[i].get("batch_no"), "status": "Released"}, fields=["name"])
-				if bls_doc1:
-					for k in bls_doc1:
-						doc1 = frappe.get_doc("Batch Status Balance", k.get("name"))
-						value1 = doc1.qty + tab[i].get("qty")
-						doc1.qty = value1
-						doc1.save(ignore_permissions=True)
+# reduce_batch_status_balance_qty / increase_stock_during_cancel removed: Batch Status Balance
+# is retired. Manufacture consumption carries inventory_status=Released on its line (set by
+# inventory_status.default_stock_entry_status), so the stock ledger tracks the status drawdown
+# natively and reverses it on cancel.
 	
 			
 			

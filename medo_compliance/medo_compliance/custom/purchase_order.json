@@ -7,7 +7,7 @@
    "insert_after": "company",
    "label": "Department",
    "options": "Department",
-   "reqd": 0,
+   "reqd": 1,
    "name": "Purchase Order-custom_department",
    "owner": "Administrator",
    "modified_by": "Administrator",

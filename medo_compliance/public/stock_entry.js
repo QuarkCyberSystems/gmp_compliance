@@ -1,20 +1,10 @@
 frappe.ui.form.on("Stock Entry", {
 	refresh: function (frm, cdt, cdn) {
-        if(cur_frm.doc.docstatus == 1 && cur_frm.doc.stock_entry_type == "Manufacture"){
-            frm.add_custom_button(__("Create Repack"), () => {
-                frappe.call({
-                    method: "medo_compliance.controller.stock_entry.create_repack_container",
-                    args: {
-                        "name": cur_frm.doc.name,
-                    },
-                    callback: function(r) {
-                        if (r.message) {
-                            // let doc = frappe.model.sync(d.message)[0];
-                            frappe.set_route("Form", "Stock Entry", r.message);
-                        }
-                    }
-                });
-			});
-        }
+        // "Create Repack" retired (client, 2026-07-16): the container documentation is handled
+        // by the WO's Intermediate/Shipping/Sample labels (count from the BOM container master,
+        // audited via the Label Print Ledger). The sketch-quality repack (hardcoded
+        // "Container 25 KG" UoM, 1:1 qty copy, no conversion) only produced unusable drafts.
+        // Server endpoint create_repack_container kept for a one-line revert if FAL ever wants
+        // FG stock ledgered in container units -- rework the qty math first if so.
     }
 });

@@ -1,0 +1,326 @@
+[
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0001",
+  "from_status": "Quarantine",
+  "to_status": "Released",
+  "role": "QC",
+  "item_group": "API",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0002",
+  "from_status": "Quarantine",
+  "to_status": "Released",
+  "role": "QP",
+  "item_group": "API",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0003",
+  "from_status": "Released",
+  "to_status": "Quarantine",
+  "role": "QC",
+  "item_group": "API",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0004",
+  "from_status": "Released",
+  "to_status": "Quarantine",
+  "role": "QP",
+  "item_group": "API",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0005",
+  "from_status": "Quarantine",
+  "to_status": "Blocked",
+  "role": "QC",
+  "item_group": "API",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0006",
+  "from_status": "Quarantine",
+  "to_status": "Blocked",
+  "role": "QP",
+  "item_group": "API",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0007",
+  "from_status": "Quarantine",
+  "to_status": "Released",
+  "role": "QC",
+  "item_group": "Auxiliaries",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0008",
+  "from_status": "Quarantine",
+  "to_status": "Released",
+  "role": "QP",
+  "item_group": "Auxiliaries",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0009",
+  "from_status": "Released",
+  "to_status": "Quarantine",
+  "role": "QC",
+  "item_group": "Auxiliaries",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0010",
+  "from_status": "Released",
+  "to_status": "Quarantine",
+  "role": "QP",
+  "item_group": "Auxiliaries",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0011",
+  "from_status": "Quarantine",
+  "to_status": "Blocked",
+  "role": "QC",
+  "item_group": "Auxiliaries",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0012",
+  "from_status": "Quarantine",
+  "to_status": "Blocked",
+  "role": "QP",
+  "item_group": "Auxiliaries",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0013",
+  "from_status": "Quarantine",
+  "to_status": "Released",
+  "role": "QC",
+  "item_group": "Excipient",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0014",
+  "from_status": "Quarantine",
+  "to_status": "Released",
+  "role": "QP",
+  "item_group": "Excipient",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0015",
+  "from_status": "Released",
+  "to_status": "Quarantine",
+  "role": "QC",
+  "item_group": "Excipient",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0016",
+  "from_status": "Released",
+  "to_status": "Quarantine",
+  "role": "QP",
+  "item_group": "Excipient",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0017",
+  "from_status": "Quarantine",
+  "to_status": "Blocked",
+  "role": "QC",
+  "item_group": "Excipient",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0018",
+  "from_status": "Quarantine",
+  "to_status": "Blocked",
+  "role": "QP",
+  "item_group": "Excipient",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0019",
+  "from_status": "Quarantine",
+  "to_status": "Released",
+  "role": "QC",
+  "item_group": "Non-BOM Materials",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0020",
+  "from_status": "Quarantine",
+  "to_status": "Released",
+  "role": "QP",
+  "item_group": "Non-BOM Materials",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0021",
+  "from_status": "Released",
+  "to_status": "Quarantine",
+  "role": "QC",
+  "item_group": "Non-BOM Materials",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0022",
+  "from_status": "Released",
+  "to_status": "Quarantine",
+  "role": "QP",
+  "item_group": "Non-BOM Materials",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0023",
+  "from_status": "Quarantine",
+  "to_status": "Blocked",
+  "role": "QC",
+  "item_group": "Non-BOM Materials",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0024",
+  "from_status": "Quarantine",
+  "to_status": "Blocked",
+  "role": "QP",
+  "item_group": "Non-BOM Materials",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0025",
+  "from_status": "Quarantine",
+  "to_status": "Released",
+  "role": "QC",
+  "item_group": "Packaging Materials",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0026",
+  "from_status": "Quarantine",
+  "to_status": "Released",
+  "role": "QP",
+  "item_group": "Packaging Materials",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0027",
+  "from_status": "Released",
+  "to_status": "Quarantine",
+  "role": "QC",
+  "item_group": "Packaging Materials",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0028",
+  "from_status": "Released",
+  "to_status": "Quarantine",
+  "role": "QP",
+  "item_group": "Packaging Materials",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0029",
+  "from_status": "Quarantine",
+  "to_status": "Blocked",
+  "role": "QC",
+  "item_group": "Packaging Materials",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0030",
+  "from_status": "Quarantine",
+  "to_status": "Blocked",
+  "role": "QP",
+  "item_group": "Packaging Materials",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0031",
+  "from_status": "Quarantine",
+  "to_status": "Released",
+  "role": "QP",
+  "item_group": "Semi Finished",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0032",
+  "from_status": "Released",
+  "to_status": "Quarantine",
+  "role": "QP",
+  "item_group": "Semi Finished",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0033",
+  "from_status": "Quarantine",
+  "to_status": "Blocked",
+  "role": "QP",
+  "item_group": "Semi Finished",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0034",
+  "from_status": "Quarantine",
+  "to_status": "Released",
+  "role": "QP",
+  "item_group": "Finished",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0035",
+  "from_status": "Released",
+  "to_status": "Quarantine",
+  "role": "QP",
+  "item_group": "Finished",
+  "active": 1
+ },
+ {
+  "doctype": "Inventory Status Transition Rule",
+  "name": "ISTR-0036",
+  "from_status": "Quarantine",
+  "to_status": "Blocked",
+  "role": "QP",
+  "item_group": "Finished",
+  "active": 1
+ }
+]

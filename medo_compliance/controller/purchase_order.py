@@ -4,19 +4,18 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import get_link_to_form
 
 
+# GMP determination is centralised in controller.inventory_status (ancestor-aware,
+# single source of truth = Medo Settings.gmp_item_groups). These thin wrappers keep
+# existing call sites working.
 def _gmp_item_groups():
-	"""GMP-controlled item groups, sourced from Medo Settings.gmp_item_groups."""
-	return {r.item_group for r in frappe.get_all(
-		"BOM Item Group Filter",
-		filters={"parenttype": "Medo Settings", "parentfield": "gmp_item_groups"},
-		fields=["item_group"],
-	)}
+	"""All GMP item groups (configured + descendants)."""
+	from medo_compliance.controller.inventory_status import gmp_item_groups
+	return gmp_item_groups()
 
 
 def _is_gmp_item(item_code):
-	"""An item is GMP if its item_group is in the Medo Settings GMP table."""
-	item_group = frappe.db.get_value("Item", item_code, "item_group")
-	return item_group in _gmp_item_groups()
+	from medo_compliance.controller.inventory_status import is_gmp_item
+	return is_gmp_item(item_code)
 
 
 def set_approval_fields(self, event):
@@ -115,11 +114,7 @@ def get_items_for_supplier(doctype, txt, searchfield, start, page_len, filters):
 			ORDER BY name LIMIT %(start)s, %(page_len)s
 		""", {"txt": f"%{txt}%", "start": start, "page_len": page_len})
 
-	gmp_groups = [r.item_group for r in frappe.get_all(
-		"BOM Item Group Filter",
-		filters={"parenttype": "Medo Settings", "parentfield": "gmp_item_groups"},
-		fields=["item_group"],
-	)]
+	gmp_groups = list(_gmp_item_groups())  # ancestor-aware (configured + descendants)
 
 	params = {"txt": f"%{txt}%", "supplier": supplier, "start": start, "page_len": page_len}
 

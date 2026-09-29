@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-06-16 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "istable": 1,
+ "field_order": [
+  "step_order",
+  "stage_label",
+  "warehouse",
+  "use_wo_wip_warehouse",
+  "is_weighing_step",
+  "is_remainder_target"
+ ],
+ "fields": [
+  {
+   "fieldname": "step_order",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Order",
+   "reqd": 1
+  },
+  {
+   "fieldname": "stage_label",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Stage",
+   "reqd": 1
+  },
+  {
+   "description": "The stage's warehouse. Leave blank on the final stage if 'Use WO WIP Warehouse' is ticked.",
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "default": "0",
+   "description": "Resolve this stage's warehouse from the Work Order's WIP warehouse at runtime (the production-floor stage).",
+   "fieldname": "use_wo_wip_warehouse",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Use WO WIP Warehouse"
+  },
+  {
+   "default": "0",
+   "description": "The stage at which weighing/dispensing happens (opens the weighing station).",
+   "fieldname": "is_weighing_step",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Weighing Step"
+  },
+  {
+   "default": "0",
+   "description": "Remainder (un-dispensed quantity) is returned to this stage.",
+   "fieldname": "is_remainder_target",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Remainder Target"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-06-16 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Medo Compliance",
+ "name": "Dispensing Route Step",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

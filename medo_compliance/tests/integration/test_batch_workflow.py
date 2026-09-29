@@ -13,7 +13,7 @@ class TestBatchWorkflow:
         """Test batch creation when purchase receipt is submitted"""
         # Create Purchase Receipt with batch item
         # Verify Batch is created
-        # Verify Batch Status Balance records are created
+        # Verify the received SLE carries the inventory_status dimension (Quarantine for GMP)
         pass
 
     def test_batch_status_transition_quarantine_to_released(self, test_batch, frappe_site):
@@ -33,13 +33,13 @@ class TestBatchWorkflow:
         from medo_compliance.controller.batch import batch_status_change
         batch_status_change()
 
-        # Verify stock is blocked
-        bls = frappe.get_all(
-            "Batch Status Balance",
-            filters={"batch_no": test_batch.name, "status": "Blocked"},
-            fields=["qty"]
-        )
-        # Assert based on expected behavior
+        # Expired stock is moved to Rejected in the stock ledger (Inventory Status dimension)
+        rejected = frappe.db.sql(
+            """select sum(actual_qty) from `tabStock Ledger Entry`
+               where batch_no=%s and inventory_status='Rejected' and is_cancelled=0""",
+            test_batch.name,
+        )[0][0]
+        # Assert based on expected behavior (requires on-hand stock on test_batch)
 
 
 class TestManufacturingFlow:
@@ -53,11 +53,11 @@ class TestManufacturingFlow:
         # Verify batch assignments
         pass
 
-    def test_dispensing_entry_creation(self, test_work_order, frappe_site):
-        """Test dispensing entry creation from work order"""
-        from medo_compliance.controller.work_order import create_dispense_entry
-
-        # Add required items to work order
-        # Call create_dispense_entry
-        # Verify Dispensing Entry documents are created
+    def test_dispensing_posts_stock_entry(self, test_work_order, frappe_site):
+        """Dispensing now follows the standard flow: completing weighing on the Job Card
+        posts a 'Material Transfer for Manufacture' Stock Entry with the actual weighed
+        quantities and dispensed batches (the retired Dispensing Entry doctype is gone)."""
+        # Weigh each required material at the station (save_weighed_item)
+        # Call complete_weighing -> verify a Material Transfer for Manufacture Stock Entry
+        # is created with the weighed qty + batch and Released inventory_status.
         pass

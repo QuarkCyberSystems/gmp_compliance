@@ -29,7 +29,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Current Status",
-   "options": "Batch Status"
+   "options": "Inventory Status"
   },
   {
    "fieldname": "qty",

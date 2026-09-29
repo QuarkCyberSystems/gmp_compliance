@@ -61,8 +61,12 @@ def address_and_contact(self, event):
 
 
 def validate(self, event):
-	"""Auto-calculate +3 year date fields if source date is set and target is empty."""
+	"""Auto-calculate validity date fields if source date is set and target is empty.
+	The offset (years) is configurable in Medo Settings (Manufacturer Validity (Years),
+	default 3)."""
 	from dateutil.relativedelta import relativedelta
+
+	years = int(frappe.db.get_single_value("Medo Settings", "manufacturer_validity_years") or 3)
 
 	date_pairs = [
 		("custom_last_audit_date", "custom_next_audit_date"),
@@ -73,7 +77,7 @@ def validate(self, event):
 	for source_field, target_field in date_pairs:
 		source_date = getdate(self.get(source_field)) if self.get(source_field) else None
 		if source_date and not self.get(target_field):
-			self.set(target_field, source_date + relativedelta(years=3))
+			self.set(target_field, source_date + relativedelta(years=years))
 
 
 def sync_ssl_fields(self, event):

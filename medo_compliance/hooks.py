@@ -73,6 +73,8 @@ doctype_js = {"Item": "public/item.js",
 jinja = {
 	"methods": [
 		"medo_compliance.controller.print_helpers.qr_data_url",
+		# Per-Work-Order weighing/dispensing report data, rendered by the "Weighing Report" Print Format.
+		"medo_compliance.controller.weighing_report.get_weighing_report",
 	]
 }
 
@@ -128,7 +130,11 @@ jinja = {
 
 override_doctype_class = {
 	"Item": "medo_compliance.override_files.item.CustomItem",
-	"Work Order": "medo_compliance.override_files.work_order.CustomWorkOrder"
+	"Work Order": "medo_compliance.override_files.work_order.CustomWorkOrder",
+	# Enforce Released/Conditional-Released + FEFO batch selection after ERPNext's status-blind auto-pick.
+	"Pick List": "medo_compliance.controller.pick_list.MedoPickList",
+	# Allow consuming against draft (un-submitted) BOMs by relaxing validate_bom.
+	"Stock Entry": "medo_compliance.override_files.stock_entry.CustomStockEntry"
 }
 
 # Document Events
@@ -143,23 +149,39 @@ doc_events = {
 		],
 	},
 	"Supplier Status": {
-		"validate": ["medo_compliance.controller.supplier_specific_item.man_fields_alert", "medo_compliance.controller.supplier_specific_item.update_item_enable"],
+		"validate": ["medo_compliance.controller.supplier_specific_item.set_valid_to", "medo_compliance.controller.supplier_specific_item.man_fields_alert", "medo_compliance.controller.supplier_specific_item.update_item_enable"],
 		"onload": "medo_compliance.controller.supplier_specific_item.address_and_contact"
 	},
 	"Item": {
-		"validate": "medo_compliance.controller.item.batch_series",
+		"validate": [
+			"medo_compliance.controller.item.batch_series",
+			"medo_compliance.controller.item.set_is_gmp_flag",
+		],
 		"on_update": "medo_compliance.controller.item.sync_ssl_item_fields",
 	},
 	"Batch": {
 		"after_insert": ["medo_compliance.controller.batch.set_lot_number", "medo_compliance.controller.batch.set_customer_name"]
 	},
 	"Pick List": {
-		"validate": "medo_compliance.controller.pick_list.fetch_batch_fefo"
+		"before_validate": "medo_compliance.controller.pick_list.apply_warehouse_exclusions"
+		# Released+FEFO batch selection is enforced in MedoPickList.set_item_locations (override_doctype_class),
+		# which runs AFTER ERPNext's auto-pick — a validate hook ran before it and was overwritten.
 	},
 	"Purchase Receipt": {
-		"validate": "medo_compliance.controller.purchase_receipt.validate_dataloggers",
-		"before_submit": "medo_compliance.controller.purchase_receipt.update_psi_bath_count",
-		"before_cancel": "medo_compliance.controller.purchase_receipt.reduce_batch_status_balance_qty_during_cancel"
+		"validate": [
+			"medo_compliance.controller.purchase_receipt.validate_dataloggers",
+			"medo_compliance.controller.inventory_status.default_purchase_receipt_status",
+			"medo_compliance.controller.inventory_status.guard_stock_doc",
+		],
+		"before_submit": [
+			# Backfill first so batch_no is present on the row before containers/labels read it.
+			"medo_compliance.controller.purchase_receipt.backfill_batch_no_from_bundle",
+			"medo_compliance.controller.purchase_receipt.populate_received_containers",
+			"medo_compliance.controller.purchase_receipt.update_psi_bath_count",
+		],
+		# Cancel the received-container label sets with the receipt, so stale labels can't
+		# be scanned at dispensing. (BSB-wipe retired: status lives in the stock ledger.)
+		"on_cancel": "medo_compliance.controller.purchase_receipt.cancel_container_labels",
 	},
 	"Manufacturer":{
 		"onload": "medo_compliance.controller.manufacturer.address_and_contact",
@@ -170,14 +192,47 @@ doc_events = {
 		]
 	},
 	"Stock Entry":{
-		"validate": "medo_compliance.controller.stock_entry.set_batch_from_wo",
-		"before_submit": "medo_compliance.controller.stock_entry.reduce_batch_status_balance_qty",
-		"before_cancel": "medo_compliance.controller.stock_entry.increase_stock_during_cancel"
+		"validate": [
+			"medo_compliance.controller.stock_entry.set_batch_from_wo",
+			"medo_compliance.controller.inventory_status.default_stock_entry_status",
+			"medo_compliance.controller.inventory_status.guard_stock_doc",
+			"medo_compliance.controller.inventory_status.guard_manufacturing_consumption_status",
+		],
+		# Move ①: reserve freshly-staged Pick-List material against its Work Order, so the queue's
+		# SRE-backed "Ready to Dispense" is granted only to stock actually reserved for the WO.
+		"on_submit": "medo_compliance.controller.dispensing.reserve_staging_on_pick_transfer",
+		# Reversing that stage (cancel) draws the staging reservation back down, so it never dangles.
+		"on_cancel": "medo_compliance.controller.dispensing.release_staging_on_pick_cancel",
+		# before_submit/before_cancel BSB decrement/increment retired: Manufacture
+		# consumption carries inventory_status=Released on its line, so the stock ledger
+		# tracks the status drawdown natively (and reverses on cancel).
+	},
+	"Delivery Note":{
+		"validate": [
+			"medo_compliance.controller.inventory_status.guard_stock_doc",
+			# R&D material must never reach a customer -- block it on the shipment itself.
+			"medo_compliance.controller.inventory_status.guard_rnd_shipment",
+		]
+	},
+	# Same R&D block on the sales documents, so it is caught at order/invoice time too (not only at
+	# the delivery). Safety segregation rule per the Items workshop.
+	"Sales Order":{
+		"validate": "medo_compliance.controller.inventory_status.guard_rnd_shipment"
+	},
+	"Sales Invoice":{
+		"validate": "medo_compliance.controller.inventory_status.guard_rnd_shipment"
 	},
 	"BOM":{
 		"after_insert": "medo_compliance.controller.bom.set_bom_version",
-		"before_save": "medo_compliance.controller.bom.prevent_edit_if_released",
-		"validate": "medo_compliance.controller.bom.validate_bom_uniqueness"
+		"before_save": [
+			"medo_compliance.controller.bom.prevent_edit_if_released",
+			"medo_compliance.controller.bom.stamp_workflow_signatures"
+		],
+		"validate": [
+			"medo_compliance.controller.bom.validate_bom_uniqueness",
+			"medo_compliance.controller.bom.enforce_single_default_bom",
+			"medo_compliance.controller.bom.validate_factorizing_rows"
+		]
 	}
        
 }
@@ -234,7 +289,6 @@ fixtures = [
 					'Work Order-custom_vendorcustomer_lot_number',
 					'Batch-custom_retesting_date',
 					'Batch-custom_manuf_date',
-					'Batch-custom_status',
 					'Batch-custom_qc_samples_qty',
 					'Batch-custom_producedreceived_qty',
 					'Batch-custom_customer_name',
@@ -287,6 +341,8 @@ fixtures = [
 					'Purchase Order-custom_department',
 					'Purchase Order-custom_all_raw_materials',
 					'Material Request-custom_department',
+					'Purchase Receipt-custom_received_containers_section',
+					'Purchase Receipt-custom_received_containers',
 				]
 			]
 		],
@@ -312,6 +368,9 @@ fixtures = [
 					'BOM-project-hidden',
 					'BOM-set_rate_of_sub_assembly_item_based_on_bom-hidden',
 					'BOM-allow_alternative_item-hidden',
+					# New BOMs default to non-default; single-default is enforced at
+					# release by controller.bom.enforce_single_default_bom.
+					'BOM-is_default-default',
 					'Work Order-main-field_order',
 					'Work Order-project-hidden',
 					'Work Order-allow_alternative_item-hidden',
@@ -356,6 +415,9 @@ fixtures = [
 					'Purchase Order Item-manufacturer-fetch_from',
 					'Purchase Receipt Item-manufacturer-in_list_view',
 					'Purchase Receipt Item-manufacturer-fetch_from',
+					# adds "Work Order" to Stock Reservation Entry voucher_type so the dispensing
+					# flow can reserve material in the weighing room against a Work Order.
+					'Stock Reservation Entry-voucher_type-options',
 				]
 			]
 		],
@@ -398,10 +460,15 @@ fixtures = [
 					'Manufacturer',
 					'Department Purchase Approver',
 					'Purchasing Manager',
-					'Logistics'
+					'Logistics',
+					'QC',
+					'QP'
 				]
 			]
 		],
+	},
+	{
+		"dt": "Inventory Status Transition Rule"
 	},
 	{
 		"dt": "Workflow State", "filters": [
@@ -448,7 +515,10 @@ fixtures = [
 override_whitelisted_methods = {
 	# BOMs in this site stay at docstatus 0 (workflow-driven); use a version of
 	# get_item_details that finds the default BOM by is_active instead of docstatus.
-	"erpnext.manufacturing.doctype.work_order.work_order.get_item_details": "medo_compliance.override_files.work_order.get_item_details"
+	"erpnext.manufacturing.doctype.work_order.work_order.get_item_details": "medo_compliance.override_files.work_order.get_item_details",
+	# Dispensing move ①: a Work Order Pick List's Stock Entry transfers materials to the
+	# Staging warehouse (plain Material Transfer), not 'for Manufacture' -> WIP.
+	"erpnext.stock.doctype.pick_list.pick_list.create_stock_entry": "medo_compliance.controller.pick_list.create_stock_entry",
 }
 
 #

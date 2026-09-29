@@ -9,10 +9,12 @@
   "details_section",
   "transaction_date",
   "batch_no",
+  "batch_source",
   "status",
   "system_status",
   "full_testing",
   "customer_name",
+  "customer_number",
   "customer_country",
   "amended_from",
   "column_break_dvvi",
@@ -38,10 +40,10 @@
   "electronic_signature_tab",
   "username",
   "full_name",
-  "job_title",
   "column_break_gzzo",
-  "email",
-  "department"
+  "job_title",
+  "signature_timestamp",
+  "stock_entry"
  ],
  "fields": [
   {
@@ -80,6 +82,14 @@
    "options": "Batch"
   },
   {
+   "fetch_from": "batch_no.reference_doctype",
+   "fieldname": "batch_source",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Batch Source",
+   "read_only": 1
+  },
+  {
    "fieldname": "column_break_dvvi",
    "fieldtype": "Column Break"
   },
@@ -100,32 +110,30 @@
   {
    "fieldname": "username",
    "fieldtype": "Data",
-   "label": "Username"
+   "label": "Username",
+   "read_only": 1
   },
   {
    "fieldname": "full_name",
    "fieldtype": "Data",
-   "label": "Full Name"
+   "label": "Full Name",
+   "read_only": 1
   },
   {
    "fieldname": "job_title",
    "fieldtype": "Data",
-   "label": "Job Title"
+   "label": "Job Title",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_gzzo",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "email",
-   "fieldtype": "Data",
-   "label": "Email"
-  },
-  {
-   "fieldname": "department",
-   "fieldtype": "Link",
-   "label": "Department",
-   "options": "Department"
+   "fieldname": "signature_timestamp",
+   "fieldtype": "Datetime",
+   "label": "Timestamp",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_narz",
@@ -166,30 +174,36 @@
   },
   {
    "fetch_from": "batch_no.manufacturing_date",
+   "fetch_if_empty": 1,
    "fieldname": "manufacturing_date",
    "fieldtype": "Date",
-   "label": "Manufacturing Date",
-   "read_only": 1
+   "label": "Manufacturing Date"
   },
   {
    "fetch_from": "batch_no.expiry_date",
+   "fetch_if_empty": 1,
    "fieldname": "expiry_date",
    "fieldtype": "Date",
-   "label": "Expiry Date",
-   "read_only": 1
+   "label": "Expiry Date"
   },
   {
    "fetch_from": "batch_no.custom_retesting_date",
+   "fetch_if_empty": 1,
    "fieldname": "retesting_date",
    "fieldtype": "Date",
-   "label": "Retesting Date",
+   "label": "Retesting Date"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
    "read_only": 1
   },
   {
    "fetch_from": "batch_no.custom_customer_name",
-   "fieldname": "customer_name",
+   "fieldname": "customer_number",
    "fieldtype": "Data",
-   "label": "Customer Name",
+   "label": "Customer Number",
    "read_only": 1
   },
   {
@@ -206,11 +220,11 @@
    "options": "\nReleased\nQuarantine\nBlocked\nRejected\nConditional Released"
   },
   {
+   "default": "Draft",
    "fieldname": "system_status",
    "fieldtype": "Select",
    "label": "System Status",
-   "options": "\nDraft\nFinal",
-   "default": "Draft"
+   "options": "\nDraft\nFinal"
   },
   {
    "default": "0",
@@ -240,6 +254,8 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.batch_source==\"Purchase Receipt\"",
+   "description": "Only applicable for received materials",
    "fieldname": "qc_samples_qty",
    "fieldtype": "Float",
    "label": "QC Samples Qty"
@@ -254,12 +270,21 @@
    "fieldname": "remarks_section",
    "fieldtype": "Section Break",
    "label": "Remarks"
+  },
+  {
+   "description": "The Material Transfer that realised this status change in the stock ledger.",
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "label": "Reclassification Stock Entry",
+   "no_copy": 1,
+   "options": "Stock Entry",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-28 07:33:33.576513",
+ "modified": "2026-09-25 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "Inventory Status Change",
@@ -276,6 +301,7 @@
    "report": 1,
    "role": "System Manager",
    "share": 1,
+   "submit": 1,
    "write": 1
   },
   {
@@ -288,10 +314,12 @@
    "report": 1,
    "role": "All",
    "share": 1,
+   "submit": 1,
    "write": 1
   }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "track_changes": 1
 }
