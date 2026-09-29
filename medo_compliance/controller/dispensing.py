@@ -156,9 +156,51 @@ def _required_items(work_order):
     return frappe.get_all(
         "Work Order Item",
         filters={"parent": work_order},
-        fields=["item_code", "item_name", "required_qty", "stock_uom", "transferred_qty"],
+        fields=["item_code", "item_name", "required_qty", "stock_uom", "transferred_qty", "custom_batch"],
         order_by="idx asc",
     )
+
+
+def _wo_material_batches(work_order, staging, weighing):
+    """Per material, the raw-material batches behind this WO (FAL feedback #6): reserved for it
+    in staging / the weighing room (Stock Reservation Entries) and already dispensed to WIP
+    (the per-pass Material Transfer for Manufacture entries out of the weighing room).
+    Returns {item_code: [{batch_no, qty, where}]} with where in staging/weighing/dispensed."""
+    out = {}
+    eps = _qty_eps()
+    reserved = frappe.db.sql(
+        """
+        select sre.item_code, sre.warehouse, sb.batch_no,
+               sum(sb.qty - sb.delivered_qty) qty
+        from `tabStock Reservation Entry` sre
+        join `tabSerial and Batch Entry` sb on sb.parent = sre.name
+        where sre.voucher_type = 'Work Order' and sre.voucher_no = %s
+          and sre.warehouse in %s and sre.docstatus = 1
+          and sre.status not in ('Delivered', 'Cancelled')
+        group by sre.item_code, sre.warehouse, sb.batch_no
+        """,
+        (work_order, tuple(w for w in (staging, weighing) if w) or ("",)), as_dict=True,
+    )
+    for r in reserved:
+        if flt(r.qty) > eps:
+            where = "weighing" if r.warehouse == weighing else "staging"
+            out.setdefault(r.item_code, []).append({"batch_no": r.batch_no, "qty": flt(r.qty), "where": where})
+    if weighing:
+        dispensed = frappe.db.sql(
+            """
+            select sed.item_code, sed.batch_no, sum(sed.qty) qty
+            from `tabStock Entry` se join `tabStock Entry Detail` sed on sed.parent = se.name
+            where se.work_order = %s and se.docstatus = 1
+              and se.purpose = 'Material Transfer for Manufacture' and sed.s_warehouse = %s
+            group by sed.item_code, sed.batch_no
+            """,
+            (work_order, weighing), as_dict=True,
+        )
+        for r in dispensed:
+            if flt(r.qty) > eps:
+                out.setdefault(r.item_code, []).append(
+                    {"batch_no": r.batch_no or "", "qty": flt(r.qty), "where": "dispensed"})
+    return out
 
 
 @frappe.whitelist()
@@ -383,9 +425,22 @@ def get_wo_dispensing_detail(work_order):
     weigh_resv = wo_weighing_reserved([work_order])
     stage_resv = wo_staging_reserved([work_order])
 
+    # One line per material: a multi-batch split WO has several required rows for the same
+    # item (one per planned lot) but the reserved/staged figures are item-level, so separate
+    # rows only repeated them. Required qty is summed; the planned lots are listed.
+    grouped = {}
+    for it in _required_items(work_order):
+        g = grouped.get(it.item_code)
+        if g is None:
+            grouped[it.item_code] = g = frappe._dict(it, required_qty=0.0, planned_batches=[])
+        g.required_qty += flt(it.required_qty)
+        if it.custom_batch and it.custom_batch not in g.planned_batches:
+            g.planned_batches.append(it.custom_batch)
+    batches = _wo_material_batches(work_order, staging, weighing)
+
     materials = []
     staging_reserved_total = 0.0
-    for it in _required_items(work_order):
+    for it in grouped.values():
         need = flt(it.required_qty)
         staged_qty = _item_usable_qty(it.item_code, staging, usable_statuses(it.item_code)) if staging else 0.0
         reserved_staging = flt(stage_resv.get((work_order, it.item_code), 0.0))
@@ -401,6 +456,8 @@ def get_wo_dispensing_detail(work_order):
             "reserved_staging": reserved_staging,    # this WO's earmarked staging stock
             "reserved_weighing": reserved_weighing,  # this WO's reserved-in-weighing-room stock
             "tolerance": tolerance.get(it.item_code, 0.0),
+            "planned_batches": it.planned_batches,           # lots planned on the WO (custom_batch)
+            "batches": batches.get(it.item_code, []),        # reserved (staging/weighing) + dispensed
             "narcotic": int(frappe.db.get_value("Item", it.item_code, "custom_narcotic") or 0),
             # Covered = this WO has it RESERVED (staging or weighing room), or free stock is available
             # in staging to reserve. Rounding-tolerant so a milligram gap doesn't read as short.

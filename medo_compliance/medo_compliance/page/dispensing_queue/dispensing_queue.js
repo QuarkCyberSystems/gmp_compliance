@@ -299,11 +299,27 @@ class DispensingQueue {
 				const weighingCell = inWeighing > 1e-6
 					? `${format_number(inWeighing, null, 3)} ${uom}`
 					: `<span class="text-muted">—</span>`;
+				// Raw-material batch(es) behind this material (FAL feedback #6): reserved in
+				// staging / the weighing room or already dispensed; else the WO's planned lot.
+				// A reserved/dispensed batch that is not the planned lot is flagged.
+				const planned = m.planned_batches || [];
+				const WHERE = { staging: __('staging'), weighing: __('weighing'), dispensed: __('dispensed') };
+				const batchCell = (m.batches || []).length
+					? m.batches.map((b) => {
+						const off = planned.length && b.batch_no && !planned.includes(b.batch_no);
+						return `<div class="dq-batch${off ? ' dq-batch-off' : ''}"${off ? ` title="${__('Not the planned lot ({0})', [planned.join(', ')])}"` : ''}>`
+							+ `<b>${frappe.utils.escape_html(b.batch_no || '—')}</b> `
+							+ `<span class="text-muted">${format_number(b.qty, null, 3)} ${WHERE[b.where] || ''}</span></div>`;
+					}).join('')
+					: (planned.length
+						? planned.map((bn) => `<div class="dq-batch"><b>${frappe.utils.escape_html(bn)}</b> <span class="text-muted">${__('planned')}</span></div>`).join('')
+						: `<span class="text-muted">—</span>`);
 			return `
 				<tr class="${m.ok ? 'ok' : 'short'}">
 					<td><b>${frappe.utils.escape_html(m.item_code)}</b> <span class="text-muted">${frappe.utils.escape_html(m.item_name || '')}</span>
 						${m.narcotic ? '<span class="dq-narc" title="Narcotic — needs second-operator sign-off">☣</span>' : ''}</td>
 					<td class="num">${format_number(m.required_qty, null, 3)} ${frappe.utils.escape_html(m.uom || '')}</td>
+					<td>${batchCell}</td>
 					<td>${stagingCell}</td>
 					<td class="num">${weighingCell}</td>
 					<td class="num">${m.tolerance ? '±' + format_number(m.tolerance, null, 2) + '%' : '—'}</td>
@@ -379,7 +395,7 @@ class DispensingQueue {
 			</div>
 			<table class="dq-mat-table">
 				<thead><tr>
-					<th>${__('Material')}</th><th class="num">${__('Required')}</th>
+					<th>${__('Material')}</th><th class="num">${__('Required')}</th><th>${__('Batch')}</th>
 					<th>${__('In staging')}</th><th class="num">${__('In weighing')}</th><th class="num">${__('Tol')}</th>
 					<th class="status">${__('OK')}</th>
 				</tr></thead>

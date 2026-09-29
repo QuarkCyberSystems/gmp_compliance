@@ -74,6 +74,8 @@
 .dq-resv { color: #2490ef; font-size: 11px; font-weight: 600; white-space: nowrap; }  /* kept-reserved staging */
 .dq-avail { color: #28a745; font-weight: 600; }                                       /* enough staged for the WO */
 .dq-short { color: #cb2431; font-weight: 600; white-space: nowrap; }                   /* staging shortfall */
+.dq-batch { white-space: nowrap; font-size: 12px; line-height: 1.5; }                                   /* raw-material batch per material (#6) */
+.dq-batch-off b { color: #b45309; }                                                           /* batch differs from the WO planned lot */
 
 /* Action */
 .dq-hint { margin-top: 6px; font-size: 12px; }
