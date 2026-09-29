@@ -196,6 +196,7 @@ doc_events = {
 			"medo_compliance.controller.stock_entry.set_batch_from_wo",
 			"medo_compliance.controller.inventory_status.default_stock_entry_status",
 			"medo_compliance.controller.inventory_status.guard_stock_doc",
+			"medo_compliance.controller.inventory_status.guard_transfer_status",
 			"medo_compliance.controller.inventory_status.guard_manufacturing_consumption_status",
 		],
 		# Move ①: reserve freshly-staged Pick-List material against its Work Order, so the queue's
@@ -418,6 +419,8 @@ fixtures = [
 					# adds "Work Order" to Stock Reservation Entry voucher_type so the dispensing
 					# flow can reserve material in the weighing room against a Work Order.
 					'Stock Reservation Entry-voucher_type-options',
+					# FAL #15: on a transfer the target status always equals the source status.
+					'Stock Entry Detail-to_inventory_status-read_only_depends_on',
 				]
 			]
 		],
