@@ -119,7 +119,7 @@ INTERMEDIATE_LABEL_HTML = r"""
     <tr>
       <td style="text-align:left;">Label geprint door</td>
       <td style="text-align:center;font-weight:bold;">{{ user_initials(printed_name) }}</td>
-      <td style="text-align:right;">{{ fmt_nl_datetime(doc.printed_on) }}</td>
+      <td style="text-align:right;">{{ fmt_dmy_datetime_tz(doc.printed_on) }}</td>
     </tr>
   </table>
 </div>

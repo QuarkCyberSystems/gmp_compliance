@@ -22,7 +22,7 @@ frappe.ui.form.on("Stock Entry", {
 // FAL feedback #15: on a transfer the inventory status follows the batch -- the source status
 // is filled from what the batch holds in the source warehouse, and the target always equals
 // the source (read-only). Status changes go through an Inventory Status Change. The server
-// (inventory_status.guard_transfer_status) enforces the same rules.
+// (inventory_status.enforce_system_statuses + guard_status_integrity) enforces the same rules.
 function medo_fill_transfer_status(frm, cdt, cdn) {
     const row = locals[cdt][cdn];
     if (!(row.s_warehouse && row.t_warehouse && row.batch_no)) {

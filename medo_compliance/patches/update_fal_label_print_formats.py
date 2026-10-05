@@ -149,9 +149,9 @@ WEIGHING_LABEL_HTML = (r"""
     <tr><td style="white-space:nowrap;padding-right:4mm;">VERWERKEN V&Oacute;&Oacute;R</td>
         <td colspan="3">
           {%- if s.get('processing_deadline') -%}
-            {{ fmt_nl_date(s.get('processing_deadline')) if fmt_nl_date is defined else s.get('processing_deadline') }}
+            {{ fmt_dmy(s.get('processing_deadline')) if fmt_dmy is defined else s.get('processing_deadline') }}
           {%- else -%}
-            {{ fmt_nl_date(s.get('weighed_at')) if fmt_nl_date is defined else s.get('weighed_at') }} (weegdatum)
+            {{ fmt_dmy(s.get('weighed_at')) if fmt_dmy is defined else s.get('weighed_at') }} (weegdatum)
           {%- endif -%}
         </td></tr>
   </table>
@@ -160,9 +160,9 @@ WEIGHING_LABEL_HTML = (r"""
       <td style="padding-top:1mm;">door</td>
       <td style="padding-top:1mm;font-weight:bold;">{{ user_initials(s.get('weighed_by')) if user_initials is defined else s.get('weighed_by') or '' }}</td>
       <td style="padding-top:1mm;">op</td>
-      <td style="padding-top:1mm;">{{ fmt_nl_datetime(s.get('weighed_at')) if fmt_nl_datetime is defined else s.get('weighed_at') or '' }}</td>
+      <td style="padding-top:1mm;">{{ fmt_dmy_datetime_tz(s.get('weighed_at')) if fmt_dmy_datetime_tz is defined else s.get('weighed_at') or '' }}</td>
       <td style="padding-top:1mm;text-align:right;">print datum</td>
-      <td style="padding-top:1mm;text-align:right;">{{ fmt_nl_datetime(doc.printed_on) if fmt_nl_datetime is defined else doc.printed_on }}</td>
+      <td style="padding-top:1mm;text-align:right;">{{ fmt_dmy_datetime_tz(doc.printed_on) if fmt_dmy_datetime_tz is defined else doc.printed_on }}</td>
     </tr>
   </table>
 </div>
@@ -233,7 +233,7 @@ SHIPPING_LABEL_HTML = (r"""
       </td>
       <td style="vertical-align:bottom;text-align:right;white-space:nowrap;">
         print date<br>
-        <b>{{ fmt_nl_datetime(doc.printed_on) if fmt_nl_datetime is defined else doc.printed_on }}</b>
+        <b>{{ fmt_dmy_datetime_tz(doc.printed_on) if fmt_dmy_datetime_tz is defined else doc.printed_on }}</b>
       </td>
     </tr>
   </table>

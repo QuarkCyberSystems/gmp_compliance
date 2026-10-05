@@ -171,7 +171,9 @@ doc_events = {
 		"validate": [
 			"medo_compliance.controller.purchase_receipt.validate_dataloggers",
 			"medo_compliance.controller.inventory_status.default_purchase_receipt_status",
+			"medo_compliance.controller.inventory_status.enforce_system_statuses",
 			"medo_compliance.controller.inventory_status.guard_stock_doc",
+			"medo_compliance.controller.inventory_status.guard_status_integrity",
 		],
 		"before_submit": [
 			# Backfill first so batch_no is present on the row before containers/labels read it.
@@ -195,8 +197,10 @@ doc_events = {
 		"validate": [
 			"medo_compliance.controller.stock_entry.set_batch_from_wo",
 			"medo_compliance.controller.inventory_status.default_stock_entry_status",
+			# Statuses are system-decided on every stock document (FAL 24-09 #4/#15).
+			"medo_compliance.controller.inventory_status.enforce_system_statuses",
 			"medo_compliance.controller.inventory_status.guard_stock_doc",
-			"medo_compliance.controller.inventory_status.guard_transfer_status",
+			"medo_compliance.controller.inventory_status.guard_status_integrity",
 			"medo_compliance.controller.inventory_status.guard_manufacturing_consumption_status",
 		],
 		# Move ①: reserve freshly-staged Pick-List material against its Work Order, so the queue's
@@ -210,7 +214,9 @@ doc_events = {
 	},
 	"Delivery Note":{
 		"validate": [
+			"medo_compliance.controller.inventory_status.enforce_system_statuses",
 			"medo_compliance.controller.inventory_status.guard_stock_doc",
+			"medo_compliance.controller.inventory_status.guard_status_integrity",
 			# R&D material must never reach a customer -- block it on the shipment itself.
 			"medo_compliance.controller.inventory_status.guard_rnd_shipment",
 		]
@@ -221,7 +227,18 @@ doc_events = {
 		"validate": "medo_compliance.controller.inventory_status.guard_rnd_shipment"
 	},
 	"Sales Invoice":{
-		"validate": "medo_compliance.controller.inventory_status.guard_rnd_shipment"
+		"validate": [
+			"medo_compliance.controller.inventory_status.guard_rnd_shipment",
+			# only when the invoice updates stock
+			"medo_compliance.controller.inventory_status.enforce_system_statuses",
+			"medo_compliance.controller.inventory_status.guard_status_integrity",
+		]
+	},
+	"Purchase Invoice":{
+		"validate": ["medo_compliance.controller.inventory_status.enforce_system_statuses", "medo_compliance.controller.inventory_status.guard_status_integrity"]
+	},
+	"Stock Reconciliation":{
+		"validate": "medo_compliance.controller.inventory_status.enforce_system_statuses"
 	},
 	"BOM":{
 		"after_insert": "medo_compliance.controller.bom.set_bom_version",

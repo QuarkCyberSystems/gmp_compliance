@@ -21,3 +21,4 @@ medo_compliance.patches.backfill_work_order_item_factorizing #2026-08-07 show BO
 medo_compliance.patches.update_weighing_label_semi_finished_first #2026-09-29 match minutes image 1
 medo_compliance.patches.update_sample_label_remove_monster
 medo_compliance.patches.update_intermediate_label_stage_layout
+medo_compliance.patches.update_label_date_format

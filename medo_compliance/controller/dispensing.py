@@ -762,7 +762,63 @@ def get_staging_inventory():
             "total_qty": flt(total), "reserved_qty": res, "free_qty": max(0.0, flt(total) - res),
         })
     out.sort(key=lambda r: (r["item_code"], r["expiry"] or "9999-99-99"))
-    return {"warehouse": staging, "rows": out}
+    return {"warehouse": staging, "rows": out, "default_return_warehouse": default_return_warehouse()}
+
+
+def default_return_warehouse():
+    """Where free staging leftovers go back to by default: the route stage before Staging
+    (the store / materials airlock)."""
+    route = get_dispensing_route()
+    staging = staging_stage_warehouse()
+    idx = next((i for i, s in enumerate(route) if s.get("warehouse") == staging), None)
+    return route[idx - 1].get("warehouse") if idx else None
+
+
+def _staging_reserved_qty(item_code, batch_no):
+    staging = staging_stage_warehouse()
+    return flt(frappe.db.sql(
+        """
+        select sum(sb.qty - sb.delivered_qty)
+        from `tabStock Reservation Entry` sre
+        join `tabSerial and Batch Entry` sb on sb.parent = sre.name
+        where sre.voucher_type = 'Work Order' and sre.warehouse = %s and sre.item_code = %s
+          and sb.batch_no = %s and sre.docstatus = 1 and sre.status not in ('Delivered', 'Cancelled')
+        """,
+        (staging, item_code, batch_no),
+    )[0][0] or 0)
+
+
+@frappe.whitelist()
+def return_staging_to_store(item_code, batch_no, qty, target_warehouse):
+    """FAL feedback #12: send FREE (unreserved) leftover stock from Weighing Staging back to a
+    store warehouse picked by the operator. A plain Material Transfer; the inventory status
+    travels with the batch (enforce_system_statuses). Stock reserved for a Work Order cannot be
+    returned -- unreserve it first."""
+    from frappe import _
+    from medo_compliance.controller.inventory_status import releasable_qty, usable_statuses
+
+    frappe.only_for(["Manufacturing User", "Manufacturing Manager", "Stock User", "Stock Manager", "System Manager"])
+    staging = staging_stage_warehouse()
+    if not staging:
+        frappe.throw(_("The Dispensing Route has no Staging stage configured."))
+    if not target_warehouse or not frappe.db.exists("Warehouse", target_warehouse):
+        frappe.throw(_("Select the warehouse to return the stock to."))
+    wh = frappe.db.get_value("Warehouse", target_warehouse, ["is_group", "disabled", "company"], as_dict=True)
+    blocked = {s.get("warehouse") for s in get_dispensing_route() if s.get("is_weighing_step")
+               or s.get("use_wo_wip_warehouse")} | {staging}
+    if wh.is_group or wh.disabled or target_warehouse in blocked:
+        frappe.throw(_("{0} cannot receive a return from staging. Pick a store warehouse.").format(target_warehouse))
+    if wh.company != frappe.db.get_value("Warehouse", staging, "company"):
+        frappe.throw(_("{0} belongs to another company.").format(target_warehouse))
+
+    qty = ledger_round(qty)
+    free = releasable_qty(batch_no, staging, usable_statuses(item_code)) - _staging_reserved_qty(item_code, batch_no)
+    if qty <= 0:
+        frappe.throw(_("Quantity to return must be greater than zero."))
+    if qty - free > _qty_eps():
+        frappe.throw(_("Only {0} of batch {1} is free in {2}; the rest is reserved for a Work Order. "
+                       "Unreserve it first or return less.").format(round(max(free, 0), 3), batch_no, staging))
+    return _transfer_between_stages(staging, target_warehouse, item_code, batch_no, qty, None)
 
 
 @frappe.whitelist()

@@ -679,7 +679,8 @@ class DispensingQueue {
 						<td>${frappe.utils.escape_html(x.batch_no || '—')}${x.expiry ? ` <span class="text-muted" style="font-size:11px;">exp ${x.expiry}</span>` : ''}</td>
 						<td class="num">${format_number(x.total_qty, null, 3)}</td>
 						<td class="num">${format_number(x.reserved_qty, null, 3)}</td>
-						<td class="num"><b style="color:${x.free_qty > 1e-6 ? '#28a745' : '#8d99a6'};">${format_number(x.free_qty, null, 3)}</b></td><td>${x.free_qty > 1e-6 ? `<button class="btn btn-xs btn-primary dq-resbtn" data-item="${frappe.utils.escape_html(x.item_code)}" data-batch="${frappe.utils.escape_html(x.batch_no || '')}" data-free="${x.free_qty}">${__('Reserve →')}</button>` : ''}</td>
+						<td class="num"><b style="color:${x.free_qty > 1e-6 ? '#28a745' : '#8d99a6'};">${format_number(x.free_qty, null, 3)}</b></td><td style="white-space:nowrap;">${x.free_qty > 1e-6 ? `<button class="btn btn-xs btn-primary dq-resbtn" data-item="${frappe.utils.escape_html(x.item_code)}" data-batch="${frappe.utils.escape_html(x.batch_no || '')}" data-free="${x.free_qty}">${__('Reserve →')}</button>
+							<button class="btn btn-xs btn-default dq-retstore" data-item="${frappe.utils.escape_html(x.item_code)}" data-batch="${frappe.utils.escape_html(x.batch_no || '')}" data-free="${x.free_qty}">${__('Return to Store')}</button>` : ''}</td>
 					</tr>`).join('')
 					: `<tr><td colspan="6" class="text-muted text-center" style="padding:20px;">${__('Nothing in the staging warehouse.')}</td></tr>`;
 				const d = new frappe.ui.Dialog({
@@ -695,15 +696,53 @@ class DispensingQueue {
 						</tr></thead>
 						<tbody>${body}</tbody>
 					</table>
-					<p class="text-muted" style="margin-top:10px;font-size:12px;">${__('Free = unreserved stock, available to reserve to a Work Order.')}</p>`);
+					<p class="text-muted" style="margin-top:10px;font-size:12px;">${__('Free = unreserved stock: reserve it to a Work Order, or return it to a store warehouse.')}</p>`);
 				this._stagingDlg = d;
 				d.$wrapper.on('click', '.dq-resbtn', (ev) => {
 					const $b = $(ev.currentTarget);
 					this.open_reserve_dialog($b.attr('data-item'), $b.attr('data-batch'), parseFloat($b.attr('data-free')) || 0);
 				});
+				d.$wrapper.on('click', '.dq-retstore', (ev) => {
+					const $b = $(ev.currentTarget);
+					this.open_return_store_dialog($b.attr('data-item'), $b.attr('data-batch'),
+						parseFloat($b.attr('data-free')) || 0, res.default_return_warehouse, res.warehouse);
+				});
 				d.show();
 			},
 		});
+	}
+
+	open_return_store_dialog(item_code, batch_no, free, default_wh, staging_wh) {
+		// FAL #12: send free (unreserved) leftover stock from staging back to a store warehouse.
+		// The inventory status travels with the batch; reserved stock can't be returned.
+		const me = this;
+		const d = new frappe.ui.Dialog({
+			title: __('Return to Store · {0} · batch {1}', [item_code, batch_no]),
+			fields: [
+				{ fieldtype: 'Link', fieldname: 'warehouse', label: __('Return to warehouse'), options: 'Warehouse',
+					reqd: 1, default: default_wh,
+					get_query: () => ({ filters: { is_group: 0, disabled: 0, name: ['!=', staging_wh] } }) },
+				{ fieldtype: 'Float', fieldname: 'qty', label: __('Qty to return'), reqd: 1, default: free,
+					description: __('Free (unreserved) in staging: {0}', [format_number(free, null, 3)]) },
+			],
+			primary_action_label: __('Return'),
+			primary_action: (v) => {
+				frappe.call({
+					method: 'medo_compliance.controller.dispensing.return_staging_to_store',
+					args: { item_code, batch_no, qty: v.qty, target_warehouse: v.warehouse },
+					freeze: true,
+					callback: (r) => {
+						const m = r.message || {};
+						frappe.show_alert({ message: __('Returned {0} to {1} ({2})', [format_number(m.qty, null, 3), v.warehouse, m.stock_entry]), indicator: 'green' });
+						d.hide();
+						if (me._stagingDlg) me._stagingDlg.hide();
+						me.load_queue(true, () => { if (me.selected) me.select_wo(me.selected); });
+						me.open_staging_stock();
+					},
+				});
+			},
+		});
+		d.show();
 	}
 
 	open_reserve_dialog(item_code, batch_no, free) {

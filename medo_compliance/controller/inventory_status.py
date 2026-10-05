@@ -507,64 +507,187 @@ def get_batch_statuses(batch_no, warehouse):
     return [{"status": st, "qty": q} for st, q in sorted(bal.items(), key=lambda x: -x[1]) if st]
 
 
-def _default_transfer_status(row):
-    """The source status a transfer row must carry: the one status its batch(es) hold in the
-    source warehouse; if a batch holds several, keep a valid user choice, else prefer a usable
-    status that covers the qty, else the largest balance. None if it cannot be determined."""
+# ---------------------------------------------------------------------------
+# System-decided statuses on every stock document (FAL feedback 24-09 #4 / #15)
+# ---------------------------------------------------------------------------
+# A user never types an inventory status that the system can derive. Status CHANGES go through
+# an Inventory Status Change (QC/QP, e-signature) or the expiry/retest scheduler, whose entries
+# carry flags.from_inventory_status_change and are exempt. Everything else is decided here:
+#   - outgoing leg (stock leaves a warehouse): the status the batch holds there
+#   - transfer: target = source (a move never changes status)
+#   - new stock (incoming only): the item's entry status (Quarantine); a MORE restrictive
+#     Blocked / Rejected is allowed (e.g. receipt from a non-approved supplier)
+#   - Stock Reconciliation: must match what the batch holds in that warehouse
+
+RESTRICTIVE_STATUSES = ("Blocked", "Rejected")
+
+# doctype -> list of legs: (warehouse field, status field, direction, paired target status field)
+_STATUS_LEGS = {
+    "Stock Entry": [("s_warehouse", "inventory_status", "out", "to_inventory_status"),
+                    ("t_warehouse", "to_inventory_status", "in", None)],
+    "Purchase Receipt": [("from_warehouse", "from_inventory_status", "out", "inventory_status"),
+                         ("warehouse", "inventory_status", "in", None),
+                         ("rejected_warehouse", "rejected_inventory_status", "in", None)],
+    "Purchase Invoice": [("from_warehouse", "from_inventory_status", "out", "inventory_status"),
+                         ("warehouse", "inventory_status", "in", None),
+                         ("rejected_warehouse", "rejected_inventory_status", "in", None)],
+    "Delivery Note": [("warehouse", "inventory_status", "out", "to_inventory_status"),
+                      ("target_warehouse", "to_inventory_status", "in", None)],
+    "Sales Invoice": [("warehouse", "inventory_status", "out", "to_inventory_status"),
+                      ("target_warehouse", "to_inventory_status", "in", None)],
+}
+
+
+def _changes_stock(doc):
+    if doc.doctype in ("Purchase Invoice", "Sales Invoice"):
+        return bool(doc.get("update_stock"))
+    return True
+
+
+def _resolve_out_status(row, warehouse, current):
+    """Source status for stock leaving `warehouse`: the one status the row's batch(es) hold
+    there; if several, a held current choice, else a usable status covering the qty, else the
+    largest. None when no batch can be read (the native item-level check still applies)."""
     batches = _row_batches(row)
     if not batches:
-        return row.get("inventory_status") or None
+        return None
     held = None
-    for batch_no, qty in batches:
-        statuses = {st for st, q in batch_status_balances(batch_no, row.s_warehouse).items() if st}
-        held = statuses if held is None else (held & statuses)
-    held = held or set()
+    for batch_no, _q in batches:
+        st = {k for k in batch_status_balances(batch_no, warehouse) if k}
+        held = st if held is None else (held & st)
+    if not held:
+        return None
     if len(held) == 1:
         return next(iter(held))
-    if row.get("inventory_status") in held:
-        return row.inventory_status
-    if not held:
-        return row.get("inventory_status") or None
+    if current in held:
+        return current
     batch_no, qty = batches[0]
-    bal = batch_status_balances(batch_no, row.s_warehouse)
+    bal = batch_status_balances(batch_no, warehouse)
     for st in usable_statuses(row.get("item_code")):
         if st in held and bal.get(st, 0) + 1e-6 >= qty:
             return st
     return max(held, key=lambda st: bal.get(st, 0))
 
 
-def guard_transfer_status(doc, event=None):
-    """A transfer moves stock; it never changes its inventory status (FAL feedback #15). Status
-    changes go through an Inventory Status Change (QC/QP, e-signature), whose reclassification
-    entries -- like the system's expiry moves -- carry flags.from_inventory_status_change.
+def _allowed_incoming(item_code):
+    return (entry_status(item_code),) + RESTRICTIVE_STATUSES
 
-    For GMP transfer rows (source and target warehouse): target status must equal source
-    status, and each batch must really hold the moved qty under that status in the source
-    warehouse. The native dimension check nets per item + warehouse + status ACROSS batches,
-    so without this a Quarantine batch could leave under 'Released' while another batch of
-    the same item holds Released stock there."""
-    if doc.doctype != "Stock Entry" or doc.flags.get("from_inventory_status_change"):
+
+def enforce_system_statuses(doc, event=None):
+    """Set the system-decided inventory status on every GMP stock row (see block comment).
+    Overwrites user-typed values that contradict the ledger and says so; the matching guard
+    (guard_status_integrity) then checks the result."""
+    if doc.flags.get("from_inventory_status_change") or not _changes_stock(doc):
+        return
+    if doc.doctype == "Stock Reconciliation":
+        return _enforce_reconciliation_status(doc)
+    legs = _STATUS_LEGS.get(doc.doctype)
+    if not legs:
+        return
+    corrected = []
+    for row in doc.get("items") or []:
+        item = row.get("item_code")
+        if not is_gmp_item(item):
+            continue
+        has_out = any(d == "out" and row.get(w) for w, _f, d, _p in legs)
+        for wh_field, st_field, direction, pair in legs:
+            if not row.get(wh_field):
+                continue
+            # skip legs that don't apply to this row/leg combination
+            if direction == "in" and has_out and doc.doctype != "Stock Entry":
+                continue
+            before = row.get(st_field)
+            if direction == "out":
+                status = _resolve_out_status(row, row.get(wh_field), before)
+                if status:
+                    row.set(st_field, status)
+                if pair and row.get(_pair_warehouse(doc.doctype, pair)):
+                    row.set(pair, row.get(st_field))
+            elif not has_out:   # new stock arriving
+                if before not in _allowed_incoming(item):
+                    row.set(st_field, entry_status(item))
+            if row.get(st_field) != before and before:
+                corrected.append(_("Row #{0} {1}: {2} -> {3}").format(
+                    row.idx, row.get("item_code"), before, row.get(st_field)))
+    if corrected:
+        frappe.msgprint(
+            _("Inventory status is set by the system (stock moves never change status; use an "
+              "Inventory Status Change). Corrected:<br>{0}").format("<br>".join(corrected)),
+            title=_("Inventory Status Corrected"), indicator="orange", alert=True,
+        )
+
+
+def _pair_warehouse(doctype, pair_field):
+    """Warehouse field of the target leg paired with an outgoing leg."""
+    for wh_field, st_field, direction, _p in _STATUS_LEGS.get(doctype, []):
+        if st_field == pair_field and direction == "in":
+            return wh_field
+    return None
+
+
+def _enforce_reconciliation_status(doc):
+    for row in doc.get("items") or []:
+        if not (is_gmp_item(row.get("item_code")) and row.get("warehouse") and row.get("batch_no")):
+            continue
+        held = [k for k in batch_status_balances(row.batch_no, row.warehouse) if k]
+        if not held:
+            if row.get("inventory_status") not in _allowed_incoming(row.item_code):
+                row.inventory_status = entry_status(row.item_code)
+        elif row.get("inventory_status") not in held:
+            if len(held) == 1:
+                row.inventory_status = held[0]
+            else:
+                frappe.throw(_(
+                    "Row #{0}: batch {1} holds several statuses in {2} ({3}). Reconcile each "
+                    "status on its own row with one of those statuses."
+                ).format(row.idx, frappe.bold(row.batch_no), row.warehouse, ", ".join(held)))
+
+
+def guard_status_integrity(doc, event=None):
+    """Server-side backstop for enforce_system_statuses on every stock document:
+    - a transfer keeps its status (target = source);
+    - new stock arrives only as the entry status or a more restrictive one;
+    - a batch leaving a warehouse must hold the qty under the row's status there (per batch;
+      the native dimension check nets per item ACROSS batches). Multi-batch bundle rows on
+      production/issue legs keep the native item-level check only."""
+    if doc.flags.get("from_inventory_status_change") or not _changes_stock(doc):
         return
     if enforcement_mode() == "Off":
         return
-
+    legs = _STATUS_LEGS.get(doc.doctype)
+    if not legs:
+        return
     moved = {}
     for row in doc.get("items") or []:
-        if not _is_transfer_row(row) or not is_gmp_item(row.get("item_code")):
+        item = row.get("item_code")
+        if not is_gmp_item(item):
             continue
-        src, tgt = row.get("inventory_status") or "", row.get("to_inventory_status") or ""
-        if src != tgt:
-            _flag(doc, _(
-                "Row #{0}: a transfer cannot change the inventory status ({1} to {2}) of item {3}. "
-                "Use an Inventory Status Change to change a batch's status."
-            ).format(row.idx, frappe.bold(src or _("blank")), frappe.bold(tgt or _("blank")),
-                     frappe.bold(row.item_code)))
-        if not src:
-            continue
-        for batch_no, qty in _row_batches(row):
-            key = (batch_no, row.s_warehouse, src)
-            moved[key] = moved.get(key, 0.0) + qty
-
+        outs = [(w, f, p) for w, f, d, p in legs if d == "out" and row.get(w)]
+        for wh_field, st_field, pair in outs:
+            src = row.get(st_field) or ""
+            pair_wh = _pair_warehouse(doc.doctype, pair) if pair else None
+            if pair_wh and row.get(pair_wh) and (row.get(pair) or "") != src:
+                _flag(doc, _(
+                    "Row #{0}: a transfer cannot change the inventory status ({1} to {2}) of item {3}. "
+                    "Use an Inventory Status Change to change a batch's status."
+                ).format(row.idx, frappe.bold(src or _("blank")), frappe.bold(row.get(pair) or _("blank")),
+                         frappe.bold(item)))
+            batches = _row_batches(row)
+            is_transfer = bool(pair_wh and row.get(pair_wh))
+            if not src or not batches or (len(batches) > 1 and not is_transfer):
+                continue
+            for batch_no, qty in batches:
+                key = (batch_no, row.get(wh_field), src)
+                moved[key] = moved.get(key, 0.0) + qty
+        if not outs:
+            for wh_field, st_field, direction, _p in legs:
+                if direction == "in" and row.get(wh_field) and row.get(st_field) \
+                        and row.get(st_field) not in _allowed_incoming(item):
+                    _flag(doc, _(
+                        "Row #{0}: new stock of {1} can only be received as {2}, not {3}. "
+                        "Release it afterwards with an Inventory Status Change."
+                    ).format(row.idx, frappe.bold(item), " / ".join(_allowed_incoming(item)),
+                             frappe.bold(row.get(st_field))))
     for (batch_no, warehouse, status), qty in moved.items():
         held = batch_status_balances(batch_no, warehouse)
         if qty - held.get(status, 0.0) > 0.0001:
@@ -582,7 +705,7 @@ def default_stock_entry_status(doc, event=None):
     - incoming legs (t_warehouse): default `to_inventory_status` = Quarantine (received/produced)
     - Manufacture consumption (raw material, s_warehouse only): default `inventory_status`
       to the usable status the stock actually sits under in WIP (see consumption_status)
-    - transfers (both warehouses): source status from the batch, target = source (FAL #15)"""
+    Transfers and every other leg are then decided by enforce_system_statuses."""
     if doc.flags.get("from_inventory_status_change"):
         return  # ISC sets statuses explicitly on its reclassification lines
     is_manufacture = doc.get("purpose") == "Manufacture" or doc.get("stock_entry_type") == "Manufacture"
@@ -594,13 +717,6 @@ def default_stock_entry_status(doc, event=None):
 
         if incoming and not outgoing and not row.get("to_inventory_status"):
             row.to_inventory_status = entry_status(row.item_code)
-        # Transfers: the status comes from the batch in the source warehouse and is kept on
-        # arrival (FAL #15; enforced by guard_transfer_status).
-        if incoming and outgoing:
-            status = _default_transfer_status(row)
-            if status:
-                row.inventory_status = status
-            row.to_inventory_status = row.get("inventory_status")
         # Manufacture consumes usable (Released / Conditional Released / flagged-Quarantine) stock
         if is_manufacture and outgoing and not incoming and not row.get("is_finished_item") \
                 and not row.get("inventory_status"):
