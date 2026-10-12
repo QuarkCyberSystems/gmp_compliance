@@ -226,7 +226,7 @@ SHIPPING_LABEL_HTML = (r"""
   <table style="width:100%;border-collapse:collapse;font-size:8pt;margin-top:1.5mm;">
     <tr>
       <td style="width:16mm;text-align:center;vertical-align:top;">
-        <img src="/assets/medo_compliance/images/fal_logo.png" style="width:11mm;"/>
+        <img src="/assets/medo_compliance/images/fal_logo.jpg" style="width:12mm;height:12mm;object-fit:contain;"/>
         <div style="font-weight:bold;font-size:7.5pt;white-space:nowrap;">FAL Duiven BV</div>
       </td>
       <td style="vertical-align:top;line-height:1.4;padding-left:2mm;">
