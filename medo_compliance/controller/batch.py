@@ -246,3 +246,29 @@ def guard_batch_dates(doc, event=None):
 			  "batch dates (remarks and e-signature required).").format(", ".join(changed), frappe.bold(doc.name)),
 			title=_("Batch Dates Locked"),
 		)
+
+
+def equivalent_uom(item_code):
+	"""(uom, factor) for showing a batch qty in the item's alternate UOM, e.g. Kg -> THO.
+	Same rule as the Work Order print ('equivalent to'): the first UOM row in the item's
+	conversion table that is not the stock UOM. factor = alternate units per stock unit
+	(UOM Conversion Detail.conversion_factor, as the WO print uses it). (None, 0) if none."""
+	stock_uom = frappe.db.get_value("Item", item_code, "stock_uom")
+	rows = frappe.get_all(
+		"UOM Conversion Detail",
+		filters={"parent": item_code, "parenttype": "Item", "uom": ["!=", stock_uom]},
+		fields=["uom", "conversion_factor"], order_by="idx asc", limit=1,
+	)
+	return (rows[0].uom, flt(rows[0].conversion_factor)) if rows else (None, 0.0)
+
+
+def set_equivalent_uom(doc, event=None):
+	"""Stamp the alternate UOM + factor on the batch (FAL feedback #13: show the Kg -> THO
+	equivalent on the batch). The equivalent qty itself is a virtual field (batch_qty x factor),
+	so it always follows the live batch qty."""
+	if doc.get("custom_equivalent_uom") or not doc.get("item"):
+		return
+	uom, factor = equivalent_uom(doc.item)
+	if uom:
+		doc.custom_equivalent_uom = uom
+		doc.custom_equivalent_factor = factor

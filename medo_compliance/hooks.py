@@ -41,6 +41,7 @@ doctype_js = {"Item": "public/item.js",
               "Purchase Receipt": "public/purchase_receipt.js",
               "Material Request": "public/material_request.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+doctype_list_js = {"Batch": "public/batch_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -162,7 +163,10 @@ doc_events = {
 	"Batch": {
 		"after_insert": ["medo_compliance.controller.batch.set_lot_number", "medo_compliance.controller.batch.set_customer_name"],
 		# Dates change only via Inventory Status Change once the batch exists.
-		"validate": "medo_compliance.controller.batch.guard_batch_dates",
+		"validate": [
+			"medo_compliance.controller.batch.guard_batch_dates",
+			"medo_compliance.controller.batch.set_equivalent_uom",
+		],
 	},
 	"Pick List": {
 		"before_validate": "medo_compliance.controller.pick_list.apply_warehouse_exclusions"
@@ -344,6 +348,9 @@ fixtures = [
 					'Batch-custom_item_group',
 					'Batch-custom_uom',
 					'Batch-custom_self_life',
+					'Batch-custom_equivalent_qty',
+					'Batch-custom_equivalent_uom',
+					'Batch-custom_equivalent_factor',
 					'Purchase Order Item-custom_supplier_status',
 					'Purchase Receipt Item-custom_supplier_status',
 					'BOM-custom_approved_user',

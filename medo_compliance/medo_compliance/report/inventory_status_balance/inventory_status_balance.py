@@ -40,6 +40,9 @@ def get_columns():
         {"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 130},
         {"label": _("Qty"), "fieldname": "qty", "fieldtype": "Float", "width": 100, "precision": 3},
         {"label": _("UoM"), "fieldname": "uom", "fieldtype": "Data", "width": 80},
+        # FAL feedback #13: the qty in the item's alternate UOM (e.g. Kg -> THO)
+        {"label": _("Equivalent Qty"), "fieldname": "equivalent_qty", "fieldtype": "Float", "width": 120, "precision": 2},
+        {"label": _("Equivalent UoM"), "fieldname": "equivalent_uom", "fieldtype": "Data", "width": 100},
     ]
 
 
@@ -71,8 +74,23 @@ def get_data(filters):
     item_codes = list({r.item_code for r in rows})
     meta = {i.name: i for i in frappe.get_all(
         "Item", filters={"name": ["in", item_codes or [""]]}, fields=["name", "item_name", "stock_uom"])}
+    # Alternate UOM per batch (stamped on the batch), falling back to the item's rule for
+    # batchless stock -- same rule as the Work Order print.
+    from medo_compliance.controller.batch import equivalent_uom
+    batch_eq = {b.name: (b.custom_equivalent_uom, b.custom_equivalent_factor) for b in frappe.get_all(
+        "Batch", filters={"name": ["in", list({r.batch for r in rows if r.batch}) or [""]]},
+        fields=["name", "custom_equivalent_uom", "custom_equivalent_factor"])}
+    item_eq = {}
     for r in rows:
         info = meta.get(r.item_code)
         r["item_name"] = info.item_name if info else None
         r["uom"] = info.stock_uom if info else None
+        uom, factor = batch_eq.get(r.batch) or (None, 0)
+        if not uom:
+            if r.item_code not in item_eq:
+                item_eq[r.item_code] = equivalent_uom(r.item_code)
+            uom, factor = item_eq[r.item_code]
+        if uom and factor:
+            r["equivalent_qty"] = (r.qty or 0) * factor
+            r["equivalent_uom"] = uom
     return rows
