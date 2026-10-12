@@ -990,5 +990,53 @@
   "property_type": "Small Text",
   "row_name": null,
   "value": "eval:doc.s_warehouse && doc.t_warehouse"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Batch",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "manufacturing_date",
+  "is_system_generated": 0,
+  "modified": "2026-10-12 14:38:50.811207",
+  "module": null,
+  "name": "Batch-manufacturing_date-read_only_depends_on",
+  "property": "read_only_depends_on",
+  "property_type": "Small Text",
+  "row_name": null,
+  "value": "eval:!doc.__islocal"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Batch",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "expiry_date",
+  "is_system_generated": 0,
+  "modified": "2026-10-12 14:38:51.291882",
+  "module": null,
+  "name": "Batch-expiry_date-read_only_depends_on",
+  "property": "read_only_depends_on",
+  "property_type": "Small Text",
+  "row_name": null,
+  "value": "eval:!doc.__islocal"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Batch",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "custom_retesting_date",
+  "is_system_generated": 0,
+  "modified": "2026-10-12 14:38:51.313025",
+  "module": null,
+  "name": "Batch-custom_retesting_date-read_only_depends_on",
+  "property": "read_only_depends_on",
+  "property_type": "Small Text",
+  "row_name": null,
+  "value": "eval:!doc.__islocal"
  }
 ]

@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 from frappe.utils import today, getdate, now_datetime, flt, cint
 from frappe.utils.password import check_password
 from frappe.exceptions import AuthenticationError
@@ -90,6 +91,7 @@ def set_lot_number(self, event):
 				self.custom_retesting_date = row.get("custom_retesting_date")
 				if row.get("custom_assay_percent"):
 					self.custom_assay_percentage = row.get("custom_assay_percent")
+		self.flags.allow_batch_date_change = True  # system-derived dates at creation
 		self.save(ignore_permissions=True)
 
 	if self.reference_doctype == "Stock Entry" and self.reference_name:
@@ -98,6 +100,7 @@ def set_lot_number(self, event):
 			for row in se.items:
 				if self.item == row.get("item_code") and row.get("custom_assay_percent"):
 					self.custom_assay_percentage = row.get("custom_assay_percent")
+			self.flags.allow_batch_date_change = True  # system-derived dates at creation
 			self.save(ignore_permissions=True)
 				
 
@@ -163,6 +166,7 @@ def set_customer_name(self, event):
 				if retest_days:
 					self.custom_retesting_date = self.manufacturing_date + timedelta(days=retest_days)
 				
+			self.flags.allow_batch_date_change = True  # system-derived dates at creation
 			self.save(ignore_permissions=True)
 			frappe.db.set_value("Work Order", wo.name, {
 				"custom_assigned_batch": self.name,
@@ -219,3 +223,26 @@ def validate_password1(passcode, dt, dn, actions):
 			
 				
 				
+
+
+BATCH_DATE_FIELDS = ("manufacturing_date", "expiry_date", "custom_retesting_date")
+
+
+def guard_batch_dates(doc, event=None):
+	"""Batch manufacturing / expiry / retesting dates are GMP data: once the batch exists they
+	change only through an Inventory Status Change (QC/QP, remarks, e-signature, audit trail)
+	or the system code that derives them (receipt / Work Order dispensing), which sets
+	flags.allow_batch_date_change. A direct edit on the Batch form is refused."""
+	if doc.is_new() or doc.flags.get("allow_batch_date_change"):
+		return
+	before = doc.get_doc_before_save()
+	if not before:
+		return
+	changed = [doc.meta.get_label(f) for f in BATCH_DATE_FIELDS
+	           if str(doc.get(f) or "") != str(before.get(f) or "")]
+	if changed:
+		frappe.throw(
+			_("{0} of batch {1} cannot be edited here. Use an Inventory Status Change to change "
+			  "batch dates (remarks and e-signature required).").format(", ".join(changed), frappe.bold(doc.name)),
+			title=_("Batch Dates Locked"),
+		)

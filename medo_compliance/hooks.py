@@ -160,7 +160,9 @@ doc_events = {
 		"on_update": "medo_compliance.controller.item.sync_ssl_item_fields",
 	},
 	"Batch": {
-		"after_insert": ["medo_compliance.controller.batch.set_lot_number", "medo_compliance.controller.batch.set_customer_name"]
+		"after_insert": ["medo_compliance.controller.batch.set_lot_number", "medo_compliance.controller.batch.set_customer_name"],
+		# Dates change only via Inventory Status Change once the batch exists.
+		"validate": "medo_compliance.controller.batch.guard_batch_dates",
 	},
 	"Pick List": {
 		"before_validate": "medo_compliance.controller.pick_list.apply_warehouse_exclusions"
@@ -438,6 +440,10 @@ fixtures = [
 					'Stock Reservation Entry-voucher_type-options',
 					# FAL #15: on a transfer the target status always equals the source status.
 					'Stock Entry Detail-to_inventory_status-read_only_depends_on',
+					# Batch dates are read-only once saved (changed via Inventory Status Change).
+					'Batch-manufacturing_date-read_only_depends_on',
+					'Batch-expiry_date-read_only_depends_on',
+					'Batch-custom_retesting_date-read_only_depends_on',
 				]
 			]
 		],

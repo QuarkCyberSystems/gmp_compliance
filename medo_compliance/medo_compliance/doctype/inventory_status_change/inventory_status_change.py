@@ -211,6 +211,7 @@ class InventoryStatusChange(Document):
         if changed:
             batch = frappe.get_doc("Batch", self.batch_no)
             batch.update(changed)
+            batch.flags.allow_batch_date_change = True  # the controlled path (guard_batch_dates)
             batch.save(ignore_permissions=True)
 
     def validate_transition_rules(self):
