@@ -183,8 +183,11 @@ SHIPPING_LABEL_HTML = (r"""
               <td style="font-weight:bold;">{{ s.get('item_name') or doc.item_code or '' }}</td></tr>
           <tr><td style="padding-right:5mm;">BATCH No.</td>
               <td style="font-weight:bold;">{{ doc.batch or '' }}</td></tr>
-          <tr><td style="padding-right:5mm;white-space:nowrap;">SALES ORDER No.</td>
-              <td>{{ s.get('sales_order') or '' }}</td></tr>
+          {#- Customer's PO number from the Sales Order (FAL, 12-10-2026); labels printed before the
+              snapshot carried it look it up from the Sales Order. -#}
+          {%- set customer_po = s.get('customer_po') or (frappe.db.get_value('Sales Order', s.get('sales_order'), 'po_no') if s.get('sales_order') else '') -%}
+          <tr><td style="padding-right:5mm;white-space:nowrap;">PURCHASE ORDER No.</td>
+              <td>{{ customer_po or '' }}</td></tr>
         </table>
       </td>
       <td style="vertical-align:top;text-align:right;width:24mm;">

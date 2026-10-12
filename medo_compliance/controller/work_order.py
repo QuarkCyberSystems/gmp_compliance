@@ -296,6 +296,8 @@ def print_wo_labels(work_order, label_type, count, production_stage=None, reprin
         "storage_conditions": item_master.get("custom_storage_conditions"),
         # shipping mockup order line ("rename Purchase Order to Sales Order" per the minutes)
         "sales_order": wo.get("sales_order"),
+        # Shipping label prints the CUSTOMER's PO number from the Sales Order (FAL, 12-10-2026)
+        "customer_po": frappe.db.get_value("Sales Order", wo.sales_order, "po_no") if wo.get("sales_order") else None,
     }
     res = print_labels(
         reference_doctype="Work Order",
