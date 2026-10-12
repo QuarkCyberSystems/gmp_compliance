@@ -2661,7 +2661,7 @@
   "name": "Batch-custom_equivalent_qty",
   "no_copy": 0,
   "non_negative": 0,
-  "options": "(doc.batch_qty or 0) * (doc.custom_equivalent_factor or 0)",
+  "options": null,
   "permlevel": 0,
   "placeholder": null,
   "precision": "2",

@@ -135,7 +135,9 @@ override_doctype_class = {
 	# Enforce Released/Conditional-Released + FEFO batch selection after ERPNext's status-blind auto-pick.
 	"Pick List": "medo_compliance.controller.pick_list.MedoPickList",
 	# Allow consuming against draft (un-submitted) BOMs by relaxing validate_bom.
-	"Stock Entry": "medo_compliance.override_files.stock_entry.CustomStockEntry"
+	"Stock Entry": "medo_compliance.override_files.stock_entry.CustomStockEntry",
+	# Equivalent-qty virtual field (batch qty in the item's alternate UOM).
+	"Batch": "medo_compliance.override_files.batch.CustomBatch",
 }
 
 # Document Events

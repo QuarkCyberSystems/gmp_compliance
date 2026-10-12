@@ -5,12 +5,12 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 def execute():
 	"""FAL feedback #13: show a batch's qty in the item's alternate UOM (e.g. Kg -> THO) on the
 	Batch form, Batch list and Inventory Status Balance. Creates the fields and backfills the
-	UOM + factor on existing batches; the equivalent qty is virtual (batch_qty x factor)."""
+	UOM + factor on existing batches; the equivalent qty is virtual (batch_qty x factor, computed by
+	override_files.batch.CustomBatch)."""
 	create_custom_fields({
 		"Batch": [
 			{"fieldname": "custom_equivalent_qty", "label": "Equivalent Qty", "fieldtype": "Float",
 			 "insert_after": "batch_qty", "read_only": 1, "is_virtual": 1, "precision": "2",
-			 "options": "(doc.batch_qty or 0) * (doc.custom_equivalent_factor or 0)",
 			 "depends_on": "eval:doc.custom_equivalent_uom",
 			 "description": "Batch qty in the item's alternate UOM (see Equivalent UOM)."},
 			{"fieldname": "custom_equivalent_uom", "label": "Equivalent UOM", "fieldtype": "Link",
