@@ -228,3 +228,36 @@ def get_batch_rows_for_entry(batch_no, warehouse=None):
 			out.append({"warehouse": r.warehouse, "status": r.status or None, "qty": qty})
 
 	return {"item_code": item_code, "item_name": item.item_name, "stock_uom": item.stock_uom, "rows": out}
+
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def search_batches_with_stock(doctype, txt, searchfield, start, page_len, filters):
+	"""Search for the Stock Entry 'Add by Batch' field: only batches that hold stock -- in the
+	Default Source Warehouse when one is set (filters.warehouse), else anywhere. Shows item, qty
+	and expiry. Direct-batch and bundle SLEs both count."""
+	warehouse = (filters or {}).get("warehouse")
+	params = {"txt": f"%{txt}%", "start": int(start), "page_len": int(page_len), "w": warehouse}
+	wh = "and sle.warehouse = %(w)s" if warehouse else ""
+	return frappe.db.sql(
+		f"""
+		select t.batch_no, b.item, concat(round(sum(t.q), 3), ' ', ifnull(i.stock_uom, '')),
+		       ifnull(date_format(b.expiry_date, '%%d/%%m/%%Y'), '')
+		from (
+			select sle.batch_no, sle.actual_qty q from `tabStock Ledger Entry` sle
+			where sle.is_cancelled = 0 and ifnull(sle.batch_no, '') != '' {wh}
+			union all
+			select sbe.batch_no, sbe.qty q from `tabStock Ledger Entry` sle
+			join `tabSerial and Batch Entry` sbe on sbe.parent = sle.serial_and_batch_bundle
+			where sle.is_cancelled = 0 and ifnull(sle.batch_no, '') = '' {wh}
+		) t
+		join `tabBatch` b on b.name = t.batch_no
+		left join `tabItem` i on i.name = b.item
+		where b.disabled = 0 and (t.batch_no like %(txt)s or b.item like %(txt)s or i.item_name like %(txt)s)
+		group by t.batch_no, b.item, i.stock_uom, b.expiry_date
+		having sum(t.q) > 0.0001
+		order by b.expiry_date is null, b.expiry_date, t.batch_no
+		limit %(start)s, %(page_len)s
+		""",
+		params,
+	)

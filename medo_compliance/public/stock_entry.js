@@ -10,6 +10,13 @@ frappe.ui.form.on("Stock Entry", {
     setup: function (frm) {
         // Transfer rows: the source status may only be one the row's batch actually holds in
         // the source warehouse (FAL feedback #15). Other rows keep the plain status list.
+        // Add by Batch: only batches holding stock -- in the Default Source Warehouse when set.
+        frm.set_query("custom_add_by_batch", function (doc) {
+            return {
+                query: "medo_compliance.controller.stock_entry.search_batches_with_stock",
+                filters: doc.from_warehouse ? { warehouse: doc.from_warehouse } : {},
+            };
+        });
         frm.set_query("inventory_status", "items", function (doc, cdt, cdn) {
             const row = locals[cdt][cdn];
             const held = (row._held_statuses || []);
