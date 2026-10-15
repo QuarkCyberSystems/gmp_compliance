@@ -449,6 +449,8 @@ fixtures = [
 					'Stock Reservation Entry-voucher_type-options',
 					# FAL #15: on a transfer the target status always equals the source status.
 					'Stock Entry Detail-to_inventory_status-read_only_depends_on',
+					# Pick-list staging transfers carry the Work Order: show the field when set.
+					'Stock Entry-work_order-depends_on',
 					# Batch dates are read-only once saved (changed via Inventory Status Change).
 					'Batch-manufacturing_date-read_only_depends_on',
 					'Batch-expiry_date-read_only_depends_on',

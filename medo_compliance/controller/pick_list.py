@@ -259,9 +259,12 @@ def create_stock_entry(pick_list):
 	se["purpose"] = "Material Transfer"
 	se["stock_entry_type"] = "Material Transfer"
 	se["to_warehouse"] = staging
-	# Strip the manufacture-specific fields so this is a clean location transfer (traceability to
-	# the WO is retained via the pick_list link). Keeps it off the transferred_qty path entirely.
-	for field in ("work_order", "from_bom", "bom_no", "fg_completed_qty",
+	# Strip the manufacture-specific fields so this is a clean location transfer that stays off the
+	# transferred_qty path. The Work Order link is KEPT for traceability (FAL request 15-10-2026):
+	# on a plain Material Transfer ERPNext keeps it but every WO qty/date roll-up -- and ours --
+	# counts only Material Transfer for Manufacture / Manufacture entries, so it changes no WO qty.
+	se["work_order"] = pl.get("work_order")
+	for field in ("from_bom", "bom_no", "fg_completed_qty",
 		"use_multi_level_bom", "inspection_required"):
 		se[field] = None
 

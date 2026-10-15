@@ -24,3 +24,4 @@ medo_compliance.patches.update_intermediate_label_stage_layout
 medo_compliance.patches.update_label_date_format
 medo_compliance.patches.add_batch_equivalent_qty
 medo_compliance.patches.update_shipping_label_customer_po #2026-10-12 + FAL hexagon logo
+medo_compliance.patches.backfill_pick_list_transfer_work_order
