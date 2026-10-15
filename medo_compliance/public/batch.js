@@ -17,19 +17,24 @@ frappe.ui.form.on('Batch', {
         const data = (r.message || []).filter(d => Math.abs(d.qty) > 0.0001);
         if (!data.length) return;  // non-GMP / no stock -> no section
         const section = frm.dashboard.add_section('', __('Inventory Status Balances'));
+        // Equivalent in the item's alternate UOM (e.g. Kg -> THO), from the factor stamped on the batch.
+        const eq_uom = frm.doc.custom_equivalent_uom, eq_factor = flt(frm.doc.custom_equivalent_factor);
+        const show_eq = !!(eq_uom && eq_factor);
         $(`<div class="row text-muted" style="font-size:11px;font-weight:600;border-bottom:1px solid var(--border-color);padding-bottom:4px;margin-bottom:4px;">
-             <div class="col-sm-4">${__('Warehouse')}</div>
+             <div class="col-sm-${show_eq ? 3 : 4}">${__('Warehouse')}</div>
              <div class="col-sm-3">${__('Status')}</div>
-             <div class="col-sm-3 text-right">${__('Qty')}</div>
-             <div class="col-sm-2">${__('UoM')}</div>
+             <div class="col-sm-2 text-right">${__('Qty')}</div>
+             <div class="col-sm-${show_eq ? 1 : 3}">${__('UoM')}</div>
+             ${show_eq ? `<div class="col-sm-3 text-right">${__('Equivalent')}</div>` : ''}
            </div>`).appendTo(section);
         data.forEach(d => {
             const color = STATUS_COLOR[d.status] || 'gray';
             $(`<div class="row" style="font-size:12px;padding:2px 0;">
-                 <div class="col-sm-4">${frappe.utils.escape_html(d.warehouse || '')}</div>
+                 <div class="col-sm-${show_eq ? 3 : 4}">${frappe.utils.escape_html(d.warehouse || '')}</div>
                  <div class="col-sm-3"><span class="indicator-pill ${color}">${frappe.utils.escape_html(d.status)}</span></div>
-                 <div class="col-sm-3 text-right">${format_number(d.qty)}</div>
-                 <div class="col-sm-2">${frappe.utils.escape_html(d.uom || '')}</div>
+                 <div class="col-sm-2 text-right">${format_number(d.qty)}</div>
+                 <div class="col-sm-${show_eq ? 1 : 3}">${frappe.utils.escape_html(d.uom || '')}</div>
+                 ${show_eq ? `<div class="col-sm-3 text-right">${format_number(d.qty * eq_factor, null, 2)} ${frappe.utils.escape_html(eq_uom)}</div>` : ''}
                </div>`).appendTo(section);
         });
         frm.dashboard.show();
