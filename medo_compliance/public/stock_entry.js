@@ -50,6 +50,65 @@ function medo_fill_transfer_status(frm, cdt, cdn) {
     });
 }
 
+// Batch-first entry (FAL request 15-10-2026): pick or scan a batch in "Add by Batch" and the
+// item, source warehouse, movable qty and inventory status come from the batch's stock. One row
+// per (warehouse, status) the batch holds; with a Default Source Warehouse only that warehouse.
+frappe.ui.form.on("Stock Entry", {
+    custom_add_by_batch(frm) {
+        const batch_no = frm.doc.custom_add_by_batch;
+        if (!batch_no) return;
+        frappe.call({
+            method: "medo_compliance.controller.stock_entry.get_batch_rows_for_entry",
+            args: { batch_no, warehouse: frm.doc.from_warehouse || null },
+            callback: (r) => {
+                frm.set_value("custom_add_by_batch", "");
+                const d = r.message || {};
+                const rows = d.rows || [];
+                if (!rows.length) {
+                    frappe.msgprint(__("Batch {0} has no movable stock{1}.", [batch_no,
+                        frm.doc.from_warehouse ? __(" in {0}", [frm.doc.from_warehouse]) : ""]));
+                    return;
+                }
+                const add = (picked) => {
+                    picked.forEach((x) => {
+                        // replace an empty trailing row instead of leaving it behind
+                        const blank = (frm.doc.items || []).find((it) => !it.item_code);
+                        const row = blank || frm.add_child("items");
+                        Object.assign(row, {
+                            item_code: d.item_code, item_name: d.item_name,
+                            uom: d.stock_uom, stock_uom: d.stock_uom, conversion_factor: 1,
+                            qty: x.qty, transfer_qty: x.qty,
+                            s_warehouse: x.warehouse, t_warehouse: frm.doc.to_warehouse || row.t_warehouse,
+                            use_serial_batch_fields: 1, batch_no: batch_no, serial_and_batch_bundle: null,
+                            inventory_status: x.status, to_inventory_status: frm.doc.to_warehouse ? x.status : null,
+                        });
+                    });
+                    frm.refresh_field("items");
+                    frappe.show_alert({ message: __("Added batch {0} ({1})", [batch_no, d.item_code]), indicator: "green" });
+                };
+                if (frm.doc.from_warehouse || new Set(rows.map((x) => x.warehouse)).size === 1) {
+                    add(rows);
+                    return;
+                }
+                // Batch sits in several warehouses: let the user choose which to move from.
+                const dlg = new frappe.ui.Dialog({
+                    title: __("Batch {0} — choose source", [batch_no]),
+                    fields: [{ fieldtype: "MultiCheck", fieldname: "pick", label: __("Warehouse / status / qty"),
+                        options: rows.map((x, i) => ({ label: `${x.warehouse} · ${x.status || __("Unclassified")} · ${format_number(x.qty, null, 3)} ${d.stock_uom}`, value: String(i) })) }],
+                    primary_action_label: __("Add"),
+                    primary_action: (v) => {
+                        const picked = (v.pick || []).map((i) => rows[+i]);
+                        if (!picked.length) return;
+                        dlg.hide();
+                        add(picked);
+                    },
+                });
+                dlg.show();
+            },
+        });
+    },
+});
+
 frappe.ui.form.on("Stock Entry Detail", {
     batch_no: medo_fill_transfer_status,
     s_warehouse: medo_fill_transfer_status,

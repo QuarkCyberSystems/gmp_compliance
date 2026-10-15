@@ -372,6 +372,7 @@ fixtures = [
 					'Material Request-custom_department',
 					'Purchase Receipt-custom_received_containers_section',
 					'Purchase Receipt-custom_received_containers',
+					'Stock Entry-custom_add_by_batch',
 				]
 			]
 		],

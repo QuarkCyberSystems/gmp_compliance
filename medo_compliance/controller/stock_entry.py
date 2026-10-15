@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 from frappe.utils import flt
 
 
@@ -172,3 +173,58 @@ def _copy_items_row(doc, row):
 	
 			
 			
+
+@frappe.whitelist()
+def get_batch_rows_for_entry(batch_no, warehouse=None):
+	"""Batch-first entry on a Stock Entry (FAL request 15-10-2026): given a batch (and optionally
+	the source warehouse), return the item and, per warehouse + inventory status, the qty the
+	batch holds there that can be moved -- the form adds one row per (warehouse, status).
+	Stock reserved for a Work Order (Stock Reservation Entries) is not offered."""
+	from medo_compliance.controller.inventory_status import usable_statuses
+
+	if not batch_no or not frappe.db.exists("Batch", batch_no):
+		frappe.throw(_("Batch {0} does not exist").format(batch_no))
+	item_code = frappe.db.get_value("Batch", batch_no, "item")
+	item = frappe.db.get_value("Item", item_code, ["item_name", "stock_uom"], as_dict=True)
+
+	rows = frappe.db.sql(
+		"""
+		select warehouse, status, sum(q) qty from (
+			select sle.warehouse, ifnull(sle.inventory_status, '') status, sle.actual_qty q
+			from `tabStock Ledger Entry` sle
+			where sle.batch_no = %(b)s and sle.is_cancelled = 0
+			union all
+			select sle.warehouse, ifnull(sle.inventory_status, '') status, sbe.qty q
+			from `tabStock Ledger Entry` sle
+			join `tabSerial and Batch Entry` sbe on sbe.parent = sle.serial_and_batch_bundle
+			where sbe.batch_no = %(b)s and sle.is_cancelled = 0
+			  and (sle.batch_no is null or sle.batch_no = '')
+		) t {wh} group by warehouse, status having sum(q) > 0.0001
+		""".format(wh="where warehouse = %(w)s" if warehouse else ""),
+		{"b": batch_no, "w": warehouse}, as_dict=True,
+	)
+
+	# Reserved qty per warehouse (reservations sit on usable stock): take it off the usable
+	# statuses first so the offered qty can actually be moved.
+	reserved = {r.warehouse: flt(r.qty) for r in frappe.db.sql(
+		"""
+		select sre.warehouse, sum(sb.qty - sb.delivered_qty) qty
+		from `tabStock Reservation Entry` sre
+		join `tabSerial and Batch Entry` sb on sb.parent = sre.name
+		where sb.batch_no = %s and sre.docstatus = 1 and sre.status not in ('Delivered', 'Cancelled')
+		group by sre.warehouse
+		""", (batch_no,), as_dict=True)}
+	order = list(usable_statuses(item_code))
+	rows.sort(key=lambda r: (r.warehouse, order.index(r.status) if r.status in order else 99))
+	out = []
+	for r in rows:
+		qty = flt(r.qty)
+		res = reserved.get(r.warehouse, 0.0)
+		if res > 0 and r.status in order:
+			take = min(res, qty)
+			qty -= take
+			reserved[r.warehouse] = res - take
+		if qty > 0.0001:
+			out.append({"warehouse": r.warehouse, "status": r.status or None, "qty": qty})
+
+	return {"item_code": item_code, "item_name": item.item_name, "stock_uom": item.stock_uom, "rows": out}
