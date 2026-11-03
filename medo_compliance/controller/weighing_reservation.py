@@ -76,7 +76,8 @@ def reserve_in_warehouse(work_order, item_code, batch_no, qty, warehouse, vouche
     from erpnext.stock.doctype.stock_reservation_entry.stock_reservation_entry import (
         get_sre_reserved_qty_for_voucher_detail_no,
     )
-    already = flt(get_sre_reserved_qty_for_voucher_detail_no("Work Order", work_order, voucher_detail_no))
+    # v16 added item_code as the first argument.
+    already = flt(get_sre_reserved_qty_for_voucher_detail_no(item_code, "Work Order", work_order, voucher_detail_no))
     sre = frappe.new_doc("Stock Reservation Entry")
     sre.update({
         "item_code": item_code, "warehouse": warehouse,

@@ -20,7 +20,8 @@ NUMBER_CARDS = [
     {
         # OPEN released WOs only -- still to do. Positive status list (Not Started / In Process)
         # cleanly excludes Completed, Closed, Stopped, Cancelled; docstatus=1 drops unsubmitted drafts.
-        "label": "Open Work Orders",
+        # Distinct name: ERPNext ships a standard "Open Work Orders" card that must not be overwritten.
+        "label": "Open GMP Work Orders",
         "document_type": "Work Order",
         "color": "#2490ef",
         "filters": [
@@ -36,7 +37,23 @@ NUMBER_CARDS = [
         "label": "Suppliers Pending Approval",
         "document_type": "Supplier Status",
         "color": "#fd7e14",
-        "filters": [["Supplier Status", "workflow_state", "in", ["Open", "Pending", "Submitted"]]],
+        # The Supplier Status workflow keeps its state in custom_estatus_ (workflow_state_field),
+        # not workflow_state -- filtering on workflow_state always counted 0.
+        "filters": [["Supplier Status", "custom_estatus_", "in", ["Open", "Pending", "Pending Update"]]],
+    },
+    {
+        # QA release backlog: lots holding Quarantine stock (received or produced, not yet released).
+        "label": "Batches Awaiting QC Release",
+        "document_type": "Batch",
+        "color": "#e03636",
+        "method": "medo_compliance.controller.dashboard.batches_awaiting_release",
+    },
+    {
+        # Shelf-life risk: lots with stock whose expiry or retest date is within 90 days.
+        "label": "Expiry / Retest Due ≤ 90 days",
+        "document_type": "Batch",
+        "color": "#7c4dff",
+        "method": "medo_compliance.controller.dashboard.batches_expiring_or_retest_due",
     },
     {
         "label": "Draft Status Changes",
@@ -136,17 +153,28 @@ def _install_number_cards():
         if not frappe.db.exists("DocType", c["document_type"]):
             continue
         existing = frappe.db.exists("Number Card", {"label": c["label"]})
+        if existing and frappe.db.get_value("Number Card", existing, "is_standard") and \
+                frappe.db.get_value("Number Card", existing, "module") != MODULE:
+            # Another app's standard card with the same label -- never overwrite it.
+            frappe.throw(f"Number Card {existing} belongs to another app; rename the GMP card.")
         doc = frappe.get_doc("Number Card", existing) if existing else frappe.new_doc("Number Card")
         doc.update({
             "label": c["label"],
-            "type": "Document Type",
             "document_type": c["document_type"],
-            "function": "Count",
-            "filters_json": json.dumps(c["filters"]),
             "is_public": 1,
             "show_percentage_stats": 0,
             "color": c.get("color"),
+            # Counts, not money: a new card defaults currency to the company's, and the widget then
+            # renders any value as currency (e.g. "1.00 AED").
+            "currency": None,
         })
+        if c.get("method"):
+            # Custom card: the value comes from a whitelisted method (controller/dashboard.py);
+            # document_type still gates who may see it.
+            doc.update({"type": "Custom", "method": c["method"], "module": MODULE})
+        else:
+            doc.update({"type": "Document Type", "function": "Count",
+                        "filters_json": json.dumps(c["filters"])})
         doc.save(ignore_permissions=True)
         names.append(doc.name)
     return names
@@ -167,6 +195,7 @@ def install():
     ws.public = 1
     ws.is_hidden = 0
     ws.icon = "shield"
+    ws.type = "Workspace"  # v16: mandatory
     ws.sequence_id = 1.0
     ws.set("links", [])
     ws.set("shortcuts", [])
@@ -178,7 +207,7 @@ def install():
     # KPI row
     for n in card_names:
         ws.append("number_cards", {"label": n, "number_card_name": n})
-        content.append(_block("number_card", {"number_card_name": n, "col": 3}))
+        content.append(_block("number_card", {"number_card_name": n, "col": 4}))
     if card_names:
         content.append(_block("spacer", {"col": 12}))
 

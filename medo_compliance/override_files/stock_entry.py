@@ -31,7 +31,7 @@ class CustomStockEntry(StockEntry):
 			ops = frappe.get_all(
 				"Work Order Operation",
 				filters={"parent": self.work_order},
-				fields=["max(process_loss_qty) as process_loss_qty"],
+				fields=[{"MAX": "process_loss_qty", "as": "process_loss_qty"}],  # v16: no SQL-function strings
 			)
 			if not flt(ops and ops[0].process_loss_qty):
 				# keep the declared loss; still derive the percentage like core does
@@ -68,7 +68,7 @@ def _validate_bom_no_allow_draft(item, bom_no):
 		for d in bom.items:
 			if d.item_code.lower() == item.lower():
 				rm_item_exists = True
-		for d in bom.scrap_items:
+		for d in bom.secondary_items:  # v16: BOM.scrap_items was renamed secondary_items
 			if d.item_code.lower() == item.lower():
 				rm_item_exists = True
 		if (

@@ -4,7 +4,27 @@ app_publisher = "Quark Cyber Systems FZC"
 app_description = "Medo Compliance"
 app_email = "support@quarkcs.com"
 app_license = "mit"
-# required_apps = []
+required_apps = ["erpnext"]
+
+# Desk navigation (v16): own tile on the Apps screen, landing on the GMP Compliance workspace.
+# The tile's rail is the Dock record in dock/medo_compliance/, which opens the
+# "GMP Compliance" Sidebar (medo_compliance/sidebar/gmp_compliance/).
+app_logo_url = "/assets/medo_compliance/images/gmp-compliance-logo.svg"
+app_home = "/desk/gmp-compliance"
+
+add_to_apps_screen = [
+	{
+		"name": app_name,
+		"logo": app_logo_url,
+		"title": "GMP Compliance",
+		"route": app_home,
+		"has_permission": "erpnext.check_app_permission",
+		"sequence_id": 2,
+	}
+]
+
+# Module icons used by the dock entry and sidebar header (icon-gmp-shield-soft / -duotone).
+app_include_icons = ["/assets/medo_compliance/icons/gmp-icons.svg"]
 
 # Includes in <head>
 # ------------------
@@ -194,6 +214,8 @@ doc_events = {
 		# Cancel the received-container label sets with the receipt, so stale labels can't
 		# be scanned at dispensing. (BSB-wipe retired: status lives in the stock ledger.)
 		"on_cancel": "medo_compliance.controller.purchase_receipt.cancel_container_labels",
+		# v16 creates auto-numbered batches during on_submit, after the before_submit hooks.
+		"on_submit": "medo_compliance.controller.purchase_receipt.sync_batches_after_submit",
 	},
 	"Manufacturer":{
 		"onload": "medo_compliance.controller.manufacturer.address_and_contact",

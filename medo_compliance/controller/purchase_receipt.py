@@ -214,6 +214,33 @@ def populate_received_containers(self, event):
 	self.flags.ignore_validate_update_after_submit = True
 
 
+def sync_batches_after_submit(self, event):
+	"""On submit: repeat the batch backfill and container population once batches exist.
+
+	ERPNext v16 creates auto-numbered batches (and their Serial and Batch Bundle) inside
+	PurchaseReceipt.on_submit -- after the before_submit hooks above have already run -- so on a
+	receipt whose batches are auto-created those hooks see no batch and leave both the row's
+	batch_no and the received-container table empty. This runs after the core on_submit, picks
+	up the new batches, and writes the result straight to the database (the document itself
+	is already saved). Idempotent: rows that already have a batch / container are skipped."""
+	from types import SimpleNamespace
+
+	for row in self.items:
+		before = row.batch_no
+		# The bundle is written with db_set during core on_submit; the in-memory row lacks it.
+		if not row.get("serial_and_batch_bundle"):
+			row.serial_and_batch_bundle = frappe.db.get_value(row.doctype, row.name, "serial_and_batch_bundle")
+		backfill_batch_no_from_bundle(SimpleNamespace(items=[row]), event)
+		if row.batch_no and row.batch_no != before:
+			row.db_set("batch_no", row.batch_no, update_modified=False)
+
+	existing = {r.pr_item for r in (self.get("custom_received_containers") or [])}
+	populate_received_containers(self, event)
+	for c in self.get("custom_received_containers") or []:
+		if c.pr_item not in existing:
+			c.db_insert()
+
+
 def validate_dataloggers(self, event):
 	"""Check datalogger count on Purchase Receipt against Supplier's requirement."""
 	if not self.supplier:

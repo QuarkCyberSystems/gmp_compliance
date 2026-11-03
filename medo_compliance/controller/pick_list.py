@@ -110,11 +110,18 @@ def enforce_released_fefo(pick_list):
 		# Honour EVERY planned lot first (in WO-row order, each capped at its planned slice),
 		# then FEFO for any remainder. A planned lot that isn't usable (Quarantine / expired /
 		# no stock) is skipped with a warning and its slice falls through to FEFO.
+		# `needed` is ERPNext's ledger-rounded pick qty while planned slices are the raw (up to
+		# 9dp, assay-derived) required_qty, so they can differ by less than one ledger quantum.
+		# Such a sub-quantum remainder must not become its own FEFO line (it rounds to 0 and the
+		# Pick List is rejected with "Qty is mandatory"): it stays with the planned lot.
+		from medo_compliance.controller.qty_precision import qty_eps
+
+		eps = qty_eps()
 		usable_left = {t[0]: flt(t[2]) for t in usable}
 		allocation = []
 		remaining = needed
 		for preset, planned_qty in preset_lots_for.get(item_code, []):
-			if remaining <= 1e-7:
+			if remaining <= eps:
 				break
 			avail = flt(usable_left.get(preset, 0.0))
 			if avail <= 0:
@@ -125,12 +132,14 @@ def enforce_released_fefo(pick_list):
 				)
 				continue
 			take = min(remaining, avail, planned_qty if planned_qty > 0 else remaining)
+			if 0 < remaining - take <= eps and avail >= remaining:
+				take = remaining  # absorb the sub-quantum rounding remainder (see above)
 			if take > 0:
 				allocation.append((preset, take))
 				usable_left[preset] = avail - take
 				remaining -= take
 		for batch, _expiry, _available in usable:
-			if remaining <= 1e-7:
+			if remaining <= eps:
 				break
 			left = flt(usable_left.get(batch, 0.0))
 			take = min(remaining, left)

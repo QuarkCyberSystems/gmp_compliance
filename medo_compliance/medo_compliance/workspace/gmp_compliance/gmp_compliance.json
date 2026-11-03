@@ -1,7 +1,7 @@
 {
  "charts": [],
- "content": "[{\"id\":\"gmpblk1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>GMP Compliance</b></span>\",\"col\":12}},{\"id\":\"gmpblk2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Open Work Orders\",\"col\":3}},{\"id\":\"gmpblk3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Suppliers Pending Approval\",\"col\":3}},{\"id\":\"gmpblk4\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Draft Status Changes\",\"col\":3}},{\"id\":\"gmpblk5\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"E-Signatures Captured\",\"col\":3}},{\"id\":\"gmpblk6\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"gmpblk7\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Quick Access</b></span>\",\"col\":12}},{\"id\":\"gmpblk8\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Dispensing Queue\",\"col\":3}},{\"id\":\"gmpblk9\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Inventory Status Balance\",\"col\":3}},{\"id\":\"gmpblk10\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Batch\",\"col\":3}},{\"id\":\"gmpblk11\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Signature Log\",\"col\":3}},{\"id\":\"gmpblk12\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"gmpblk13\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Operations</b></span>\",\"col\":12}},{\"id\":\"gmpblk14\",\"type\":\"card\",\"data\":{\"card_name\":\"Production\",\"col\":4}},{\"id\":\"gmpblk15\",\"type\":\"card\",\"data\":{\"card_name\":\"Dispensing & Weighing\",\"col\":4}},{\"id\":\"gmpblk16\",\"type\":\"card\",\"data\":{\"card_name\":\"Batch & Release\",\"col\":4}},{\"id\":\"gmpblk17\",\"type\":\"card\",\"data\":{\"card_name\":\"Inventory Status (GMP)\",\"col\":4}},{\"id\":\"gmpblk18\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Quality &amp; Suppliers</b></span>\",\"col\":12}},{\"id\":\"gmpblk19\",\"type\":\"card\",\"data\":{\"card_name\":\"Supplier Qualification\",\"col\":4}},{\"id\":\"gmpblk20\",\"type\":\"card\",\"data\":{\"card_name\":\"Specifications & Testing\",\"col\":4}},{\"id\":\"gmpblk21\",\"type\":\"card\",\"data\":{\"card_name\":\"Labels & Audit\",\"col\":4}},{\"id\":\"gmpblk22\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Configuration</b></span>\",\"col\":12}},{\"id\":\"gmpblk23\",\"type\":\"card\",\"data\":{\"card_name\":\"Configuration\",\"col\":4}}]",
- "creation": "2026-06-26 10:43:15.391319",
+ "content": "[{\"id\": \"gmpblk1\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eGMP Compliance\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"gmpblk2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open GMP Work Orders\", \"col\": 4}}, {\"id\": \"gmpblk3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Suppliers Pending Approval\", \"col\": 4}}, {\"id\": \"gmpblk4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Batches Awaiting QC Release\", \"col\": 4}}, {\"id\": \"gmpblk5\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Expiry / Retest Due \\u2264 90 days\", \"col\": 4}}, {\"id\": \"gmpblk6\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Draft Status Changes\", \"col\": 4}}, {\"id\": \"gmpblk7\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"E-Signatures Captured\", \"col\": 4}}, {\"id\": \"gmpblk8\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"gmpblk9\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eQuick Access\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"gmpblk10\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Dispensing Queue\", \"col\": 3}}, {\"id\": \"gmpblk11\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Inventory Status Balance\", \"col\": 3}}, {\"id\": \"gmpblk12\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Batch\", \"col\": 3}}, {\"id\": \"gmpblk13\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Signature Log\", \"col\": 3}}, {\"id\": \"gmpblk14\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"gmpblk15\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eOperations\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"gmpblk16\", \"type\": \"card\", \"data\": {\"card_name\": \"Production\", \"col\": 4}}, {\"id\": \"gmpblk17\", \"type\": \"card\", \"data\": {\"card_name\": \"Dispensing & Weighing\", \"col\": 4}}, {\"id\": \"gmpblk18\", \"type\": \"card\", \"data\": {\"card_name\": \"Batch & Release\", \"col\": 4}}, {\"id\": \"gmpblk19\", \"type\": \"card\", \"data\": {\"card_name\": \"Inventory Status (GMP)\", \"col\": 4}}, {\"id\": \"gmpblk20\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eQuality &amp; Suppliers\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"gmpblk21\", \"type\": \"card\", \"data\": {\"card_name\": \"Supplier Qualification\", \"col\": 4}}, {\"id\": \"gmpblk22\", \"type\": \"card\", \"data\": {\"card_name\": \"Specifications & Testing\", \"col\": 4}}, {\"id\": \"gmpblk23\", \"type\": \"card\", \"data\": {\"card_name\": \"Labels & Audit\", \"col\": 4}}, {\"id\": \"gmpblk24\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eConfiguration\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"gmpblk25\", \"type\": \"card\", \"data\": {\"card_name\": \"Configuration\", \"col\": 4}}]",
+ "creation": "2026-11-03 23:14:34.974960",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
@@ -325,18 +325,26 @@
    "type": "Link"
   }
  ],
- "modified": "2026-10-07 14:49:04.847011",
- "modified_by": "rob.samson@falduiven.com",
+ "modified": "2026-11-04 00:42:29.331300",
+ "modified_by": "Administrator",
  "module": "Medo Compliance",
  "name": "GMP Compliance",
  "number_cards": [
   {
-   "label": "Open Work Orders",
-   "number_card_name": "Open Work Orders"
+   "label": "Open GMP Work Orders",
+   "number_card_name": "Open GMP Work Orders"
   },
   {
    "label": "Suppliers Pending Approval",
    "number_card_name": "Suppliers Pending Approval"
+  },
+  {
+   "label": "Batches Awaiting QC Release",
+   "number_card_name": "Batches Awaiting QC Release"
+  },
+  {
+   "label": "Expiry / Retest Due \u2264 90 days",
+   "number_card_name": "Expiry / Retest Due \u2264 90 days"
   },
   {
    "label": "Draft Status Changes",
@@ -365,6 +373,7 @@
    "doc_view": "",
    "label": "Inventory Status Balance",
    "link_to": "Inventory Status Balance",
+   "report_ref_doctype": "Batch",
    "type": "Report"
   },
   {
@@ -382,5 +391,7 @@
    "type": "DocType"
   }
  ],
- "title": "GMP Compliance"
+ "standard": 0,
+ "title": "GMP Compliance",
+ "type": "Workspace"
 }

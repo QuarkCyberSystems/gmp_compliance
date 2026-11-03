@@ -1033,7 +1033,14 @@ def create_final_manufacture_entry(work_order, produced_qty):
 def _align_fg_rows_to_declared(se, produced_qty):
     """See create_final_manufacture_entry: make the FG row(s)' batch data carry exactly the
     declared produced qty."""
-    for fg in [r for r in se.items if r.get("is_finished_item")]:
+    fg_rows = [r for r in se.items if r.get("is_finished_item")]
+    # v16 no longer reduces the FG row by the process loss itself: validate_fg_completed_qty
+    # throws unless fg_completed_qty == FG row qty + process_loss_qty, so set the row to the
+    # declared qty here (single FG row -- the only shape make_stock_entry builds for a WO).
+    if len(fg_rows) == 1:
+        fg_rows[0].qty = flt(produced_qty)
+        fg_rows[0].transfer_qty = flt(produced_qty) * flt(fg_rows[0].conversion_factor or 1)
+    for fg in fg_rows:
         if not fg.get("serial_and_batch_bundle"):
             continue
         bundle_name = fg.serial_and_batch_bundle

@@ -102,3 +102,12 @@ frappe.ui.form.on("Item", {
         }          
     }
 });
+// "Is RnD" used to default via `eval:doc.custom_category == 'R&D'`; v16 rejects eval defaults on
+// Check fields, so mirror it here: on a new Item, the flag follows the category.
+frappe.ui.form.on("Item", {
+    custom_category(frm) {
+        if (frm.is_new()) {
+            frm.set_value("custom_is_rnd", frm.doc.custom_category === "R&D" ? 1 : 0);
+        }
+    },
+});

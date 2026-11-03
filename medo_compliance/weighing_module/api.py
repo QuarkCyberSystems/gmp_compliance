@@ -133,6 +133,10 @@ def get_weighing_scales():
     """Active weighing scales with their capacity bounds, for the dispensing station's
     scale selector + capacity check (spec: the scale is selected by the quantities to be
     dispensed; if it can't accept the kg, the system errors and asks to change scale)."""
+    # The scale master lived in the retired 'medochemie' app and was not moved with the console.
+    # Without it the station skips the capacity check (see check_scale_capacity) instead of failing.
+    if not frappe.db.exists("DocType", "Weighing Scale Configuration Entry"):
+        return []
     return frappe.get_all(
         "Weighing Scale Configuration Entry",
         filters={"active": 1},
@@ -503,7 +507,7 @@ def _guard_over_dispense(work_order, item_code, weighted_qty):
         frappe.throw(_("Weighed quantity must be greater than zero."))
     rows = frappe.get_all(
         "Work Order Item", filters={"parent": work_order, "item_code": item_code},
-        fields=["sum(required_qty) as req", "sum(transferred_qty) as trans"],
+        fields=[{"SUM": "required_qty", "as": "req"}, {"SUM": "transferred_qty", "as": "trans"}],  # v16: no SQL-function strings
     ) or [{}]
     required = flt(rows[0].get("req"))
     already = flt(rows[0].get("trans"))
@@ -569,7 +573,7 @@ def save_weighed_item(job_card_name=None, item_code=None, batch_no=None, weighte
     transferred = flt((frappe.db.get_all(
         "Work Order Item",
         filters={"parent": wo_name, "item_code": item_code},
-        fields=["sum(transferred_qty) as t"],
+        fields=[{"SUM": "transferred_qty", "as": "t"}],  # v16: no SQL-function strings
     ) or [{}])[0].get("t") or 0)
     return {"success": True, "error": None, "stock_entry": se_name,
             "weighted_qty": (flt(row.weighted_qty) if job_card is not None else transferred),

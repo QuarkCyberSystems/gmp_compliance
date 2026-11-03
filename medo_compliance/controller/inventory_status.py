@@ -422,7 +422,7 @@ def guard_manufacturing_consumption_status(doc, event=None):
     for row in doc.get("items") or []:
         if not row.get("s_warehouse"):
             continue  # only outgoing (issued/consumed) legs
-        if row.get("is_finished_item") or row.get("is_scrap_item"):
+        if row.get("is_finished_item") or row.get("is_scrap_item") or row.get("secondary_item_type"):  # v16: secondary_item_type
             continue
         if not is_gmp_item(row.get("item_code")):
             continue
