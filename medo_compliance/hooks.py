@@ -12,6 +12,8 @@ app_license = "mit"
 # include js, css files in header of desk.html
 # app_include_css = "/assets/medo_compliance/css/medo_compliance.css"
 # app_include_js = "/assets/medo_compliance/js/medo_compliance.js"
+# Weighing console (moved here from the retired medochemie app, 11-2026).
+app_include_js = "/assets/medo_compliance/js/weighing_station.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/medo_compliance/css/medo_compliance.css"
@@ -508,6 +510,10 @@ fixtures = [
 	{
 		"dt": "Inventory Status Transition Rule"
 	},
+	# Item Family master data (moved here from the retired medochemie app).
+	{
+		"dt": "Item Family"
+	},
 	{
 		"dt": "Workflow State", "filters": [
 			[
@@ -551,6 +557,26 @@ fixtures = [
 # ------------------------------
 
 override_whitelisted_methods = {
+	# The weighing console lived in the retired 'medochemie' app until 11-2026. Its old method
+	# paths keep resolving (cached browser tabs, Client Scripts, any external caller).
+	"medochemie.weighing_module.api.complete_weighing": "medo_compliance.weighing_module.api.complete_weighing",
+	"medochemie.weighing_module.api.custom_get_bom": "medo_compliance.weighing_module.api.custom_get_bom",
+	"medochemie.weighing_module.api.custom_get_item": "medo_compliance.weighing_module.api.custom_get_item",
+	"medochemie.weighing_module.api.execute_employee_peer_user": "medo_compliance.weighing_module.api.execute_employee_peer_user",
+	"medochemie.weighing_module.api.get": "medo_compliance.weighing_module.api.get",
+	"medochemie.weighing_module.api.get_batches_by_item": "medo_compliance.weighing_module.api.get_batches_by_item",
+	"medochemie.weighing_module.api.get_batch_suggestions": "medo_compliance.weighing_module.api.get_batch_suggestions",
+	"medochemie.weighing_module.api.get_narcotic_approver_users": "medo_compliance.weighing_module.api.get_narcotic_approver_users",
+	"medochemie.weighing_module.api.get_weighing_items": "medo_compliance.weighing_module.api.get_weighing_items",
+	"medochemie.weighing_module.api.get_weighing_operations": "medo_compliance.weighing_module.api.get_weighing_operations",
+	"medochemie.weighing_module.api.get_weighing_scales": "medo_compliance.weighing_module.api.get_weighing_scales",
+	"medochemie.weighing_module.api.print_weighing_label": "medo_compliance.weighing_module.api.print_weighing_label",
+	"medochemie.weighing_module.api.print_wo_weighing_labels": "medo_compliance.weighing_module.api.print_wo_weighing_labels",
+	"medochemie.weighing_module.api.record_narcotic_signature": "medo_compliance.weighing_module.api.record_narcotic_signature",
+	"medochemie.weighing_module.api.save_weighed_item": "medo_compliance.weighing_module.api.save_weighed_item",
+	"medochemie.weighing_module.api.save_weighted_items": "medo_compliance.weighing_module.api.save_weighted_items",
+	"medochemie.weighing_module.api.test": "medo_compliance.weighing_module.api.test",
+	"medochemie.weighing_module.api.validate_batch": "medo_compliance.weighing_module.api.validate_batch",
 	# BOMs in this site stay at docstatus 0 (workflow-driven); use a version of
 	# get_item_details that finds the default BOM by is_active instead of docstatus.
 	"erpnext.manufacturing.doctype.work_order.work_order.get_item_details": "medo_compliance.override_files.work_order.get_item_details",

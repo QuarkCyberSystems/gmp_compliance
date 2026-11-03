@@ -616,7 +616,7 @@ def open_weighing(work_order):
     Work-Order-anchored; a WO that has Job Cards keeps the legacy console (its weighing Job
     Card is resolved via the configured Weighing Operations)."""
     frappe.only_for(["Manufacturing User", "Manufacturing Manager", "System Manager"])
-    from medochemie.weighing_module.api import get_weighing_operations
+    from medo_compliance.weighing_module.api import get_weighing_operations
 
     cards = frappe.get_all(
         "Job Card",
