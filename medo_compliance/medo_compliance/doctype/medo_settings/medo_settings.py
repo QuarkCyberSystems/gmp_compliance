@@ -11,8 +11,12 @@ class MedoSettings(Document):
 
 	def _sync_item_flags(self):
 		"""Mark items in Purchase Item Groups with is_purchase_item=1 and items
-		in Produced Item Groups with custom_is_manufactured=1. Additive only;
-		never clears flags."""
+		in Produced Item Groups with custom_is_manufactured=1 (additive; never clears),
+		and trickle GMP membership down to Item Group.custom_is_gmp and Item.custom_is_gmp
+		(AUTHORITATIVE, ancestor-aware: Medo Settings.gmp_item_groups is the single source
+		of truth, so these are set to 1 for GMP groups/items and 0 for everything else)."""
+		self._sync_gmp_flags()
+
 		purchase_groups = [r.item_group for r in (self.purchase_item_groups or []) if r.item_group]
 		produced_groups = [r.item_group for r in (self.produced_item_groups or []) if r.item_group]
 
@@ -33,3 +37,29 @@ class MedoSettings(Document):
 					     AND (custom_is_manufactured = 0 OR custom_is_manufactured IS NULL)""",
 					{"groups": produced_groups},
 				)
+
+	def _sync_gmp_flags(self):
+		"""Trickle GMP membership from Medo Settings down to Item Group.custom_is_gmp and
+		Item.custom_is_gmp. Authoritative and ancestor-aware (configured groups + descendants):
+		set 1 for GMP, 0 for everything else."""
+		from medo_compliance.controller.inventory_status import gmp_item_groups
+
+		gmp_groups = list(gmp_item_groups())
+
+		if "custom_is_gmp" in frappe.db.get_table_columns("Item Group"):
+			if gmp_groups:
+				frappe.db.sql(
+					"UPDATE `tabItem Group` SET custom_is_gmp = IF(name IN %(g)s, 1, 0)",
+					{"g": gmp_groups},
+				)
+			else:
+				frappe.db.sql("UPDATE `tabItem Group` SET custom_is_gmp = 0")
+
+		if "custom_is_gmp" in frappe.db.get_table_columns("Item"):
+			if gmp_groups:
+				frappe.db.sql(
+					"UPDATE `tabItem` SET custom_is_gmp = IF(item_group IN %(g)s, 1, 0)",
+					{"g": gmp_groups},
+				)
+			else:
+				frappe.db.sql("UPDATE `tabItem` SET custom_is_gmp = 0")

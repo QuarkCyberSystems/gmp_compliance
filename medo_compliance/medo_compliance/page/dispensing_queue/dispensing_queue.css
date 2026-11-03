@@ -1,0 +1,131 @@
+/* Dispensing Queue — split list + detail.
+   ISA-101 aligned: neutral surface, saturated colour reserved for status/abnormal only.
+   Compact desktop density; the primary action buttons stay touch-friendly. */
+
+.dq-wrap { display: flex; flex-direction: column; height: calc(100vh - 110px); }
+
+/* Toolbar — one tight row, sticky so the filters stay put while the list scrolls. */
+.dq-toolbar {
+	display: flex; justify-content: space-between; align-items: center;
+	gap: 8px; padding: 4px 0 8px; flex-wrap: wrap;
+	position: sticky; top: 0; z-index: 5; background: var(--bg-color, #fff);
+}
+.dq-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.dq-chip {
+	border: 1px solid var(--border-color, #d1d8dd); background: var(--card-bg, #fff);
+	border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600;
+	cursor: pointer; min-height: 28px; white-space: nowrap; color: var(--text-color, #36414c);
+}
+.dq-chip:hover { border-color: var(--text-muted, #8d99a6); }
+.dq-chip.active { background: var(--bg-light-gray, #f0f4f7); border-color: var(--text-muted, #8d99a6); }
+/* De-emphasise filters that currently have no Work Orders, so the eye lands on the actionable ones. */
+.dq-chip.dq-zero:not(.active) { opacity: .45; font-weight: 500; }
+.dq-tools { display: flex; align-items: center; gap: 8px; }
+.dq-search { min-width: 200px; height: 30px; font-size: 13px; }
+.dq-campaign { white-space: nowrap; }
+.dq-updated { font-size: 11px; white-space: nowrap; color: var(--text-muted, #8d99a6); }
+
+/* Split */
+.dq-split { display: flex; gap: 12px; flex: 1; min-height: 0; }
+.dq-list {
+	width: 19%; min-width: 170px; overflow-y: auto;
+	border: 1px solid var(--border-color, #d1d8dd); border-radius: 8px; background: var(--card-bg, #fff);
+}
+.dq-detail {
+	flex: 1; overflow-y: auto; padding: 14px 16px;
+	border: 1px solid var(--border-color, #d1d8dd); border-radius: 8px; background: var(--card-bg, #fff);
+}
+.dq-placeholder { color: var(--text-muted, #8d99a6); text-align: center; padding: 32px 16px; font-size: 13px; }
+
+/* List rows — denser (46px vs 64px). */
+.dq-row {
+	display: flex; align-items: center; gap: 10px; padding: 9px 14px;
+	border-bottom: 1px solid var(--border-color, #ebeef0); cursor: pointer; min-height: 46px;
+}
+.dq-row:hover { background: var(--bg-light-gray, #f7f9fa); }
+.dq-row.selected { background: var(--bg-blue, #eef3ff); box-shadow: inset 3px 0 0 var(--primary, #2490ef); }
+.dq-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: #c9ced3; }
+.badge-ready   .dq-dot { background: #28a745; }
+.badge-reservable .dq-dot { background: #6f42c1; }
+.badge-partial .dq-dot { background: #e0a800; }
+.badge-return  .dq-dot { background: #20c997; }
+.badge-done    .dq-dot { background: #8d99a6; }
+.badge-empty   .dq-dot { background: #c9ced3; }
+.dq-row-main { flex: 1; min-width: 0; }
+.dq-row-top { font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; }
+.dq-prod { color: var(--text-color, #36414c); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dq-row-sub { font-size: 11.5px; color: var(--text-muted, #8d99a6); margin-top: 1px; }
+.dq-batch { color: var(--text-color, #36414c); font-weight: 600; }
+.dq-overdue { color: #cb2431; font-weight: 600; }
+
+/* Detail */
+.dq-d-head { border-bottom: 1px solid var(--border-color, #ebeef0); padding-bottom: 10px; margin-bottom: 12px; }
+.dq-d-title { font-size: 16px; font-weight: 700; }
+.dq-d-meta { font-size: 12.5px; margin-top: 3px; color: var(--text-muted, #8d99a6); }
+.dq-mat-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.dq-mat-table th, .dq-mat-table td { padding: 6px 9px; border-bottom: 1px solid var(--border-color, #ebeef0); text-align: left; }
+.dq-mat-table th { font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted, #8d99a6); }
+.dq-mat-table td.num, .dq-mat-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.dq-mat-table td.status, .dq-mat-table th.status { text-align: center; }
+.dq-mat-table tr.ok td.status { color: #28a745; font-weight: 700; }
+.dq-mat-table tr.short td.status { color: #cb2431; font-weight: 700; }
+.dq-mat-table tr.short td:first-child { color: #cb2431; }
+.dq-narc { color: #cb2431; margin-left: 6px; cursor: help; }
+.dq-resv { color: #2490ef; font-size: 11px; font-weight: 600; white-space: nowrap; }  /* kept-reserved staging */
+.dq-avail { color: #28a745; font-weight: 600; }                                       /* enough staged for the WO */
+.dq-short { color: #cb2431; font-weight: 600; white-space: nowrap; }                   /* staging shortfall */
+.dq-batch { white-space: nowrap; font-size: 12px; line-height: 1.5; }                                   /* raw-material batch per material (#6) */
+.dq-batch-off b { color: #b45309; }                                                           /* batch differs from the WO planned lot */
+
+/* Action */
+.dq-hint { margin-top: 6px; font-size: 12px; }
+
+@media (max-width: 900px) {
+	.dq-split { flex-direction: column; }
+	.dq-list { width: 100%; min-width: 0; max-height: 45%; }
+}
+
+/* --- Flow stepper: To Dispense → In Weighing → Weighed → Complete --- */
+.dq-flow { padding: 10px 14px 12px; border-bottom: 1px solid var(--border-color, #ebeef0); }
+.dq-steps { display: flex; align-items: flex-start; }
+.dq-step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto; }
+.dq-step-dot {
+	width: 27px; height: 27px; border-radius: 50%;
+	display: flex; align-items: center; justify-content: center;
+	font-weight: 700; font-size: 13px;
+	border: 2px solid #d1d8dd; background: #fff; color: #b0b8bf; transition: all .15s;
+}
+.dq-step-label { font-size: 11.5px; color: #8d99a6; white-space: nowrap; }
+.dq-step.done .dq-step-dot { background: #28a745; border-color: #28a745; color: #fff; }
+.dq-step.done .dq-step-label { color: #28a745; }
+.dq-step.active .dq-step-dot { border-color: #2490ef; color: #2490ef; box-shadow: 0 0 0 4px rgba(36,144,239,.15); }
+.dq-step.active .dq-step-label { color: #2490ef; font-weight: 600; }
+.dq-step-bar { flex: 1 1 auto; height: 3px; background: #e6e9ec; border-radius: 2px; margin: 13px 8px 0; }
+.dq-step-bar.done { background: #28a745; }
+.dq-flow-action { margin-top: 12px; }
+.dq-bigbtn {
+	display: block; width: 100%; padding: 10px 14px;
+	font-size: 14px; font-weight: 600; border-radius: 8px; margin-bottom: 8px;
+}
+.dq-bigbtn:last-child { margin-bottom: 0; }
+.dq-flow-action .dq-hint { text-align: center; color: #8d99a6; font-size: 12.5px; margin-top: 8px; }
+
+/* ---- In-panel weighing console (option 3: console renders into the right detail panel) ---- */
+.dq-weigh-host { animation: dq-slide-in .25s ease; }
+@keyframes dq-slide-in {
+	from { transform: translateX(28px); opacity: .25; }
+	to { transform: none; opacity: 1; }
+}
+.ws-panel-head {
+	display: flex; align-items: center; gap: 10px;
+	position: sticky; top: 0; z-index: 6;
+	background: var(--card-bg, #fff);
+	padding: 8px 4px; border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+.ws-panel-title { flex: 1; font-weight: 600; font-size: 14px; }
+.ws-panel-body { padding: 10px 4px 4px; }
+.ws-panel .weighing-container { min-height: 420px; }
+
+/* Weigh mode: the console's own items sidebar is inline-styled at 300px — narrow it
+   (the outer WO list keeps ONE consistent width in queue and weigh views). */
+.ws-panel .items-panel { width: 230px !important; padding-right: 12px !important; }

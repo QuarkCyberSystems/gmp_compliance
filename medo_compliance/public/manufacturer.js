@@ -1,3 +1,13 @@
+function set_validity_offset(frm, source_field, target_field) {
+    // Set target = source + N years, where N is configurable in Medo Settings
+    // (Manufacturer Validity (Years), default 3).
+    if (!frm.doc[source_field]) return;
+    frappe.db.get_single_value("Medo Settings", "manufacturer_validity_years").then((years) => {
+        years = parseInt(years, 10) || 3;
+        frm.set_value(target_field, moment(frm.doc[source_field]).add(years, "years").format("YYYY-MM-DD"));
+    });
+}
+
 frappe.ui.form.on("Manufacturer", {
     refresh(frm){
         if(cur_frm.doc.disabled == 1 && !frm.is_new()){
@@ -18,27 +28,15 @@ frappe.ui.form.on("Manufacturer", {
 		}
     },
 	custom_last_audit_date(frm) {
-        if (cur_frm.doc.custom_last_audit_date){
-            let next_audit_date = moment(frm.doc.custom_last_audit_date).add(3, 'years').format("YYYY-MM-DD");
-            frm.set_value("custom_next_audit_date", next_audit_date);
-        }
+        set_validity_offset(frm, "custom_last_audit_date", "custom_next_audit_date");
     },
     custom_start_date_of_technical_agreement(frm) {
-        if (cur_frm.doc.custom_start_date_of_technical_agreement){
-            let ex_tech_date = moment(frm.doc.custom_start_date_of_technical_agreement).add(3, 'years').format("YYYY-MM-DD");
-            frm.set_value("custom_expiry_date_of_technical_agreement", ex_tech_date);
-        }
+        set_validity_offset(frm, "custom_start_date_of_technical_agreement", "custom_expiry_date_of_technical_agreement");
     },
     custom_manufacturer_approval_date(frm) {
-        if (cur_frm.doc.custom_manufacturer_approval_date){
-            let next_approval_date = moment(frm.doc.custom_manufacturer_approval_date).add(3, 'years').format("YYYY-MM-DD");
-            frm.set_value("custom_next_approval_date", next_approval_date);
-        }
+        set_validity_offset(frm, "custom_manufacturer_approval_date", "custom_next_approval_date");
     },
     custom_reduced_testing_evaluation_date(frm) {
-        if (cur_frm.doc.custom_reduced_testing_evaluation_date){
-            let next_reduced_date = moment(frm.doc.custom_reduced_testing_evaluation_date).add(3, 'years').format("YYYY-MM-DD");
-            frm.set_value("custom_next_reduced_testing_evaluation_date", next_reduced_date);
-        }
+        set_validity_offset(frm, "custom_reduced_testing_evaluation_date", "custom_next_reduced_testing_evaluation_date");
     }
 });

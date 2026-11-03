@@ -12,13 +12,26 @@
   "column_break_bom",
   "bom_raw_material_item_groups",
   "supplier_status_filters_section",
+  "supplier_status_validity_years",
   "supplier_status_item_groups",
+  "manufacturer_section",
+  "manufacturer_validity_years",
   "gmp_filters_section",
   "gmp_item_groups",
   "item_flag_sync_section",
   "purchase_item_groups",
   "column_break_flag_sync",
-  "produced_item_groups"
+  "produced_item_groups",
+  "inventory_status_section",
+  "inventory_status_enforcement",
+  "weighing_section",
+  "weighing_operations",
+  "weighing_via_dispensing_queue",
+  "production_stages",
+  "dispensing_route_section",
+  "dispensing_route",
+  "pick_list_section",
+  "pick_list_excluded_warehouses"
  ],
  "fields": [
   {
@@ -64,7 +77,15 @@
   {
    "fieldname": "supplier_status_filters_section",
    "fieldtype": "Section Break",
-   "label": "Supplier Status Item Group Filters"
+   "label": "Supplier Status"
+  },
+  {
+   "default": "3",
+   "description": "Default validity period for a Supplier Status. When Valid From is set, Valid To defaults to this many years later; the user can still edit Valid To before submitting.",
+   "fieldname": "supplier_status_validity_years",
+   "fieldtype": "Int",
+   "label": "Supplier Status Validity (Years)",
+   "non_negative": 1
   },
   {
    "description": "Item Groups allowed when selecting an Item on Supplier Status. If empty, all item groups are shown.",
@@ -72,6 +93,19 @@
    "fieldtype": "Table",
    "label": "Supplier Status Item Groups",
    "options": "BOM Item Group Filter"
+  },
+  {
+   "fieldname": "manufacturer_section",
+   "fieldtype": "Section Break",
+   "label": "Manufacturer"
+  },
+  {
+   "default": "3",
+   "description": "Default validity period (in years) used to auto-calculate Manufacturer date fields (e.g. Next Audit Date, Technical Agreement Expiry, Next Approval Date) from their start dates.",
+   "fieldname": "manufacturer_validity_years",
+   "fieldtype": "Int",
+   "label": "Manufacturer Validity (Years)",
+   "non_negative": 1
   },
   {
    "fieldname": "gmp_filters_section",
@@ -107,6 +141,68 @@
    "fieldtype": "Table",
    "label": "Produced Item Groups",
    "options": "BOM Item Group Filter"
+  },
+  {
+   "fieldname": "inventory_status_section",
+   "fieldtype": "Section Break",
+   "label": "Inventory Status"
+  },
+  {
+   "fieldname": "inventory_status_enforcement",
+   "fieldtype": "Select",
+   "label": "Inventory Status Enforcement",
+   "options": "Off\nWarn\nEnforce",
+   "default": "Warn",
+   "description": "Off: no checks. Warn: GMP movements without a status show a warning. Enforce: block them (set after Phase 5 migration classifies all stock)."
+  },
+  {
+   "fieldname": "weighing_section",
+   "fieldtype": "Section Break",
+   "label": "Weighing Station"
+  },
+  {
+   "description": "Job Card operations on which the 'Start Weighing' button appears. If empty, the button falls back to operations whose name contains weigh/dispens/dosing/mixing.",
+   "fieldname": "weighing_operations",
+   "fieldtype": "Table MultiSelect",
+   "label": "Weighing Operations",
+   "options": "Weighing Operation"
+  },
+  {
+   "fieldname": "weighing_via_dispensing_queue",
+   "fieldtype": "Check",
+   "label": "Weigh via Dispensing Queue (bypass Job Cards)",
+   "description": "When enabled, new Work Orders skip Job Card creation and weighing is driven entirely from the Dispensing Queue against the Work Order. Existing Work Orders with Job Cards keep the Job Card flow."
+  },
+  {
+   "fieldname": "production_stages",
+   "fieldtype": "Table",
+   "label": "Production Stages",
+   "options": "Production Stage",
+   "description": "Controlled list of production stages offered in the intermediate-label Production Stage picker (e.g. MENGSEL VOOR TABLETTEREN, KERNEN)."
+  },
+  {
+   "fieldname": "dispensing_route_section",
+   "fieldtype": "Section Break",
+   "label": "Dispensing Route"
+  },
+  {
+   "description": "Ordered location chain materials walk during dispensing (airlock \u2192 staging \u2192 weighing room \u2192 production). Each row maps a stage to its warehouse; add a row to introduce a new stage \u2014 no code change.",
+   "fieldname": "dispensing_route",
+   "fieldtype": "Table",
+   "label": "Dispensing Route",
+   "options": "Dispensing Route Step"
+  },
+  {
+   "fieldname": "pick_list_section",
+   "fieldtype": "Section Break",
+   "label": "Pick List"
+  },
+  {
+   "description": "Warehouses the Pick List must NOT pick raw materials / batches from \u2014 typically the dispensing-flow warehouses (Staging, Weighing, WIP / Production). Stock is picked only from the remaining warehouses (raw-material storage / airlock). Honoured when 'Consider Rejected Warehouses' is off on the Pick List (the default).",
+   "fieldname": "pick_list_excluded_warehouses",
+   "fieldtype": "Table MultiSelect",
+   "label": "Pick List Excluded Warehouses",
+   "options": "Pick List Excluded Warehouse"
   }
  ],
  "index_web_pages_for_search": 1,

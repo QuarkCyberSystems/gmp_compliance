@@ -221,7 +221,7 @@
   "is_active": 1,
   "modified": "2026-03-16 00:00:00",
   "name": "WORK ORDER",
-  "override_status": 0,
+  "override_status": 1,
   "send_email_alert": 0,
   "states": [
    {
@@ -255,39 +255,9 @@
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Logistics",
-    "avoid_status_override": 0,
-    "doc_status": "0",
-    "is_optional_state": 0,
-    "message": null,
-    "next_action_email_template": null,
-    "parent": "WORK ORDER",
-    "parentfield": "states",
-    "parenttype": "Workflow",
-    "state": "QC to release",
-    "update_field": null,
-    "update_value": null,
-    "workflow_builder_id": null
-   },
-   {
-    "allow_edit": "QC",
-    "avoid_status_override": 0,
-    "doc_status": "0",
-    "is_optional_state": 0,
-    "message": null,
-    "next_action_email_template": null,
-    "parent": "WORK ORDER",
-    "parentfield": "states",
-    "parenttype": "Workflow",
-    "state": "To Release",
-    "update_field": null,
-    "update_value": null,
-    "workflow_builder_id": null
-   },
-   {
     "allow_edit": "Production Manager",
     "avoid_status_override": 0,
-    "doc_status": "0",
+    "doc_status": "1",
     "is_optional_state": 0,
     "message": null,
     "next_action_email_template": null,
@@ -298,11 +268,71 @@
     "update_field": null,
     "update_value": null,
     "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Production Manager",
+    "avoid_status_override": 0,
+    "doc_status": "1",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "WORK ORDER",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "In Process",
+    "update_field": null,
+    "update_value": null,
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Production Manager",
+    "avoid_status_override": 0,
+    "doc_status": "1",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "WORK ORDER",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "Completed",
+    "update_field": null,
+    "update_value": null,
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Production Manager",
+    "avoid_status_override": 0,
+    "doc_status": "1",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "WORK ORDER",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "Stopped",
+    "update_field": null,
+    "update_value": null,
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Production Manager",
+    "avoid_status_override": 0,
+    "doc_status": "1",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "WORK ORDER",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "Closed",
+    "update_field": null,
+    "update_value": null,
+    "workflow_builder_id": null
    }
   ],
   "transitions": [
    {
-    "action": "Approve",
+    "action": "Plan for Production",
     "allow_self_approval": 1,
     "allowed": "Logistics",
     "condition": null,
@@ -314,31 +344,7 @@
     "workflow_builder_id": null
    },
    {
-    "action": "Confirm",
-    "allow_self_approval": 1,
-    "allowed": "Logistics",
-    "condition": null,
-    "next_state": "QC to release",
-    "parent": "WORK ORDER",
-    "parentfield": "transitions",
-    "parenttype": "Workflow",
-    "state": "Firmed",
-    "workflow_builder_id": null
-   },
-   {
-    "action": "Approve",
-    "allow_self_approval": 1,
-    "allowed": "QC",
-    "condition": null,
-    "next_state": "To Release",
-    "parent": "WORK ORDER",
-    "parentfield": "transitions",
-    "parenttype": "Workflow",
-    "state": "QC to release",
-    "workflow_builder_id": null
-   },
-   {
-    "action": "Approve",
+    "action": "Release",
     "allow_self_approval": 1,
     "allowed": "Production Manager",
     "condition": null,
@@ -346,7 +352,19 @@
     "parent": "WORK ORDER",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "To Release",
+    "state": "Firmed",
+    "workflow_builder_id": null
+   },
+   {
+    "action": "Release",
+    "allow_self_approval": 1,
+    "allowed": "Manufacturing User",
+    "condition": null,
+    "next_state": "Released",
+    "parent": "WORK ORDER",
+    "parentfield": "transitions",
+    "parenttype": "Workflow",
+    "state": "Firmed",
     "workflow_builder_id": null
    }
   ],
@@ -688,7 +706,7 @@
    },
    {
     "action": "Approve",
-    "allow_self_approval": 0,
+    "allow_self_approval": 1,
     "allowed": "Department Purchase Approver",
     "condition": "doc.custom_all_raw_materials",
     "next_state": "Pending Logistics Approval",
@@ -700,7 +718,7 @@
    },
    {
     "action": "Approve",
-    "allow_self_approval": 0,
+    "allow_self_approval": 1,
     "allowed": "Department Purchase Approver",
     "condition": "not doc.custom_all_raw_materials and doc.grand_total > 500",
     "next_state": "Pending Purchasing Manager Approval",
@@ -712,7 +730,7 @@
    },
    {
     "action": "Approve",
-    "allow_self_approval": 0,
+    "allow_self_approval": 1,
     "allowed": "Department Purchase Approver",
     "condition": "not doc.custom_all_raw_materials and doc.grand_total <= 500",
     "next_state": "Approved",
@@ -724,7 +742,7 @@
    },
    {
     "action": "Reject",
-    "allow_self_approval": 0,
+    "allow_self_approval": 1,
     "allowed": "Department Purchase Approver",
     "condition": null,
     "next_state": "Rejected",
@@ -736,7 +754,7 @@
    },
    {
     "action": "Approve",
-    "allow_self_approval": 0,
+    "allow_self_approval": 1,
     "allowed": "Logistics",
     "condition": "doc.grand_total <= 3000",
     "next_state": "Approved",
@@ -748,7 +766,7 @@
    },
    {
     "action": "Approve",
-    "allow_self_approval": 0,
+    "allow_self_approval": 1,
     "allowed": "Logistics",
     "condition": "doc.grand_total > 3000",
     "next_state": "Pending Final Approval",
@@ -760,7 +778,7 @@
    },
    {
     "action": "Reject",
-    "allow_self_approval": 0,
+    "allow_self_approval": 1,
     "allowed": "Logistics",
     "condition": null,
     "next_state": "Rejected",
@@ -772,7 +790,7 @@
    },
    {
     "action": "Approve",
-    "allow_self_approval": 0,
+    "allow_self_approval": 1,
     "allowed": "Purchasing Manager",
     "condition": null,
     "next_state": "Approved",
@@ -784,7 +802,7 @@
    },
    {
     "action": "Reject",
-    "allow_self_approval": 0,
+    "allow_self_approval": 1,
     "allowed": "Purchasing Manager",
     "condition": null,
     "next_state": "Rejected",
@@ -796,7 +814,7 @@
    },
    {
     "action": "Approve",
-    "allow_self_approval": 0,
+    "allow_self_approval": 1,
     "allowed": "Purchase Manager",
     "condition": null,
     "next_state": "Approved",
@@ -808,7 +826,7 @@
    },
    {
     "action": "Reject",
-    "allow_self_approval": 0,
+    "allow_self_approval": 1,
     "allowed": "Purchase Manager",
     "condition": null,
     "next_state": "Rejected",

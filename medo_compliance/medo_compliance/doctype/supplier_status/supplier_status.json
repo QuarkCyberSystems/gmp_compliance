@@ -492,10 +492,12 @@
    "options": "Supplier Certification Type"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "ras_excipient_manufacturer_score",
    "fieldtype": "Float",
    "label": "RAS Excipient Manufacturer Score",
-   "precision": "2"
+   "precision": "2",
+   "read_only_depends_on": "eval:['Approved','Blocked','Expired'].includes(doc.custom_estatus_)"
   }
  ],
  "index_web_pages_for_search": 1,

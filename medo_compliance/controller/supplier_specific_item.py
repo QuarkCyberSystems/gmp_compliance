@@ -1,5 +1,6 @@
 import frappe
 from frappe.utils import today, getdate
+from dateutil.relativedelta import relativedelta
 from frappe.contacts.address_and_contact import (
 	delete_contact_and_address,
 	load_address_and_contact,
@@ -56,6 +57,16 @@ def reset_batch_counters():
     if current_month in reset_months:
         frappe.db.sql("UPDATE `tabSupplier Status` SET custom_batch_counter = 0 WHERE custom_batch_counter > 0")
         frappe.db.commit()
+
+
+def set_valid_to(self, event):
+    """Default Valid To to N years after Valid From, where N is configurable in
+    Medo Settings (Supplier Status Validity (Years), default 3). Only filled when
+    Valid To is empty, so a value the user edits before submitting is preserved."""
+    if not self.custom_valid_from or self.custom_valid_to:
+        return
+    years = frappe.db.get_single_value("Medo Settings", "supplier_status_validity_years") or 3
+    self.custom_valid_to = getdate(self.custom_valid_from) + relativedelta(years=int(years))
 
 
 def man_fields_alert(self, event):

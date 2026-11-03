@@ -4,3 +4,24 @@
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+medo_compliance.patches.setup_inventory_status_dimension
+medo_compliance.patches.add_item_group_batch_size_type
+medo_compliance.patches.remove_dispensing_entry
+medo_compliance.patches.create_wo_workflow_states
+medo_compliance.patches.reconcile_work_order_release_state
+medo_compliance.patches.seed_label_types
+medo_compliance.patches.create_container_label_print_format
+medo_compliance.patches.create_intermediate_label_print_format
+medo_compliance.patches.seed_dispensing_route
+medo_compliance.patches.enforce_single_default_bom
+medo_compliance.patches.update_fal_label_print_formats #2026-07-16 mockup-authoritative pass
+medo_compliance.patches.backfill_work_order_release_date #2026-08-05 WO print "WO Release" was blank
+medo_compliance.patches.backfill_work_order_released_by #2026-08-05 WO print "Released" sign-off block
+medo_compliance.patches.backfill_work_order_item_factorizing #2026-08-07 show BOM Factorizing on WO required items
+medo_compliance.patches.update_weighing_label_semi_finished_first #2026-09-29 match minutes image 1
+medo_compliance.patches.update_sample_label_remove_monster
+medo_compliance.patches.update_intermediate_label_stage_layout
+medo_compliance.patches.update_label_date_format
+medo_compliance.patches.add_batch_equivalent_qty
+medo_compliance.patches.update_shipping_label_customer_po #2026-10-12 + FAL hexagon logo
+medo_compliance.patches.backfill_pick_list_transfer_work_order

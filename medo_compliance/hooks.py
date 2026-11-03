@@ -12,6 +12,8 @@ app_license = "mit"
 # include js, css files in header of desk.html
 # app_include_css = "/assets/medo_compliance/css/medo_compliance.css"
 # app_include_js = "/assets/medo_compliance/js/medo_compliance.js"
+# Weighing console (moved here from the retired medochemie app, 11-2026).
+app_include_js = "/assets/medo_compliance/js/weighing_station.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/medo_compliance/css/medo_compliance.css"
@@ -41,6 +43,7 @@ doctype_js = {"Item": "public/item.js",
               "Purchase Receipt": "public/purchase_receipt.js",
               "Material Request": "public/material_request.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+doctype_list_js = {"Batch": "public/batch_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -73,6 +76,8 @@ doctype_js = {"Item": "public/item.js",
 jinja = {
 	"methods": [
 		"medo_compliance.controller.print_helpers.qr_data_url",
+		# Per-Work-Order weighing/dispensing report data, rendered by the "Weighing Report" Print Format.
+		"medo_compliance.controller.weighing_report.get_weighing_report",
 	]
 }
 
@@ -128,7 +133,13 @@ jinja = {
 
 override_doctype_class = {
 	"Item": "medo_compliance.override_files.item.CustomItem",
-	"Work Order": "medo_compliance.override_files.work_order.CustomWorkOrder"
+	"Work Order": "medo_compliance.override_files.work_order.CustomWorkOrder",
+	# Enforce Released/Conditional-Released + FEFO batch selection after ERPNext's status-blind auto-pick.
+	"Pick List": "medo_compliance.controller.pick_list.MedoPickList",
+	# Allow consuming against draft (un-submitted) BOMs by relaxing validate_bom.
+	"Stock Entry": "medo_compliance.override_files.stock_entry.CustomStockEntry",
+	# Equivalent-qty virtual field (batch qty in the item's alternate UOM).
+	"Batch": "medo_compliance.override_files.batch.CustomBatch",
 }
 
 # Document Events
@@ -143,23 +154,46 @@ doc_events = {
 		],
 	},
 	"Supplier Status": {
-		"validate": ["medo_compliance.controller.supplier_specific_item.man_fields_alert", "medo_compliance.controller.supplier_specific_item.update_item_enable"],
+		"validate": ["medo_compliance.controller.supplier_specific_item.set_valid_to", "medo_compliance.controller.supplier_specific_item.man_fields_alert", "medo_compliance.controller.supplier_specific_item.update_item_enable"],
 		"onload": "medo_compliance.controller.supplier_specific_item.address_and_contact"
 	},
 	"Item": {
-		"validate": "medo_compliance.controller.item.batch_series",
+		"validate": [
+			"medo_compliance.controller.item.batch_series",
+			"medo_compliance.controller.item.set_is_gmp_flag",
+		],
 		"on_update": "medo_compliance.controller.item.sync_ssl_item_fields",
 	},
 	"Batch": {
-		"after_insert": ["medo_compliance.controller.batch.set_lot_number", "medo_compliance.controller.batch.set_customer_name"]
+		"after_insert": ["medo_compliance.controller.batch.set_lot_number", "medo_compliance.controller.batch.set_customer_name"],
+		# Dates change only via Inventory Status Change once the batch exists.
+		"validate": [
+			"medo_compliance.controller.batch.guard_batch_dates",
+			"medo_compliance.controller.batch.set_equivalent_uom",
+		],
 	},
 	"Pick List": {
-		"validate": "medo_compliance.controller.pick_list.fetch_batch_fefo"
+		"before_validate": "medo_compliance.controller.pick_list.apply_warehouse_exclusions"
+		# Released+FEFO batch selection is enforced in MedoPickList.set_item_locations (override_doctype_class),
+		# which runs AFTER ERPNext's auto-pick — a validate hook ran before it and was overwritten.
 	},
 	"Purchase Receipt": {
-		"validate": "medo_compliance.controller.purchase_receipt.validate_dataloggers",
-		"before_submit": "medo_compliance.controller.purchase_receipt.update_psi_bath_count",
-		"before_cancel": "medo_compliance.controller.purchase_receipt.reduce_batch_status_balance_qty_during_cancel"
+		"validate": [
+			"medo_compliance.controller.purchase_receipt.validate_dataloggers",
+			"medo_compliance.controller.inventory_status.default_purchase_receipt_status",
+			"medo_compliance.controller.inventory_status.enforce_system_statuses",
+			"medo_compliance.controller.inventory_status.guard_stock_doc",
+			"medo_compliance.controller.inventory_status.guard_status_integrity",
+		],
+		"before_submit": [
+			# Backfill first so batch_no is present on the row before containers/labels read it.
+			"medo_compliance.controller.purchase_receipt.backfill_batch_no_from_bundle",
+			"medo_compliance.controller.purchase_receipt.populate_received_containers",
+			"medo_compliance.controller.purchase_receipt.update_psi_bath_count",
+		],
+		# Cancel the received-container label sets with the receipt, so stale labels can't
+		# be scanned at dispensing. (BSB-wipe retired: status lives in the stock ledger.)
+		"on_cancel": "medo_compliance.controller.purchase_receipt.cancel_container_labels",
 	},
 	"Manufacturer":{
 		"onload": "medo_compliance.controller.manufacturer.address_and_contact",
@@ -170,14 +204,63 @@ doc_events = {
 		]
 	},
 	"Stock Entry":{
-		"validate": "medo_compliance.controller.stock_entry.set_batch_from_wo",
-		"before_submit": "medo_compliance.controller.stock_entry.reduce_batch_status_balance_qty",
-		"before_cancel": "medo_compliance.controller.stock_entry.increase_stock_during_cancel"
+		"validate": [
+			"medo_compliance.controller.stock_entry.set_batch_from_wo",
+			"medo_compliance.controller.inventory_status.default_stock_entry_status",
+			# Statuses are system-decided on every stock document (FAL 24-09 #4/#15).
+			"medo_compliance.controller.inventory_status.enforce_system_statuses",
+			"medo_compliance.controller.inventory_status.guard_stock_doc",
+			"medo_compliance.controller.inventory_status.guard_status_integrity",
+			"medo_compliance.controller.inventory_status.guard_manufacturing_consumption_status",
+		],
+		# Move ①: reserve freshly-staged Pick-List material against its Work Order, so the queue's
+		# SRE-backed "Ready to Dispense" is granted only to stock actually reserved for the WO.
+		"on_submit": "medo_compliance.controller.dispensing.reserve_staging_on_pick_transfer",
+		# Reversing that stage (cancel) draws the staging reservation back down, so it never dangles.
+		"on_cancel": "medo_compliance.controller.dispensing.release_staging_on_pick_cancel",
+		# before_submit/before_cancel BSB decrement/increment retired: Manufacture
+		# consumption carries inventory_status=Released on its line, so the stock ledger
+		# tracks the status drawdown natively (and reverses on cancel).
+	},
+	"Delivery Note":{
+		"validate": [
+			"medo_compliance.controller.inventory_status.enforce_system_statuses",
+			"medo_compliance.controller.inventory_status.guard_stock_doc",
+			"medo_compliance.controller.inventory_status.guard_status_integrity",
+			# R&D material must never reach a customer -- block it on the shipment itself.
+			"medo_compliance.controller.inventory_status.guard_rnd_shipment",
+		]
+	},
+	# Same R&D block on the sales documents, so it is caught at order/invoice time too (not only at
+	# the delivery). Safety segregation rule per the Items workshop.
+	"Sales Order":{
+		"validate": "medo_compliance.controller.inventory_status.guard_rnd_shipment"
+	},
+	"Sales Invoice":{
+		"validate": [
+			"medo_compliance.controller.inventory_status.guard_rnd_shipment",
+			# only when the invoice updates stock
+			"medo_compliance.controller.inventory_status.enforce_system_statuses",
+			"medo_compliance.controller.inventory_status.guard_status_integrity",
+		]
+	},
+	"Purchase Invoice":{
+		"validate": ["medo_compliance.controller.inventory_status.enforce_system_statuses", "medo_compliance.controller.inventory_status.guard_status_integrity"]
+	},
+	"Stock Reconciliation":{
+		"validate": "medo_compliance.controller.inventory_status.enforce_system_statuses"
 	},
 	"BOM":{
 		"after_insert": "medo_compliance.controller.bom.set_bom_version",
-		"before_save": "medo_compliance.controller.bom.prevent_edit_if_released",
-		"validate": "medo_compliance.controller.bom.validate_bom_uniqueness"
+		"before_save": [
+			"medo_compliance.controller.bom.prevent_edit_if_released",
+			"medo_compliance.controller.bom.stamp_workflow_signatures"
+		],
+		"validate": [
+			"medo_compliance.controller.bom.validate_bom_uniqueness",
+			"medo_compliance.controller.bom.enforce_single_default_bom",
+			"medo_compliance.controller.bom.validate_factorizing_rows"
+		]
 	}
        
 }
@@ -234,7 +317,6 @@ fixtures = [
 					'Work Order-custom_vendorcustomer_lot_number',
 					'Batch-custom_retesting_date',
 					'Batch-custom_manuf_date',
-					'Batch-custom_status',
 					'Batch-custom_qc_samples_qty',
 					'Batch-custom_producedreceived_qty',
 					'Batch-custom_customer_name',
@@ -270,6 +352,9 @@ fixtures = [
 					'Batch-custom_item_group',
 					'Batch-custom_uom',
 					'Batch-custom_self_life',
+					'Batch-custom_equivalent_qty',
+					'Batch-custom_equivalent_uom',
+					'Batch-custom_equivalent_factor',
 					'Purchase Order Item-custom_supplier_status',
 					'Purchase Receipt Item-custom_supplier_status',
 					'BOM-custom_approved_user',
@@ -287,6 +372,9 @@ fixtures = [
 					'Purchase Order-custom_department',
 					'Purchase Order-custom_all_raw_materials',
 					'Material Request-custom_department',
+					'Purchase Receipt-custom_received_containers_section',
+					'Purchase Receipt-custom_received_containers',
+					'Stock Entry-custom_add_by_batch',
 				]
 			]
 		],
@@ -312,6 +400,9 @@ fixtures = [
 					'BOM-project-hidden',
 					'BOM-set_rate_of_sub_assembly_item_based_on_bom-hidden',
 					'BOM-allow_alternative_item-hidden',
+					# New BOMs default to non-default; single-default is enforced at
+					# release by controller.bom.enforce_single_default_bom.
+					'BOM-is_default-default',
 					'Work Order-main-field_order',
 					'Work Order-project-hidden',
 					'Work Order-allow_alternative_item-hidden',
@@ -356,6 +447,17 @@ fixtures = [
 					'Purchase Order Item-manufacturer-fetch_from',
 					'Purchase Receipt Item-manufacturer-in_list_view',
 					'Purchase Receipt Item-manufacturer-fetch_from',
+					# adds "Work Order" to Stock Reservation Entry voucher_type so the dispensing
+					# flow can reserve material in the weighing room against a Work Order.
+					'Stock Reservation Entry-voucher_type-options',
+					# FAL #15: on a transfer the target status always equals the source status.
+					'Stock Entry Detail-to_inventory_status-read_only_depends_on',
+					# Pick-list staging transfers carry the Work Order: show the field when set.
+					'Stock Entry-work_order-depends_on',
+					# Batch dates are read-only once saved (changed via Inventory Status Change).
+					'Batch-manufacturing_date-read_only_depends_on',
+					'Batch-expiry_date-read_only_depends_on',
+					'Batch-custom_retesting_date-read_only_depends_on',
 				]
 			]
 		],
@@ -398,10 +500,19 @@ fixtures = [
 					'Manufacturer',
 					'Department Purchase Approver',
 					'Purchasing Manager',
-					'Logistics'
+					'Logistics',
+					'QC',
+					'QP'
 				]
 			]
 		],
+	},
+	{
+		"dt": "Inventory Status Transition Rule"
+	},
+	# Item Family master data (moved here from the retired medochemie app).
+	{
+		"dt": "Item Family"
 	},
 	{
 		"dt": "Workflow State", "filters": [
@@ -446,9 +557,32 @@ fixtures = [
 # ------------------------------
 
 override_whitelisted_methods = {
+	# The weighing console lived in the retired 'medochemie' app until 11-2026. Its old method
+	# paths keep resolving (cached browser tabs, Client Scripts, any external caller).
+	"medochemie.weighing_module.api.complete_weighing": "medo_compliance.weighing_module.api.complete_weighing",
+	"medochemie.weighing_module.api.custom_get_bom": "medo_compliance.weighing_module.api.custom_get_bom",
+	"medochemie.weighing_module.api.custom_get_item": "medo_compliance.weighing_module.api.custom_get_item",
+	"medochemie.weighing_module.api.execute_employee_peer_user": "medo_compliance.weighing_module.api.execute_employee_peer_user",
+	"medochemie.weighing_module.api.get": "medo_compliance.weighing_module.api.get",
+	"medochemie.weighing_module.api.get_batches_by_item": "medo_compliance.weighing_module.api.get_batches_by_item",
+	"medochemie.weighing_module.api.get_batch_suggestions": "medo_compliance.weighing_module.api.get_batch_suggestions",
+	"medochemie.weighing_module.api.get_narcotic_approver_users": "medo_compliance.weighing_module.api.get_narcotic_approver_users",
+	"medochemie.weighing_module.api.get_weighing_items": "medo_compliance.weighing_module.api.get_weighing_items",
+	"medochemie.weighing_module.api.get_weighing_operations": "medo_compliance.weighing_module.api.get_weighing_operations",
+	"medochemie.weighing_module.api.get_weighing_scales": "medo_compliance.weighing_module.api.get_weighing_scales",
+	"medochemie.weighing_module.api.print_weighing_label": "medo_compliance.weighing_module.api.print_weighing_label",
+	"medochemie.weighing_module.api.print_wo_weighing_labels": "medo_compliance.weighing_module.api.print_wo_weighing_labels",
+	"medochemie.weighing_module.api.record_narcotic_signature": "medo_compliance.weighing_module.api.record_narcotic_signature",
+	"medochemie.weighing_module.api.save_weighed_item": "medo_compliance.weighing_module.api.save_weighed_item",
+	"medochemie.weighing_module.api.save_weighted_items": "medo_compliance.weighing_module.api.save_weighted_items",
+	"medochemie.weighing_module.api.test": "medo_compliance.weighing_module.api.test",
+	"medochemie.weighing_module.api.validate_batch": "medo_compliance.weighing_module.api.validate_batch",
 	# BOMs in this site stay at docstatus 0 (workflow-driven); use a version of
 	# get_item_details that finds the default BOM by is_active instead of docstatus.
-	"erpnext.manufacturing.doctype.work_order.work_order.get_item_details": "medo_compliance.override_files.work_order.get_item_details"
+	"erpnext.manufacturing.doctype.work_order.work_order.get_item_details": "medo_compliance.override_files.work_order.get_item_details",
+	# Dispensing move ①: a Work Order Pick List's Stock Entry transfers materials to the
+	# Staging warehouse (plain Material Transfer), not 'for Manufacture' -> WIP.
+	"erpnext.stock.doctype.pick_list.pick_list.create_stock_entry": "medo_compliance.controller.pick_list.create_stock_entry",
 }
 
 #

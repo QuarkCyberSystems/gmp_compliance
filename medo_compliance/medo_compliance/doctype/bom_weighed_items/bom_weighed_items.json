@@ -16,7 +16,8 @@
   "custom_storage_location",
   "col_break2",
   "rate",
-  "weighted_qty"
+  "weighted_qty",
+  "batch_no"
  ],
  "fields": [
   {
@@ -94,6 +95,14 @@
    "label": "Weighted QTY",
    "non_negative": 1,
    "precision": "3"
+  },
+  {
+   "fieldname": "batch_no",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Dispensed Batch",
+   "options": "Batch",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,

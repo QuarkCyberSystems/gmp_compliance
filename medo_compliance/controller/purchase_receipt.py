@@ -2,15 +2,128 @@ import frappe
 from frappe import _
 from frappe.utils import get_link_to_form
 
+CONTAINER_LABEL_TYPE = "Receipt Crate"
+
+
+@frappe.whitelist()
+def container_labels_already_printed(purchase_receipt):
+    """True if any received-container lot on this PR already has an Active container-label set
+    (so a reprint reason will be needed)."""
+    from medo_compliance.controller.label_tracker import _active_labels
+
+    rows = frappe.get_all(
+        "Received Container Detail",
+        filters={"parent": purchase_receipt},
+        fields=["lot_no", "number_of_containers"],
+    )
+    for row in rows:
+        if (row.number_of_containers or 0) >= 1 and _active_labels(
+            "Purchase Receipt", purchase_receipt, CONTAINER_LABEL_TYPE, row.lot_no
+        ):
+            return True
+    return False
+
+
+@frappe.whitelist()
+def print_container_labels(purchase_receipt, reprint_reason=None):
+    """Print one container label per received container, for every lot on the PR, via the
+    Label Tracker gateway (audited; reprint needs a reason). Count per lot = number_of_containers,
+    each label carrying the per-container quantity. Returns the created label ids per lot."""
+    frappe.only_for(["Stock User", "Stock Manager", "System Manager"])
+
+    from medo_compliance.controller.label_tracker import print_labels, _active_labels, get_label_print_html
+
+    pr = frappe.get_doc("Purchase Receipt", purchase_receipt)
+    rows = [r for r in (pr.get("custom_received_containers") or []) if (r.number_of_containers or 0) >= 1]
+    if not rows:
+        frappe.throw(_("No received containers with a container count on this Purchase Receipt."))
+
+    # Pre-check so we don't print some lots then fail on a later one.
+    if not reprint_reason:
+        already = [r.lot_no for r in rows if _active_labels("Purchase Receipt", purchase_receipt, CONTAINER_LABEL_TYPE, r.lot_no)]
+        if already:
+            frappe.throw(
+                _("Container labels already printed for lot(s): {0}. Provide a reprint reason to reprint.")
+                .format(", ".join(already)),
+                title=_("Reprint Reason Required"),
+            )
+
+    results = []
+    all_labels = []
+    # PR item rows by name so each container lot can pull its own line's manufacturer.
+    pr_items_by_name = {it.name: it for it in (pr.items or [])}
+    for r in rows:
+        item_master = frappe.db.get_value(
+            "Item", r.received_item_code,
+            ["stock_uom", "custom_internal_article_number", "custom_storage_location",
+             "custom_storage_conditions"],
+            as_dict=True,
+        ) or frappe._dict()
+        uom = item_master.get("stock_uom")
+        batch = frappe.db.get_value(
+            "Batch", r.lot_no,
+            ["custom_vendor_lot_no", "manufacturing_date", "expiry_date", "custom_manufacturer"],
+            as_dict=True,
+        ) or frappe._dict() if r.lot_no else frappe._dict()
+        pr_item = pr_items_by_name.get(r.pr_item) or frappe._dict()
+        manufacturer_name = (
+            pr_item.get("custom_manufacturer_name")
+            or (frappe.db.get_value("Manufacturer", batch.get("custom_manufacturer"), "full_name")
+                if batch.get("custom_manufacturer") else None)
+            or batch.get("custom_manufacturer")
+        )
+        # FAL receiving-label spec (Inventory minutes + Testing 18.03.26 review): FAL LOT No.
+        # (QR = the lot), vendor lot, manufacturer name, MNF/EXP (also MM/YY), storage
+        # facilities + storage conditions from the item master, old part number.
+        snapshot = {
+            "item_name": r.received_item_name,
+            "item_code": r.received_item_code,
+            "lot": r.lot_no,
+            "container_quantity": r.container_quantity,
+            "uom": uom,
+            "supplier": pr.supplier,
+            "received_on": str(pr.posting_date),
+            "vendor_lot": batch.get("custom_vendor_lot_no"),
+            "manufacturer_name": manufacturer_name,
+            "manufacturing_date": str(batch.get("manufacturing_date") or ""),
+            "expiry_date": str(batch.get("expiry_date") or ""),
+            "old_article_number": item_master.get("custom_internal_article_number"),
+            "storage_facilities": item_master.get("custom_storage_location"),
+            "storage_conditions": item_master.get("custom_storage_conditions"),
+        }
+        res = print_labels(
+            reference_doctype="Purchase Receipt",
+            reference_name=purchase_receipt,
+            label_type=CONTAINER_LABEL_TYPE,
+            count=int(r.number_of_containers),
+            batch=r.lot_no,
+            item_code=r.received_item_code,
+            qty_per=r.container_quantity,
+            uom=uom,
+            reprint_reason=reprint_reason,
+            mark_rest=0,
+            data=snapshot,
+        )
+        results.append({"lot": r.lot_no, "labels": res.get("labels"), "count": res.get("count")})
+        all_labels += res.get("labels") or []
+    return {"results": results, "labels": all_labels, "print_html": get_label_print_html(all_labels)}
+
+
+def cancel_container_labels(self, event=None):
+	"""Purchase Receipt on_cancel: the received-container labels no longer describe real
+	stock -- cancel the sets so a scan at dispensing rejects them."""
+	from medo_compliance.controller.label_tracker import cancel_label_sets
+	cancel_label_sets("Purchase Receipt", self.name)
+
 
 def update_psi_bath_count(self, event):
 	tab = self.items
 	for i in range(0, len(tab)):
 		item = frappe.get_doc("Item", tab[i].item_code)
 
-		# Only enforce SSL for GMP items
-		is_gmp = frappe.db.get_value("Item Group", item.item_group, "custom_is_gmp")
-		if not is_gmp:
+		# Only enforce SSL for GMP items (single source of truth: inventory_status.is_gmp_item)
+		from medo_compliance.controller.inventory_status import is_gmp_item
+		if not is_gmp_item(tab[i].item_code):
 			continue
 
 		# Use SSL from the row if set, otherwise look it up
@@ -31,9 +144,9 @@ def update_psi_bath_count(self, event):
 				if new_count % 10 == 0:
 					send_batch_count_notification(psi_doc, new_count)
 		else:
-			# Non-Approved SSL: allow receipt but set batch to Blocked
-			if tab[i].get("batch_no"):
-				frappe.db.set_value("Batch", tab[i].batch_no, "custom_status", "Blocked")
+			# Non-Approved SSL: allow receipt but receive as Blocked in the stock ledger
+			# (Inventory Status dimension is the source of truth).
+			tab[i].inventory_status = "Blocked"
 			frappe.msgprint(
 				msg=_("Supplier Status for {0} is not Approved ({1}). Batch has been set to Blocked.").format(
 					tab[i].item_code,
@@ -57,6 +170,48 @@ def send_batch_count_notification(psi_doc, new_count):
 		"for_user": "Administrator",
 		"type": "Alert"
 	}).insert(ignore_permissions=True)
+
+
+def backfill_batch_no_from_bundle(self, event):
+	"""Surface the Batch No on each Purchase Receipt Item when the batch was captured
+	through a Serial and Batch Bundle.
+
+	In ERPNext's native bundle flow (Stock Settings' use_serial_batch_fields = 0) the
+	user picks a Serial and Batch Bundle and ERPNext leaves the row's `batch_no` blank —
+	the number lives only inside the bundle, so it never shows on the submitted PR (form
+	or print format) and the container/label logic below, which keys off `batch_no`, has
+	nothing to work with. Copy the batch back onto the row so all of that behaves the same
+	whether the batch came from the field or from a bundle.
+
+	Runs at before_submit, ahead of populate_received_containers. Only single-entry
+	bundles are backfilled: `batch_no` is a Link (holds one value) and ERPNext's on_submit
+	validate_serial_nos_and_batches_with_bundle requires it to equal the bundle's sole
+	entry, so multi-batch bundles are deliberately left untouched.
+	"""
+	for row in self.items:
+		if row.batch_no or not row.get("serial_and_batch_bundle"):
+			continue
+		entries = frappe.get_all(
+			"Serial and Batch Entry",
+			filters={"parent": row.serial_and_batch_bundle},
+			fields=["batch_no"],
+		)
+		if len(entries) == 1 and entries[0].batch_no:
+			row.batch_no = entries[0].batch_no
+
+
+def populate_received_containers(self, event):
+	"""Before submit: auto-populate container rows from PR items with batch_no."""
+	existing = {row.pr_item for row in (self.get("custom_received_containers") or [])}
+	for item_row in self.items:
+		if item_row.name not in existing and item_row.batch_no:
+			self.append("custom_received_containers", {
+				"pr_item": item_row.name,
+				"received_item_code": item_row.item_code,
+				"received_item_name": item_row.item_name,
+				"lot_no": item_row.batch_no,
+			})
+	self.flags.ignore_validate_update_after_submit = True
 
 
 def validate_dataloggers(self, event):
@@ -93,13 +248,5 @@ def validate_dataloggers(self, event):
 		)
 
 
-def reduce_batch_status_balance_qty_during_cancel(self, event):
-		tab = self.items
-		for i in range(0, len(tab)):
-			if tab[i].get("batch_no"):
-				bls_doc1 = frappe.get_all("Batch Status Balance", filters={"batch_no": tab[i].get("batch_no")}, fields=["name"])
-				if bls_doc1:
-					for k in bls_doc1:
-						doc1 = frappe.get_doc("Batch Status Balance", k.get("name"))
-						doc1.qty = 0
-						doc1.save(ignore_permissions=True)
+# reduce_batch_status_balance_qty_during_cancel removed: Batch Status Balance is retired.
+# Cancelling a Purchase Receipt reverses the inventory_status dimension in the stock ledger natively.

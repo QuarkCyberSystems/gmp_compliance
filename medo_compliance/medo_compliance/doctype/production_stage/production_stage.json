@@ -1,0 +1,64 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-07-14 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "stage_name",
+  "label_text",
+  "column_break_lbl",
+  "print_container_line",
+  "print_container_qty"
+ ],
+ "fields": [
+  {
+   "fieldname": "stage_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Production Stage",
+   "reqd": 1
+  },
+  {
+   "fieldname": "label_text",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Label Text",
+   "description": "Printed on the intermediate label for this stage, e.g. MENGSEL VOOR TABLETTEREN, KERNEN. Also the unit word on the container line (lower case). Empty = the stage name."
+  },
+  {
+   "fieldname": "column_break_lbl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "print_container_line",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Print Container Line",
+   "description": "Print the 'CONTAINER x ( ... ) van y' line. Off for stages labelled as one bulk (e.g. the blend)."
+  },
+  {
+   "default": "1",
+   "depends_on": "print_container_line",
+   "fieldname": "print_container_qty",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Print Container Quantities",
+   "description": "Print the per-container quantities (e.g. 83.200 kernen 14,98 kg) on the container line."
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-09-29 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Medo Compliance",
+ "name": "Production Stage",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,5 +1,5 @@
 import frappe
-from frappe.utils import get_link_to_form
+from frappe.utils import add_months, flt, get_link_to_form, nowdate
 from frappe import _
 from frappe.model.mapper import get_mapped_doc
 
@@ -49,36 +49,9 @@ def duplicate_item(item):
 		# 		frappe.db.commit()
 		# 	frappe.msgprint("All the Existing Stock Quarantined")
    
-		batch = frappe.get_all("Batch", filters={"item": original_doc.name, "batch_qty": [">", 0]}, fields=["name"])
-		if batch:
-			for i in batch:
-				bls_doc = frappe.get_all("Batch Status Balance", filters={"batch_no": i.get("name"), "status": "Quarantine",},  fields=["name"])
-				if bls_doc:
-					bls = frappe.get_doc("Batch Status Balance", bls_doc[0].get("name"))
-					bls_doc1 = frappe.get_all("Batch Status Balance", filters={"batch_no": i.get("name"), "status": ["!=", "Quarantine"], "qty": [">", 0]},  fields=["name"])
-					if bls_doc1:
-						for j in bls_doc1:
-							doc = frappe.get_doc("Batch Status Balance", j.get("name"))
-       
-							medo_doc = frappe.get_doc("Medo Settings")
-							if not medo_doc.r_and_d_warehouse:
-								frappe.throw(_("Please Select R&D Warehouse using Medo Settings before R&D Stock Transfer"))
-        
-							updated_qty = doc.qty
-							bls_qty = bls.qty
-							to_qty = bls_qty + updated_qty
-							bls.qty = to_qty
-							bls.warehouse = medo_doc.r_and_d_warehouse
-							bls.save(ignore_permissions=True)
-	
-							doc.qty = 0
-							doc.warehouse = medo_doc.r_and_d_warehouse
-							doc.save(ignore_permissions=True)
-					frappe.msgprint("All the Existing Stock Quarantined")
-       
-       
-
-
+		# Batch Status Balance manipulation retired: the R&D conversion moves real stock to the
+		# R&D warehouse via the Stock Entry below; inventory status follows the stock in the native
+		# ledger. (Converted items become R&D = non-GMP, so status no longer applies.)
 
 		# Move existing stock to R&D Warehouse
 
@@ -229,6 +202,16 @@ def item_rename(item, custom_item_group_prefix, item_group):
 	return renamed_item
 
 
+def set_is_gmp_flag(self, event=None):
+	"""Maintain Item.custom_is_gmp from the GMP item-group list (Medo Settings).
+	This boolean is fetched onto stock lines and drives the Inventory Status
+	dimension's mandatory_depends_on, so inventory-status tracking applies only
+	to GMP items (non-GMP/R&D items are exempt)."""
+	from medo_compliance.controller.inventory_status import is_gmp_item_group
+
+	self.custom_is_gmp = 1 if is_gmp_item_group(self.item_group) else 0
+
+
 def batch_series(self, event):
 	if self.item_group:
 		item_group = frappe.get_doc("Item Group", self.item_group)
@@ -239,34 +222,39 @@ def batch_series(self, event):
 
 
 def min_qty_notification():
+	"""Forward-looking minimum-stock alert (spec: Work Orders workshop / Notifications).
+
+	Rather than only reacting once stock is already below minimum, this projects ~2 months
+	ahead: it subtracts the demand from open/draft Work Orders that are scheduled to start
+	within the look-ahead window (or have no planned start date, treated as imminent) from
+	current free stock. If that projection breaches the item minimum, Logistics is alerted
+	now -- i.e. roughly two months before the inventory would actually fall below minimum."""
+	horizon = add_months(nowdate(), 2)
 	item_list = frappe.get_all("Item", filters={"disabled": ["!=", 1], "is_stock_item":["!=", 0]}, fields=["name", "custom_min_wo_qty"])
 	for i in item_list:
 		bin_list = frappe.get_all("Bin", filters={"item_code": i.get("name")}, fields=["name", "actual_qty", "reserved_qty_for_production"])
 		if bin_list:
-			actual_qty1 = [0]
-			reserved_qty_for_production1 = [0]
-			for j in bin_list:
-				actual_qty1.append(j.get("actual_qty"))
-				reserved_qty_for_production1.append(j.get("reserved_qty_for_production"))
+			stock_qty = sum(flt(j.get("actual_qty")) for j in bin_list) \
+				- sum(flt(j.get("reserved_qty_for_production")) for j in bin_list)
 
-			stock_qty = sum(actual_qty1)-sum(reserved_qty_for_production1)
-
-			# Consider demand from open Work Orders
-			open_wo_demand = frappe.db.sql("""
+			# Demand from open Work Orders scheduled to start within the look-ahead window
+			# (or with no planned start date -> treated as imminent demand).
+			horizon_demand = frappe.db.sql("""
 				SELECT COALESCE(SUM(woi.required_qty - woi.transferred_qty), 0) as pending_qty
 				FROM `tabWork Order Item` woi
 				INNER JOIN `tabWork Order` wo ON wo.name = woi.parent
 				WHERE woi.item_code = %s
 				AND wo.status IN ('Not Started', 'In Process', 'Draft')
 				AND wo.docstatus < 2
-			""", (i.get("name"),), as_dict=True)
-			wo_demand = open_wo_demand[0].pending_qty if open_wo_demand else 0
-			available_qty = stock_qty - wo_demand
+				AND (wo.planned_start_date IS NULL OR wo.planned_start_date <= %s)
+			""", (i.get("name"), horizon), as_dict=True)
+			wo_demand = flt(horizon_demand[0].pending_qty) if horizon_demand else 0
+			projected_available = stock_qty - wo_demand
 
-			min_qty = i.get("custom_min_wo_qty") or 0
-			if available_qty == 0 and min_qty == 0:
+			min_qty = flt(i.get("custom_min_wo_qty"))
+			if projected_available == 0 and min_qty == 0:
 				continue
-			if available_qty <= min_qty:
+			if projected_available <= min_qty:
 				# Get Logistics role users for notification
 				users = frappe.get_all("Has Role", filters={"role": "Logistics", "parenttype": "User"}, pluck="parent")
 				if not users:
@@ -275,8 +263,8 @@ def min_qty_notification():
 					notification = frappe.new_doc("Notification Log")
 					notification.update({
 						"for_user": user,
-						"subject": "Minimum Stock Alert",
-						"email_content": f"""<b>{i.get('name')}</b> has fallen below minimum stock.<br>Available: {stock_qty}, Open WO Demand: {wo_demand}, Net Available: {available_qty}, Minimum Required: {min_qty}""",
+						"subject": "Projected Minimum Stock Alert",
+						"email_content": f"""<b>{i.get('name')}</b> is projected to fall below minimum stock within 2 months (by {horizon}).<br>Current free stock: {stock_qty}, Demand due in window: {wo_demand}, Projected available: {projected_available}, Minimum required: {min_qty}""",
 						"type": "Alert"
 					})
 					notification.insert(ignore_permissions=True)

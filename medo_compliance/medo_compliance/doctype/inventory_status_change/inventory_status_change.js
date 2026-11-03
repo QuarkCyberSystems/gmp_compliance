@@ -53,9 +53,30 @@ frappe.ui.form.on("Inventory Status Change", {
                     }
                 }
             });
+            frappe.call({
+                method: "medo_compliance.medo_compliance.doctype.inventory_status_change.inventory_status_change.get_batch_details",
+                args: {
+                    "batch_no": cur_frm.doc.batch_no,
+                },
+                callback: function (r) {
+                    if (r.message) {
+                        frm.set_value(r.message);
+                    }
+                }
+            });
         }
         else{
             frm.set_value("table_tixd", "");
+            frm.set_value({
+                order_quantity: 0,
+                produced_received_qty: 0,
+                actual_qty: 0,
+                customer_name: "",
+                customer_number: "",
+                manufacturing_date: "",
+                expiry_date: "",
+                retesting_date: ""
+            });
         }
 	},
 });
