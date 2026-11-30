@@ -72,6 +72,22 @@ weighing, manufacture, finished-goods release. `checks.run` runs 16 compliance c
 (qualification, guards, e-signatures and roles, reports, print formats). Use a test site: both create
 documents.
 
+### Tests
+
+```bash
+cd ~/frappe-bench/sites
+../env/bin/python -m pytest ../apps/gmp_compliance/gmp_compliance/tests --site <test-site>
+```
+
+Needs pytest in the bench env (`bench setup requirements --dev`, or `uv pip install pytest`) and a
+site with the setup wizard done and `gmp_compliance` installed. The fixtures create their own masters.
+
+- `tests/unit`: batch expiry and retest scheduler, batch-date guard, e-signatures, item rename,
+  batch series, minimum-stock alert, repack containers, planned-lot prefill, and the Inventory
+  Status transition rules. Each test is rolled back.
+- `tests/integration`: one production run stage by stage, from Quarantine receipt to
+  finished-goods release, asserting each stage. These documents stay on the site.
+
 ### Documentation
 
 See [`docs/`](docs/): user manual, architecture, GMP compliance design, API and security notes.
