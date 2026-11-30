@@ -49,6 +49,20 @@ def validate_bom_no_active(item, bom_no):
 
 
 class CustomWorkOrder(WorkOrder):
+	def validate_incoming_material_demand(self, incoming_qty_by_item):
+		# ERPNext v16 (16.61+) rejects a Pick List / Material Request whose qty exceeds the WO's
+		# pending requirement. Our required_qty is assay-derived at full precision (44.2386 Kg),
+		# while those documents hold ledger precision, so rounding to the nearest quantum can land
+		# a fraction above it (44.239) and block dispensing. Allow that rounding -- less than half
+		# a ledger quantum, which qty_precision treats as no stock at all; a real over-pick of a
+		# full quantum or more is still refused.
+		from medo_compliance.controller.qty_precision import qty_eps
+
+		eps = qty_eps()
+		super().validate_incoming_material_demand(
+			{item: flt(qty) - eps for item, qty in incoming_qty_by_item.items()}
+		)
+
 	def validate(self):
 		# Mirrors WorkOrder.validate (v16) with two Medo changes:
 		#   * BOMs are accepted when active + workflow 'Released' (they stay at docstatus 0);

@@ -1,7 +1,7 @@
 """GMP control checks on top of the end-to-end run (`demo.e2e`). Each check states what the
 app must do and reports PASS / FAIL; nothing here is required for the production flow itself.
 
-    bench --site <site> execute medo_compliance.demo.checks.run
+    bench --site <site> execute medo_compliance.demo.checks.run --kwargs "{'company': 'ZPharma'}"
 
 Covers what the happy path does not touch:
   * supplier qualification gates: a Blocked Supplier Status, and a Manufacturer Chain source
@@ -17,6 +17,7 @@ from medo_compliance.demo.e2e import _wh, advance, log, release_batch, save_labe
 from medo_compliance.demo.masters import DEMO_PASSWORD, SECOND_SUPPLIER, get_department
 
 RESULTS = []
+COMPANY = "ZPharma"  # set by run(company=...)
 
 
 def check(name, fn, expect_error=None):
@@ -42,7 +43,8 @@ def check(name, fn, expect_error=None):
 	return out
 
 
-def _po(supplier_name, item_code, qty, company="ZPharma"):
+def _po(supplier_name, item_code, qty, company=None):
+	company = company or COMPANY
 	supplier = frappe.db.get_value("Supplier", {"supplier_name": supplier_name})
 	po = frappe.get_doc({
 		"doctype": "Purchase Order", "company": company, "supplier": supplier,
@@ -175,10 +177,10 @@ def reports():
 	wo = frappe.db.get_value("Work Order", {"production_item": "FG-PARA-500"}, "name", order_by="creation desc")
 	fg = frappe.db.get_value("Batch", {"item": "FG-PARA-500"}, "name", order_by="creation desc")
 	cases = {
-		"Inventory Status Balance": {"company": "ZPharma"},
+		"Inventory Status Balance": {"company": COMPANY},
 		"Inventory Status Change Report": {"from_date": add_days(nowdate(), -30), "to_date": nowdate()},
 		"Reduced Testing": {},
-		"Work Order Stock Demand": {"company": "ZPharma"},
+		"Work Order Stock Demand": {"company": COMPANY},
 		"Weighing Report": {"work_order": wo, "batch_no": fg},
 	}
 	for name, filters in cases.items():
@@ -202,7 +204,9 @@ def print_formats():
 		check(f"Print format: {fmt}", go)
 
 
-def run():
+def run(company="ZPharma"):
+	global COMPANY
+	COMPANY = company
 	frappe.set_user("Administrator")
 	RESULTS.clear()
 	print("== qualification"); qualification()

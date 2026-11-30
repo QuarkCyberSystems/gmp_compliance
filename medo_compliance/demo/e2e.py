@@ -335,7 +335,7 @@ def run(company="ZPharma"):
 
 	print("== 0. masters"); setup(company)
 	print("== 1. purchase"); p = purchase(company)
-	print("== 2. raw material QC release"); release_rm(p["batches"])
+	print("== 2. raw material QC release"); release_rm(p["batches"], company)
 	print("== 3. BOM"); bom_no = bom(company)
 	print("== 4. work order"); wo = work_order(bom_no, p["batches"], company)
 	print("== 5. dispensing & weighing"); d = dispense(wo)
@@ -347,12 +347,12 @@ def run(company="ZPharma"):
 	return summary
 
 
-def release_rm(batches):
+def release_rm(batches, company="ZPharma"):
 	from medo_compliance.controller.inventory_status import releasable_qty
 
 	out = {}
 	for code, batch in batches.items():
 		out[code] = release_batch(batch)
-		log(f"{code} {batch}: releasable in Stores = {releasable_qty(batch, _wh('Stores', 'ZPharma'))}")
+		log(f"{code} {batch}: releasable in Stores = {releasable_qty(batch, _wh('Stores', company))}")
 	frappe.db.commit()
 	return out

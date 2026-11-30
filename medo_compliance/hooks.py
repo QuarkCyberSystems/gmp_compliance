@@ -105,7 +105,8 @@ jinja = {
 # ------------
 
 # before_install = "medo_compliance.install.before_install"
-# after_install = "medo_compliance.install.after_install"
+after_sync = "medo_compliance.install.after_sync"
+after_migrate = "medo_compliance.install.ensure_workflow_masters"
 
 # Uninstallation
 # ------------
