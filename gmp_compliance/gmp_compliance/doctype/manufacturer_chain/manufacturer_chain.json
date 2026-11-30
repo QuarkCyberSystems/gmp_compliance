@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "autoname": "format:MC{#####}",
+ "creation": "2024-09-09 09:14:01.091019",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "quality_status",
+  "column_break_dpca",
+  "disabled",
+  "section_break_xrmm",
+  "manufacturer_chain_table"
+ ],
+ "fields": [
+  {
+   "fieldname": "quality_status",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Quality Status",
+   "options": "Quality Status"
+  },
+  {
+   "fieldname": "column_break_dpca",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_xrmm",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "manufacturer_chain_table",
+   "fieldtype": "Table",
+   "label": "Manufacturer Chain Table",
+   "options": "Manufacturer Chain Table"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Disabled",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-05-07 10:24:20.919525",
+ "modified_by": "Administrator",
+ "module": "GMP Compliance",
+ "name": "Manufacturer Chain",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

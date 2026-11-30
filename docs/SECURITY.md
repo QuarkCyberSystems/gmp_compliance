@@ -1,4 +1,4 @@
-# Medo Compliance Security Guide
+# GMP Compliance Security Guide
 
 ## Authentication & Authorization
 

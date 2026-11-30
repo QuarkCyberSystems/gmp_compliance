@@ -1,0 +1,23 @@
+{
+ "app": "gmp_compliance",
+ "creation": "2026-11-03 19:30:00.000000",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "gmp-shield-soft",
+   "link_to": "GMP Compliance",
+   "link_type": "Sidebar",
+   "title": "GMP Compliance"
+  }
+ ],
+ "modified": "2026-11-03 19:30:00.000000",
+ "modified_by": "Administrator",
+ "name": "gmp_compliance",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}

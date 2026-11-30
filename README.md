@@ -4,8 +4,8 @@ GMP (Good Manufacturing Practice) compliance for pharmaceutical manufacturing on
 supplier and manufacturer qualification, batch quarantine and release, approval workflows with
 e-signatures, assay-adjusted Work Orders, a controlled dispensing and weighing flow, and GMP labels.
 
-> The repository is `gmp_compliance`; the Frappe app inside it is still named **`medo_compliance`**
-> (module "Medo Compliance"). Use `medo_compliance` in every `bench` command.
+> Formerly `medo_compliance`. Renamed to `gmp_compliance` (module "GMP Compliance") in November 2026;
+> sites that still run `medo_compliance` stay on the old repository.
 
 ### Compatibility
 
@@ -27,8 +27,8 @@ bench --site <site> install-app hrms          # if not installed yet
 Finish the ERPNext setup wizard on the site first (company, fiscal year, root supplier groups), then:
 
 ```bash
-bench --site <site> install-app medo_compliance
-bench build --app medo_compliance
+bench --site <site> install-app gmp_compliance
+bench build --app gmp_compliance
 ```
 
 On install the app runs its patches once (Label Types, label print formats, dispensing route,
@@ -62,9 +62,9 @@ To upgrade an existing site: `bench update --pull` or `git pull`, then `bench --
 A complete production run on test masters, from purchase to finished-goods release:
 
 ```bash
-bench --site <site> execute medo_compliance.demo.masters.setup --kwargs "{'company': '<Company>'}"
-bench --site <site> execute medo_compliance.demo.e2e.run --kwargs "{'company': '<Company>'}"
-bench --site <site> execute medo_compliance.demo.checks.run --kwargs "{'company': '<Company>'}"
+bench --site <site> execute gmp_compliance.demo.masters.setup --kwargs "{'company': '<Company>'}"
+bench --site <site> execute gmp_compliance.demo.e2e.run --kwargs "{'company': '<Company>'}"
+bench --site <site> execute gmp_compliance.demo.checks.run --kwargs "{'company': '<Company>'}"
 ```
 
 `e2e.run` goes through 7 stages: purchase, raw-material release, BOM, Work Order, dispensing and

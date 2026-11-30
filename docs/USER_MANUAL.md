@@ -1,8 +1,8 @@
 # Pharma Production User Manual
 
-**Medochemie / FAL Duiven — ERPNext with Medo Compliance**
+**Medochemie / FAL Duiven — ERPNext with GMP Compliance**
 
-*Scope: Stock, Purchasing, Manufacturing and the GMP compliance layer (apps `medo_compliance`, `medochemie`, `weighing_scale`).*
+*Scope: Stock, Purchasing, Manufacturing and the GMP compliance layer (apps `gmp_compliance`, `medochemie`, `weighing_scale`).*
 *Version: 2026-07-16 · Site: medochemie.quarkcyber.systems*
 
 ---
@@ -60,7 +60,7 @@
 
 ## 1. About This Manual
 
-This manual describes how to run pharmaceutical production on the company's ERPNext system, extended with the **Medo Compliance** GMP layer. It covers the four areas the customisations focus on:
+This manual describes how to run pharmaceutical production on the company's ERPNext system, extended with the **GMP Compliance** GMP layer. It covers the four areas the customisations focus on:
 
 1. **Stock** — batch-managed inventory with a GMP inventory-status dimension, container tracking and audited labels.
 2. **Purchasing** — supplier/manufacturer qualification, purchase approval, and GMP-gated ordering.
@@ -83,7 +83,7 @@ The system is standard **ERPNext** (Frappe framework) extended by three custom a
 
 | App | What it adds |
 |---|---|
-| **medo_compliance** | The GMP layer: inventory-status dimension and release workflow, supplier qualification (Approved Supplier List), BOM/Work-Order workflows with e-signatures, the Dispensing Queue, label tracking, compliance reports, and the **GMP Compliance workspace**. |
+| **gmp_compliance** | The GMP layer: inventory-status dimension and release workflow, supplier qualification (Approved Supplier List), BOM/Work-Order workflows with e-signatures, the Dispensing Queue, label tracking, compliance reports, and the **GMP Compliance workspace**. |
 | **medochemie** | The **Weighing Console** (weighing module), used at the weighing station, plus the weighing label print format. |
 | **weighing_scale** | Scale hardware integration: a registry of configured balances and a small local bridge program that streams live weight from the serial scale to the browser. |
 
@@ -1147,4 +1147,4 @@ Active rules (see chapter 15; ✔QC/QP = QC **and** QP allowed, ✔QP = QP only)
 
 ---
 
-*Generated from the medo_compliance / medochemie / weighing_scale apps and live site data on 2026-07-16. For the underlying technical design see `docs/ARCHITECTURE.md`, `docs/GMP_COMPLIANCE_DESIGN.md` and `docs/INVENTORY_STATUS_DIMENSION_PLAN.md` in this folder.*
+*Generated from the gmp_compliance / medochemie / weighing_scale apps and live site data on 2026-07-16. For the underlying technical design see `docs/ARCHITECTURE.md`, `docs/GMP_COMPLIANCE_DESIGN.md` and `docs/INVENTORY_STATUS_DIMENSION_PLAN.md` in this folder.*

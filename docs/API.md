@@ -1,4 +1,4 @@
-# Medo Compliance API Reference
+# GMP Compliance API Reference
 
 ## Controller APIs
 

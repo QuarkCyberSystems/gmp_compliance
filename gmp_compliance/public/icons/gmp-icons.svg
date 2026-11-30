@@ -1,0 +1,14 @@
+<!-- GMP Compliance module icons for the desk dock (soft) and sidebar header (duotone).
+     Same conventions as frappe/erpnext module-icons.svg: soft-* classes are styled by
+     frappe's icons.scss; duotone tones come from --duotone-light / --duotone-dark. -->
+<svg id="gmp-compliance-symbols" aria-hidden="true" style="display: none;" class="icon" xmlns="http://www.w3.org/2000/svg">
+	<symbol id="icon-gmp-shield-soft" viewBox="0 0 24 24" class="soft-icon">
+		<path d="M12 3l7 2.8v5.4c0 4.4-2.9 8.1-7 9.8-4.1-1.7-7-5.4-7-9.8V5.8L12 3Z" class="soft-body"/>
+		<path d="M9 12l2.2 2.2L15.2 10"/>
+	</symbol>
+	<symbol id="icon-gmp-shield-duotone" viewBox="0 0 24 24" stroke="none">
+		<path d="M12 2.5l8 3.2v5.7c0 5-3.3 9.2-8 11.1-4.7-1.9-8-6.1-8-11.1V5.7L12 2.5Z" style="fill: var(--duotone-light, var(--ink-gray-3))"/>
+		<path d="M12 2.5v19.99c-4.7-1.9-8-6.1-8-11.1V5.7L12 2.5Z" style="fill: var(--duotone-dark, light-dark(var(--ink-gray-5), var(--ink-gray-6)))" opacity="0.35"/>
+		<path d="M8.6 12.1l2.4 2.4 4.4-4.4" style="fill: none; stroke: var(--duotone-dark, light-dark(var(--ink-gray-5), var(--ink-gray-6))); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"/>
+	</symbol>
+</svg>

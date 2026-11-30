@@ -1,9 +1,9 @@
 [project]
-name = "medo_compliance"
+name = "gmp_compliance"
 authors = [
     { name = "Quark Cyber Systems FZC", email = "support@quarkcs.com"}
 ]
-description = "Medo Compliance"
+description = "GMP Compliance"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]

@@ -1,0 +1,28 @@
+[pre_model_sync]
+# Patches added in this section will be executed before doctypes are migrated
+# Read docs to understand patches: https://frappeframework.com/docs/v14/user/en/database-migrations
+
+[post_model_sync]
+# Patches added in this section will be executed after doctypes are migrated
+gmp_compliance.patches.setup_inventory_status_dimension
+gmp_compliance.patches.add_item_group_batch_size_type
+gmp_compliance.patches.remove_dispensing_entry
+gmp_compliance.patches.create_wo_workflow_states
+gmp_compliance.patches.reconcile_work_order_release_state
+gmp_compliance.patches.seed_label_types
+gmp_compliance.patches.create_container_label_print_format
+gmp_compliance.patches.create_intermediate_label_print_format
+gmp_compliance.patches.seed_dispensing_route
+gmp_compliance.patches.enforce_single_default_bom
+gmp_compliance.patches.update_fal_label_print_formats #2026-07-16 mockup-authoritative pass
+gmp_compliance.patches.backfill_work_order_release_date #2026-08-05 WO print "WO Release" was blank
+gmp_compliance.patches.backfill_work_order_released_by #2026-08-05 WO print "Released" sign-off block
+gmp_compliance.patches.backfill_work_order_item_factorizing #2026-08-07 show BOM Factorizing on WO required items
+gmp_compliance.patches.update_weighing_label_semi_finished_first #2026-09-29 match minutes image 1
+gmp_compliance.patches.update_sample_label_remove_monster
+gmp_compliance.patches.update_intermediate_label_stage_layout
+gmp_compliance.patches.update_label_date_format
+gmp_compliance.patches.add_batch_equivalent_qty
+gmp_compliance.patches.update_shipping_label_customer_po #2026-10-12 + FAL hexagon logo
+gmp_compliance.patches.backfill_pick_list_transfer_work_order
+gmp_compliance.patches.enable_batch_tracking #2026-11-30 v16.61 batch switch

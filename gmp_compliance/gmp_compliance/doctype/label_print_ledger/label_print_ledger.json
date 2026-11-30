@@ -1,0 +1,251 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "format:LBL-{#####}",
+ "creation": "2026-06-16 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "is_submittable": 1,
+ "field_order": [
+  "label_type",
+  "status",
+  "print_format",
+  "column_break_head",
+  "reference_doctype",
+  "reference_name",
+  "work_order",
+  "container_section",
+  "batch",
+  "item_code",
+  "uom",
+  "column_break_cont",
+  "sequence",
+  "total_count",
+  "is_rest_container",
+  "qty",
+  "production_stage",
+  "audit_section",
+  "printed_by",
+  "printed_on",
+  "printed_data",
+  "container_inventory_status",
+  "column_break_audit",
+  "reprint_reason",
+  "supersedes",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "label_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Label Type",
+   "options": "Label Type",
+   "reqd": 1
+  },
+  {
+   "default": "Active",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "allow_on_submit": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Active\nSuperseded\nCancelled"
+  },
+  {
+   "fieldname": "print_format",
+   "fieldtype": "Link",
+   "label": "Print Format",
+   "options": "Print Format"
+  },
+  {
+   "fieldname": "column_break_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference Document Type",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "in_standard_filter": 1,
+   "label": "Reference Name",
+   "options": "reference_doctype"
+  },
+  {
+   "fieldname": "work_order",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Work Order",
+   "options": "Work Order"
+  },
+  {
+   "fieldname": "container_section",
+   "fieldtype": "Section Break",
+   "label": "Container / Material"
+  },
+  {
+   "fieldname": "batch",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Batch",
+   "options": "Batch"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "column_break_cont",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sequence",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Sequence (x)"
+  },
+  {
+   "fieldname": "total_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Total (y)"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_rest_container",
+   "fieldtype": "Check",
+   "label": "Rest Container"
+  },
+  {
+   "description": "Per-container quantity printed on the label. Blank on the rest container (filled by the operator).",
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "label": "Qty per Container",
+   "precision": "3"
+  },
+  {
+   "description": "Production stage selected when printing (intermediate labels): e.g. MENGSEL VOOR TABLETTEREN, KERNEN.",
+   "fieldname": "production_stage",
+   "fieldtype": "Data",
+   "label": "Production Stage"
+  },
+  {
+   "fieldname": "audit_section",
+   "fieldtype": "Section Break",
+   "label": "Audit"
+  },
+  {
+   "fieldname": "printed_by",
+   "fieldtype": "Link",
+   "label": "Printed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "printed_on",
+   "fieldtype": "Datetime",
+   "label": "Printed On",
+   "read_only": 1
+  },
+  {
+   "description": "Snapshot (JSON) of the values printed on this label — the label's source of truth, captured at print time and rendered from here.",
+   "fieldname": "printed_data",
+   "fieldtype": "Code",
+   "label": "Printed Data",
+   "options": "JSON",
+   "read_only": 1
+  },
+  {
+   "description": "Reserved: the inventory status of this specific container. Used only if QC releases/blocks specific containers (per-label status), not just quantities.",
+   "fieldname": "container_inventory_status",
+   "fieldtype": "Link",
+   "label": "Container Inventory Status",
+   "options": "Inventory Status"
+  },
+  {
+   "fieldname": "column_break_audit",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Required when reprinting; the prior label set is marked Superseded.",
+   "fieldname": "reprint_reason",
+   "fieldtype": "Small Text",
+   "label": "Reprint Reason"
+  },
+  {
+   "fieldname": "supersedes",
+   "fieldtype": "Link",
+   "label": "Supersedes",
+   "options": "Label Print Ledger",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Label Print Ledger",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-06-16 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "GMP Compliance",
+ "name": "Label Print Ledger",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Manufacturing User",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock User",
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

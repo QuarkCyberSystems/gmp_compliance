@@ -26,7 +26,7 @@ when needed; it is intentionally not stored in the repo.
 ## Run
 
 ```bash
-cd apps/medo_compliance/docs/screenshots
+cd apps/gmp_compliance/docs/screenshots
 SHOT_PASS='<password>' node capture.js            # all shots
 SHOT_ONLY=15-dispensing-queue,17-weighing-console \
 SHOT_PASS='<password>' node capture.js            # a subset

@@ -1,7 +1,7 @@
-# GMP Compliance Design Review — medo_compliance
+# GMP Compliance Design Review — gmp_compliance
 
 **Date:** 2026-06-12
-**Scope:** `apps/medo_compliance` (+ `apps/medochemie` weighing module, `apps/weighing_scale` prototype)
+**Scope:** `apps/gmp_compliance` (+ `apps/medochemie` weighing module, `apps/weighing_scale` prototype)
 **Frame of reference:** EU GMP (Annex 11 — computerised systems, Annex 16 — QP release), 21 CFR Part 11, ALCOA+ data integrity.
 **Authoritative specs:** FAL workshop minutes — Inventory & Warehouses (23.09.2024), Release of Batches (02.10.2024), Work Orders Master Data (16.09.2024), plus UAT feedback 18.03.26 / 30.03.26 / 03.06.26.
 
@@ -165,7 +165,7 @@ Legacy/duplicate doctypes appear superseded and should be removed to avoid confu
 - **System Manager bypasses all `only_for` gates** and holds delete on ISC/Signature Log — broad super-user is a Part 11 concern.
 
 ### 5.3 Manufacturing / dispensing / weighing
-- **Two disconnected subsystems**: medo_compliance **Dispensing Entry** vs medochemie **weighing module** (the latter reads `Work Order.required_items`, not Dispensing Entry). They don't share data.
+- **Two disconnected subsystems**: gmp_compliance **Dispensing Entry** vs medochemie **weighing module** (the latter reads `Work Order.required_items`, not Dispensing Entry). They don't share data.
 - **Scale backend unshipped**: the modal is a WebSocket *client* to `ws://localhost:8765` with no server in the repo; a separate `apps/weighing_scale` prototype models serial scales but is unwired.
 - **Tolerance check is advisory** (hardcoded 1%, operator can override out-of-tolerance).
 - **Narcotics double-signature: not implemented** — only an orphaned `Narcotic Approver List` child table (free-text approver, no User link), an unused `custom_narcotic` flag, and an uncalled approver-lookup API.

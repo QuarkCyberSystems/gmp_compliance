@@ -1,4 +1,4 @@
-# Medo Compliance - Code Refactoring Plan
+# GMP Compliance - Code Refactoring Plan
 
 **Version:** 1.0
 **Date:** 2025-10-20
@@ -12,7 +12,7 @@
 
 **Overall Code Quality Rating: 3/10** 🔴
 
-The Medo Compliance application is **functionally complete** and implements complex pharmaceutical compliance logic successfully. However, it suffers from significant quality issues that impact:
+The GMP Compliance application is **functionally complete** and implements complex pharmaceutical compliance logic successfully. However, it suffers from significant quality issues that impact:
 
 - **Performance**: 10-15x slower than necessary due to inefficient database operations
 - **Reliability**: Lack of error handling leads to silent failures
@@ -63,9 +63,9 @@ The Medo Compliance application is **functionally complete** and implements comp
 
 #### Files to Fix
 
-1. `medo_compliance/controller/batch.py`
-2. `medo_compliance/controller/item.py`
-3. `medo_compliance/controller/supplier_specific_item.py`
+1. `gmp_compliance/controller/batch.py`
+2. `gmp_compliance/controller/item.py`
+3. `gmp_compliance/controller/supplier_specific_item.py`
 
 #### Changes Required
 
@@ -528,12 +528,12 @@ def batch_series(self, event):
 ```python
 # ❌ BEFORE
 "Item": {
-    "validate": "medo_compliance.controller.item.bacth_series",
+    "validate": "gmp_compliance.controller.item.bacth_series",
 },
 
 # ✅ AFTER
 "Item": {
-    "validate": "medo_compliance.controller.item.batch_series",
+    "validate": "gmp_compliance.controller.item.batch_series",
 },
 ```
 
@@ -553,12 +553,12 @@ def min_qty_notification():
 ```python
 # ❌ BEFORE
 "daily": [
-    "medo_compliance.controller.item.min_qty_notofication"
+    "gmp_compliance.controller.item.min_qty_notofication"
 ],
 
 # ✅ AFTER
 "daily": [
-    "medo_compliance.controller.item.min_qty_notification"
+    "gmp_compliance.controller.item.min_qty_notification"
 ],
 ```
 
@@ -578,12 +578,12 @@ def set_batch_from_wo(self, event):
 ```python
 # ❌ BEFORE
 "Stock Entry":{
-    "validate": "medo_compliance.controller.stock_entry.set_bacth_from_wo",
+    "validate": "gmp_compliance.controller.stock_entry.set_bacth_from_wo",
 },
 
 # ✅ AFTER
 "Stock Entry":{
-    "validate": "medo_compliance.controller.stock_entry.set_batch_from_wo",
+    "validate": "gmp_compliance.controller.stock_entry.set_batch_from_wo",
 },
 ```
 
@@ -603,12 +603,12 @@ def deactivate_bom():
 ```python
 # ❌ BEFORE
 "hourly": [
-    "medo_compliance.controller.bom.deactivte_bom"
+    "gmp_compliance.controller.bom.deactivte_bom"
 ],
 
 # ✅ AFTER
 "hourly": [
-    "medo_compliance.controller.bom.deactivate_bom"
+    "gmp_compliance.controller.bom.deactivate_bom"
 ],
 ```
 
@@ -1160,7 +1160,7 @@ If code needs to be preserved for reference:
 
 **Create directory structure:**
 ```
-apps/medo_compliance/medo_compliance/tests/
+apps/gmp_compliance/gmp_compliance/tests/
 ├── __init__.py
 ├── test_batch_status_change.py
 ├── test_batch_creation.py
@@ -1184,7 +1184,7 @@ Tests for batch status change scheduled task.
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, today, getdate
-from medo_compliance.controller.batch import batch_status_change
+from gmp_compliance.controller.batch import batch_status_change
 
 
 class TestBatchStatusChange(FrappeTestCase):
@@ -1341,7 +1341,7 @@ Tests for Work Order FEFO (First Expiry First Out) batch selection.
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, today
-from medo_compliance.override_files.work_order import fetch_batch_fefo
+from gmp_compliance.override_files.work_order import fetch_batch_fefo
 
 
 class TestWorkOrderFEFO(FrappeTestCase):
@@ -1368,13 +1368,13 @@ class TestWorkOrderFEFO(FrappeTestCase):
 
 ```bash
 # Run all tests
-bench --site site1.local run-tests --app medo_compliance
+bench --site site1.local run-tests --app gmp_compliance
 
 # Run specific test file
-bench --site site1.local run-tests --app medo_compliance --module medo_compliance.tests.test_batch_status_change
+bench --site site1.local run-tests --app gmp_compliance --module gmp_compliance.tests.test_batch_status_change
 
 # Run with coverage
-bench --site site1.local run-tests --app medo_compliance --coverage
+bench --site site1.local run-tests --app gmp_compliance --coverage
 ```
 
 #### Test Coverage Goals
@@ -1477,9 +1477,9 @@ def address_and_contact(self, event):
 #### Current README (7 lines)
 
 ```markdown
-## Medo Compliance
+## GMP Compliance
 
-Medo Compliance
+GMP Compliance
 
 #### License
 
@@ -1491,13 +1491,13 @@ mit
 **File: `README.md`**
 
 ```markdown
-# Medo Compliance
+# GMP Compliance
 
 Pharmaceutical manufacturing compliance and quality management system for ERPNext/Frappe.
 
 ## Overview
 
-Medo Compliance extends ERPNext with pharmaceutical industry-specific features:
+GMP Compliance extends ERPNext with pharmaceutical industry-specific features:
 
 - **Batch Status Management**: Track batches through Quarantine → Released → Blocked lifecycle
 - **FEFO (First Expiry First Out)**: Automatic batch selection in manufacturing
@@ -1538,10 +1538,10 @@ Medo Compliance extends ERPNext with pharmaceutical industry-specific features:
 
 ```bash
 # Get the app
-bench get-app https://github.com/your-org/medo_compliance.git
+bench get-app https://github.com/your-org/gmp_compliance.git
 
 # Install on site
-bench --site site1.local install-app medo_compliance
+bench --site site1.local install-app gmp_compliance
 
 # Run migrations
 bench --site site1.local migrate
@@ -1625,7 +1625,7 @@ Controllers use standard Frappe patterns:
 
 ```python
 # In your custom app
-from medo_compliance.override_files.work_order import CustomWorkOrder
+from gmp_compliance.override_files.work_order import CustomWorkOrder
 
 class MyCustomWorkOrder(CustomWorkOrder):
     def validate(self):
@@ -1647,7 +1647,7 @@ Get batch quantities by status and warehouse.
 **Example:**
 ```javascript
 frappe.call({
-    method: "medo_compliance.api.api.get_batch_status_balances",
+    method: "gmp_compliance.api.api.get_batch_status_balances",
     args: { batch_no: "BATCH-0001" },
     callback: function(r) {
         console.log(r.message);
@@ -1680,26 +1680,26 @@ Create dispensing entries for Work Order.
 
 ```bash
 # All tests
-bench --site site1.local run-tests --app medo_compliance
+bench --site site1.local run-tests --app gmp_compliance
 
 # Specific test
-bench --site site1.local run-tests --app medo_compliance --module medo_compliance.tests.test_batch_status_change
+bench --site site1.local run-tests --app gmp_compliance --module gmp_compliance.tests.test_batch_status_change
 
 # With coverage
-bench --site site1.local run-tests --app medo_compliance --coverage
+bench --site site1.local run-tests --app gmp_compliance --coverage
 ```
 
 ### Code Quality
 
 ```bash
 # Format code
-black apps/medo_compliance
+black apps/gmp_compliance
 
 # Lint
-pylint apps/medo_compliance --rcfile=.pylintrc
+pylint apps/gmp_compliance --rcfile=.pylintrc
 
 # Type check
-mypy apps/medo_compliance
+mypy apps/gmp_compliance
 ```
 
 ### Pre-commit Hooks
@@ -1723,7 +1723,7 @@ pre-commit install
 
 ### Document Hooks
 
-Medo Compliance hooks into ERPNext documents:
+GMP Compliance hooks into ERPNext documents:
 
 | DocType | Event | Purpose |
 |---------|-------|---------|
@@ -1784,7 +1784,7 @@ Medo Compliance hooks into ERPNext documents:
 
 - **Issues**: GitHub Issues
 - **Email**: support@quarkcs.com
-- **Documentation**: [Wiki](https://github.com/your-org/medo_compliance/wiki)
+- **Documentation**: [Wiki](https://github.com/your-org/gmp_compliance/wiki)
 
 ## License
 
@@ -1928,7 +1928,7 @@ Inconsistent logging:
 import logging
 
 # Get logger for module
-logger = logging.getLogger("medo_compliance.batch")
+logger = logging.getLogger("gmp_compliance.batch")
 
 def batch_status_change():
     """Update batch statuses."""
@@ -2011,16 +2011,16 @@ jobs:
         bench get-app erpnext
         bench --site test.local install-app erpnext
 
-    - name: Install Medo Compliance
+    - name: Install GMP Compliance
       run: |
         cd frappe-bench
-        bench get-app medo_compliance $GITHUB_WORKSPACE
-        bench --site test.local install-app medo_compliance
+        bench get-app gmp_compliance $GITHUB_WORKSPACE
+        bench --site test.local install-app gmp_compliance
 
     - name: Run Tests
       run: |
         cd frappe-bench
-        bench --site test.local run-tests --app medo_compliance --coverage
+        bench --site test.local run-tests --app gmp_compliance --coverage
 
     - name: Upload Coverage
       uses: codecov/codecov-action@v2
@@ -2043,13 +2043,13 @@ jobs:
         pip install black pylint mypy
 
     - name: Run Black
-      run: black --check apps/medo_compliance
+      run: black --check apps/gmp_compliance
 
     - name: Run Pylint
-      run: pylint apps/medo_compliance
+      run: pylint apps/gmp_compliance
 
     - name: Run MyPy
-      run: mypy apps/medo_compliance
+      run: mypy apps/gmp_compliance
 ```
 
 ---
@@ -2104,7 +2104,7 @@ def setUp(self):
 
 2. **Tag current state:**
    ```bash
-   cd apps/medo_compliance
+   cd apps/gmp_compliance
    git tag pre-refactor-$(date +%Y%m%d)
    git push origin --tags
    ```
@@ -2196,7 +2196,7 @@ Deploy refactored code to:
 
 ## Conclusion
 
-This refactoring plan addresses critical performance, reliability, and maintainability issues in the Medo Compliance codebase while maintaining full functionality.
+This refactoring plan addresses critical performance, reliability, and maintainability issues in the GMP Compliance codebase while maintaining full functionality.
 
 **Immediate priorities:**
 1. ✅ Remove unnecessary commits (performance)

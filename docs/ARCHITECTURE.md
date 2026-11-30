@@ -1,13 +1,13 @@
-# Medo Compliance Architecture
+# GMP Compliance Architecture
 
 ## Overview
 
-Medo Compliance is a Frappe/ERPNext application designed for pharmaceutical manufacturing compliance. It extends ERPNext's manufacturing and inventory modules with GMP (Good Manufacturing Practice) requirements.
+GMP Compliance is a Frappe/ERPNext application designed for pharmaceutical manufacturing compliance. It extends ERPNext's manufacturing and inventory modules with GMP (Good Manufacturing Practice) requirements.
 
 ## Application Structure
 
 ```
-medo_compliance/
+gmp_compliance/
 ├── controller/           # Business logic controllers
 │   ├── batch.py         # Batch status management
 │   ├── item.py          # Item operations and R&D workflows
@@ -17,7 +17,7 @@ medo_compliance/
 │   ├── manufacturer.py  # Manufacturer notifications
 │   └── pick_list.py     # FEFO batch selection
 ├── override_files/       # DocType class overrides
-├── medo_compliance/      # DocTypes and configurations
+├── gmp_compliance/      # DocTypes and configurations
 │   ├── doctype/         # Custom DocTypes
 │   └── notification/    # Notification templates
 ├── tests/               # Test suite

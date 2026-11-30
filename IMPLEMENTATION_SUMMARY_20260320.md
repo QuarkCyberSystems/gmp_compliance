@@ -131,7 +131,7 @@ UPDATE `tabWorkflow` SET is_active = 0 WHERE name = 'Supplier Specific Item';
 ### J. Reduced Testing Report
 PDF item 15: Script Report showing batch counter progress.
 - **Status:** Requirements need clarification (row granularity, filter parameters, threshold configuration, "Full Testing?" column source)
-- **Files to create:** `medo_compliance/report/reduced_testing/` (4 files)
+- **Files to create:** `gmp_compliance/report/reduced_testing/` (4 files)
 
 ---
 
